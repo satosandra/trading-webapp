@@ -11,7 +11,9 @@ export default function AuthLayout({
       <div className="hidden md:block">
         <OnboardPanel />
       </div>
-      <div className="py-8 lg:py-20 sm:px-12 md:px-16 lg:px-24">{children}</div>
+      <div className="py-8 lg:py-20 px-4 sm:px-12 md:px-16 lg:px-24">
+        {children}
+      </div>
     </div>
   );
 }

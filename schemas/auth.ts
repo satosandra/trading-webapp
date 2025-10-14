@@ -1,4 +1,4 @@
-import z from "zod";
+import z, { email } from "zod";
 
 export const passwordSchema = z.string().min(6, {
   message: "Password must be at least 6 characters.",
@@ -36,4 +36,11 @@ export const signUpSchema = z.object({
   otp: z.string().min(6, "OTP should be at least 6 characters").optional(),
   phone: z.string().optional(),
   pin: z.string().min(4, "PIN should be at least 4 characters").optional(),
+});
+
+export const resetPasswordSchema = z.object({
+  email: emailSchema,
+  otp: otpSchema.optional(),
+  password: passwordSchema.optional(),
+  confirmPassword: passwordSchema.optional(),
 });

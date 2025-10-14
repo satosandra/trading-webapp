@@ -15,6 +15,10 @@ export default function OnboardPanel() {
       path: "/auth/signup",
       panel: 2,
     },
+    {
+      path: "/auth/reset-password",
+      panel: 2,
+    },
   ];
 
   const panel = authPaths.find((authpath) => authpath.path === pathname)?.panel;

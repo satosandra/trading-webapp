@@ -86,7 +86,7 @@ export default function LoginComponent() {
           />
           <p className="text-right">
             <Link
-              href="/auth/forgot-password"
+              href="/auth/reset-password"
               className="text-sm md:text-base text-primary text-right"
             >
               Forgot Password?
