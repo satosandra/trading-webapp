@@ -1,0 +1,44 @@
+"use client";
+
+import SignUp from "@/components/auth/pages/register";
+import VerifyEmail from "@/components/auth/pages/verify-email";
+import { Form } from "@/components/ui/form";
+import { signUpSchema } from "@/schemas/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import React, { useState } from "react";
+import { useForm } from "react-hook-form";
+import z from "zod";
+import InputPhone from "@/components/auth/pages/input-phone";
+import VerifyPhone from "@/components/auth/pages/verify-phone";
+import SetPIN from "@/components/auth/pages/set-pin";
+
+export default function Page() {
+  const [step, setStep] = useState<
+    "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
+  >("register");
+  const form = useForm<z.infer<typeof signUpSchema>>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      email: "",
+      firstName: "",
+      lastName: "",
+      username: "",
+      confirmPassword: "",
+      password: "",
+      referralCode: "",
+    },
+    mode: "onChange",
+  });
+
+  return (
+    <div className="flex items-center justify-center flex-1 h-full">
+      <Form {...form}>
+        {step === "register" && <SignUp form={form} />}
+        {step === "verifyEmail" && <VerifyEmail form={form} />}
+        {step === "inputPhone" && <InputPhone form={form} />}
+        {step === "verifyPhone" && <VerifyPhone form={form} />}
+        {step === "setPIN" && <SetPIN form={form} />}
+      </Form>
+    </div>
+  );
+}

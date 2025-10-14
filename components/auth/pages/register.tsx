@@ -1,0 +1,210 @@
+"use client";
+
+import Logo from "@/components/layout/logo";
+import React from "react";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { UseFormReturn } from "react-hook-form";
+import z from "zod";
+import { signUpSchema } from "@/schemas/auth";
+import TextInput from "@/components/forms/text-input";
+import PasswordInput from "@/components/forms/password-input";
+import SubmitButton from "@/components/forms/submit-button";
+import Link from "next/link";
+import UsernameInput from "@/components/forms/username-input";
+
+export default function SignUp({
+  form,
+}: {
+  form: UseFormReturn<z.infer<typeof signUpSchema>>;
+}) {
+  const isPending = false;
+  return (
+    <div className="w-full max-w-[350px] flex flex-col items-center">
+      <Logo />
+      <h1 className="font-bold text-xl md:text-2xl lg:text-3xl text-primary my-6 md:my-10">
+        Create account
+      </h1>
+
+      <form className="space-y-3 md:space-y-6 w-full">
+        <FormField
+          control={form.control}
+          name="firstName"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="firstName"
+              >
+                First Name
+              </FormLabel>
+              <FormControl>
+                <TextInput
+                  type="text"
+                  id="firstName"
+                  placeholder=""
+                  {...field}
+                />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="lastName"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="lastName"
+              >
+                Last Name
+              </FormLabel>
+              <FormControl>
+                <TextInput
+                  type="text"
+                  id="lastName"
+                  placeholder=""
+                  {...field}
+                />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="email"
+              >
+                Email address
+              </FormLabel>
+              <FormControl>
+                <TextInput type="email" id="email" placeholder="" {...field} />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="username"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="username"
+              >
+                Username
+              </FormLabel>
+              <FormControl>
+                <UsernameInput
+                  type="text"
+                  id="email"
+                  placeholder=""
+                  {...field}
+                />
+                {/* <TextInput type="text" id="email" placeholder="" {...field} /> */}
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="password"
+              >
+                Password
+              </FormLabel>
+              <FormControl>
+                <PasswordInput id="password" placeholder="" {...field} />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="confirmPassword"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="confirmPassword"
+              >
+                Confirm Password
+              </FormLabel>
+              <FormControl>
+                <PasswordInput id="confirmPassword" placeholder="" {...field} />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="referralCode"
+          render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+              <FormLabel
+                className="text-content dark:text-white/80 text-sm"
+                htmlFor="referralCode"
+              >
+                Referral code (optional)
+              </FormLabel>
+              <FormControl>
+                <TextInput
+                  type="text"
+                  id="referralCode"
+                  placeholder=""
+                  {...field}
+                />
+              </FormControl>
+
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <SubmitButton
+          loading={isPending || form.formState.isSubmitting}
+          loadingText={isPending ? "Please wait..." : "Signing in..."}
+          text="Create account"
+        />
+        <div className="flex gap-2 items-center">
+          <hr className="border flex-1" />
+          Or
+          <hr className="border flex-1" />
+        </div>
+        <Link
+          href="/auth/signin"
+          className="bg-[#FFFBED] dark:bg-white/10 border w-full flex justify-center items-center text-sm rounded-full text-center h-[45px] py-3 text-primary border-[#D0D5DD] dark:border-white/5"
+        >
+          Sign in
+        </Link>{" "}
+      </form>
+    </div>
+  );
+}
