@@ -15,10 +15,10 @@ export default function DashboardNav() {
         </p>
       </div>
       <div className="flex gap-2 items-center">
-        <div className="h-[64px] w-[64px] rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
+        <div className="h-[64px] w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
           <ThemeToggle />
         </div>
-        <Button className="h-[64px] w-[64px] rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
+        <Button className="h-[64px] w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
           <GoBell className="text-3xl" />
         </Button>
       </div>

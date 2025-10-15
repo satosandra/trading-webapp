@@ -9,9 +9,9 @@ export default function ThemeToggle() {
   return (
     <button onClick={toggleTheme} className="" aria-label="Toggle theme">
       {theme === "light" ? (
-        <BiMoon className="w-5 h-5 text-primary" />
+        <BiMoon className="w-5 h-5" />
       ) : (
-        <BiSun className="w-5 h-5 text-primary" />
+        <BiSun className="w-5 h-5" />
       )}
     </button>
   );
