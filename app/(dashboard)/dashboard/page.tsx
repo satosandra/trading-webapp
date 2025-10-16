@@ -1,6 +1,8 @@
 import TradingVolume from "@/components/dashboard/stats/trading-volume";
 import WalletBalance from "@/components/dashboard/stats/wallet-balanace";
+import TransactionTable from "@/components/dashboard/tables/transactions";
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 import { FiArrowRightCircle } from "react-icons/fi";
 
@@ -23,7 +25,7 @@ export default function Page() {
   ];
 
   return (
-    <div className="p-4 md:p-6 lg:p-8">
+    <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="md:col-span-2 space-y-4 md:space-y-6">
           <WalletBalance />
@@ -80,6 +82,26 @@ export default function Page() {
             src="/promo-2.jpg"
             className="w-full h-[170px] object-center object-cover rounded"
           />
+        </div>
+      </div>
+
+      {/* Table */}
+
+      <div className="space-y-2">
+        <div className="flex justify-between md:items-center">
+          <p className="text-content text-sm md:text-base dark:text-white/70">
+            Recent transactions
+          </p>
+
+          <Link
+            href=""
+            className="text-foreground text-sm md:text-base hover:underline tracking-tight"
+          >
+            See all
+          </Link>
+        </div>
+        <div className="w-full max-w-[92vw] overflow-x-auto">
+          <TransactionTable />
         </div>
       </div>
     </div>
