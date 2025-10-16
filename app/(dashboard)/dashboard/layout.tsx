@@ -1,6 +1,7 @@
 import DashboardNav from "@/components/dashboard/dashboard-nav";
-import Sidebar from "@/components/dashboard/sidebar";
 import React from "react";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import AppSidebar from "@/components/dashboard/sidebar";
 
 export default function DashboardLayout({
   children,
@@ -8,13 +9,15 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex">
-      <Sidebar />
+    <SidebarProvider>
+      <div className="min-h-screen flex">
+        <AppSidebar />
 
-      <div className="flex-1">
-        <DashboardNav />
-        {children}
+        <div className="flex-1">
+          <DashboardNav />
+          {children}
+        </div>
       </div>
-    </div>
+    </SidebarProvider>
   );
 }

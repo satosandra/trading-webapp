@@ -10,7 +10,7 @@ export default function Logo() {
 
   return (
     <Link href="/">
-      <div className="relative h-[50px] w-[45px]">
+      <div className="h-[50px] w-[45px]">
         <Image
           src="/logo.png"
           height={50}

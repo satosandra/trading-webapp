@@ -2,12 +2,15 @@ import React from "react";
 import ThemeToggle from "../layout/theme-toggler";
 import { Button } from "../ui/button";
 import { GoBell } from "react-icons/go";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function DashboardNav() {
   return (
-    <div className="h-[100px] border-b border-foreground/10 flex justify-between items-center py-4 px-4 lg:px-6">
+    <div className="md:h-[100px] border-b border-foreground/10 flex justify-between items-center py-4 px-4 lg:px-6">
       <div className="flex gap-2">
-        {/* <div className="w-[45px]"></div> */}
+        <div className="">
+          <SidebarTrigger className="h-[45px] w-[45px] bg-primary text-background rounded-none text-4xl" />
+        </div>
         <div>
           <h1 className="text-primary text-base md:text-lg lg:text-xl font-medium">
             Hi, King!
@@ -19,10 +22,10 @@ export default function DashboardNav() {
       </div>
 
       <div className="flex gap-2 items-center">
-        <div className="h-[64px] w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
+        <div className="h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
           <ThemeToggle />
         </div>
-        <Button className="h-[64px] w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
+        <Button className="h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
           <GoBell className="text-3xl" />
         </Button>
       </div>

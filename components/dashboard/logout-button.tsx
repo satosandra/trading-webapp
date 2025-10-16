@@ -24,7 +24,7 @@ export function LogOutButton() {
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger className="flex gap-2 w-full justify-start px-4 py-2 text-left shadow-none bg-card dark:bg-white/90 rounded h-[45px] items-center text-sm text-content dark:text-background hover:bg-white hover:text-background border-none">
+      <AlertDialogTrigger className="flex gap-2 w-full justify-start px-4 py-2 text-left shadow-none bg-card dark:bg-white/90 rounded h-[45px] items-center text-sm text-content dark:text-background hover:bg-white hover:text-primary border-none">
         <BiLogOut className="text-2xl" />
         Log Out
       </AlertDialogTrigger>
