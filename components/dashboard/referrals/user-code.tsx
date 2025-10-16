@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { MdOutlineContentCopy } from "react-icons/md";
 import React from "react";
 import { FiUserPlus } from "react-icons/fi";
+import { popup } from "@/hooks/custom-toast";
 
 export default function UserReferrralCode() {
   return (
@@ -20,6 +21,10 @@ export default function UserReferrralCode() {
         </div>
         <Button
           variant={"secondary"}
+          onClick={() => {
+            navigator.clipboard.writeText("6K12PZ");
+            popup.success("Referral code copied to clipboard");
+          }}
           className="rounded bg-white dark:bg-background"
         >
           <MdOutlineContentCopy />

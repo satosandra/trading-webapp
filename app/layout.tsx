@@ -3,6 +3,7 @@ import { Nova_Flat, Work_Sans } from "next/font/google";
 import "./globals.css";
 import Nav from "@/components/layout/nav";
 import { ThemeProvider } from "@/context/theme";
+import { Toaster } from "sonner";
 
 const worksans = Work_Sans({
   variable: "--font-worksans",
@@ -23,6 +24,7 @@ export default function RootLayout({
     <html lang="en">
       <body className={``}>
         <ThemeProvider>
+          <Toaster position="top-center" />
           <Nav />
           {children}
         </ThemeProvider>
