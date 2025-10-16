@@ -16,10 +16,12 @@ export default function ProfileMenu() {
             key={link.text}
             className="flex items-center gap-3 p-3 rounded hover:bg-card transition-colors text-content dark:text-foreground/70 dark:hover:text-foreground"
           >
-            <span className="text-xl">
+            <span className="text-xl lg:text-2xl">
               <link.icon />
             </span>
-            <span className="text-sm font-medium">{link.text}</span>
+            <span className="text-sm md:text-base lg:text-lg font-medium">
+              {link.text}
+            </span>
           </Link>
         ))}
       </div>
