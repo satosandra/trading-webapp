@@ -15,7 +15,7 @@ export default function DashboardLayout({
 
         <div className="flex-1 h-full flex flex-col">
           <DashboardNav />
-          {children}
+          <div className="flex-1">{children}</div>
         </div>
       </div>
     </SidebarProvider>
