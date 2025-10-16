@@ -6,7 +6,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 
 export default function DashboardNav() {
   return (
-    <div className="md:h-[100px] border-b border-foreground/10 flex justify-between items-center py-4 px-4 lg:px-6">
+    <div className="md:h-[100px] sticky bg-background top-0 border-b border-foreground/10 flex justify-between items-center py-4 px-4 lg:px-6">
       <div className="flex gap-2">
         <div className="">
           <SidebarTrigger className="h-[45px] w-[45px] bg-primary text-background rounded-none text-4xl" />

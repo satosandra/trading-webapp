@@ -13,7 +13,7 @@ export default function DashboardLayout({
       <div className="min-h-screen flex w-full">
         <AppSidebar />
 
-        <div className="flex-1">
+        <div className="flex-1 h-full flex flex-col">
           <DashboardNav />
           {children}
         </div>
