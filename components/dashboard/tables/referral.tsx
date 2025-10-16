@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 export default function ReferralTable() {
   return (
     <div className="w-full overflow-x-auto">
-      <Table className="min-w-[350px] rounded-md overflow-hidden">
+      <Table className="min-w-[350px] w-full">
         {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
         <TableHeader>
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
