@@ -7,7 +7,7 @@ import { FiUserPlus } from "react-icons/fi";
 
 export default function UserRank() {
   return (
-    <div className="w-full min-h-[130px] bg-primar flex dark:bg-foreground items-center rounded p-4">
+    <div className="w-full min-h-[130px] bg-primary flex dark:bg-foreground items-center rounded p-4">
       <div className="">
         <h3 className="text-white dark:text-background font-semibold text-lg md:text-xl">
           Your rank

@@ -9,7 +9,7 @@ export default function Page() {
     <div className="p-4 md:p-6 lg:p-8 flex justify-center md:items-center min-h-full">
       {/* Referral component */}
       <div className="max-w-[770px] w-full space-y-4 md:space-y-6 lg:space-y-8">
-        <h1 className="text-primary font-bold text-lg md:text-xl lg:text-2xl tracking-tight md:text-center">
+        <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
           Referrals
         </h1>
 
