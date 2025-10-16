@@ -30,7 +30,7 @@ export default function ReferralTable() {
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell>
+            <TableCell className="min-w-[200px] md:w-auto">
               <div className="flex items-center gap-2">
                 <Image src="/rachel.png" height={50} width={50} alt="" />
                 <div>
