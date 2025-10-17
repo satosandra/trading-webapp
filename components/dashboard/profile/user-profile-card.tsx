@@ -1,10 +1,31 @@
+"use client";
+
 import Image from "next/image";
 import React from "react";
 import { IoMdArrowForward } from "react-icons/io";
+import { useRouter } from "next/navigation";
 
-export default function UserProfileCard() {
+interface UserProfileCardProps {
+  onMobileItemClick?: () => void;
+}
+
+export default function UserProfileCard({
+  onMobileItemClick,
+}: UserProfileCardProps) {
+  const router = useRouter();
+
+  const handleClick = () => {
+    if (onMobileItemClick) {
+      onMobileItemClick();
+    }
+    router.push("/dashboard/profile");
+  };
+
   return (
-    <div className="bg-card dark:bg-foreground/10 p-4 min-h-[90px] rounded flex justify-between items-center">
+    <div
+      onClick={handleClick}
+      className="bg-card dark:bg-foreground/10 p-4 min-h-[90px] rounded flex justify-between items-center cursor-pointer"
+    >
       <div className="flex items-center gap-2">
         <Image
           src="/rachel.png"

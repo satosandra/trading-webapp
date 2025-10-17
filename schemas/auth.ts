@@ -44,3 +44,21 @@ export const resetPasswordSchema = z.object({
   password: passwordSchema.optional(),
   confirmPassword: passwordSchema.optional(),
 });
+
+export const editProfileSchema = z.object({
+  name: z.string(),
+  email: emailSchema,
+  phone: z.string(),
+  username: z.string(),
+});
+
+export const changePasswordSchema = z.object({
+  oldPassword: passwordSchema,
+  newPassword: passwordSchema,
+  confirmNewPassword: passwordSchema,
+});
+
+export const changePINSchema = z.object({
+  oldPIN: z.string(),
+  newPIN: z.string(),
+});

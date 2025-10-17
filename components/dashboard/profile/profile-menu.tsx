@@ -3,18 +3,32 @@
 import React from "react";
 import UserProfileCard from "./user-profile-card";
 import { settingsLinks } from "@/data/dashboard/profileSettingsLinks";
-import Link from "next/link";
+import { DeleteAccount } from "./delete-account";
+import { useRouter } from "next/navigation";
 
-export default function ProfileMenu() {
+interface ProfileMenuProps {
+  onMobileItemClick?: () => void;
+}
+
+export default function ProfileMenu({ onMobileItemClick }: ProfileMenuProps) {
+  const router = useRouter();
+
+  const handleItemClick = (href: string) => {
+    if (onMobileItemClick) {
+      onMobileItemClick();
+    }
+    router.push(href);
+  };
+
   return (
     <div className="w-full space-y-3 sm:max-w-[330px]">
-      <UserProfileCard />
+      <UserProfileCard onMobileItemClick={onMobileItemClick} />
       <div className="space-y-1">
         {settingsLinks.map((link) => (
-          <Link
-            href={link.href}
+          <div
             key={link.text}
-            className="flex items-center gap-3 p-3 rounded hover:bg-card transition-colors text-content dark:text-foreground/70 dark:hover:text-foreground"
+            onClick={() => handleItemClick(link.href)}
+            className="flex items-center gap-3 p-3 rounded hover:bg-card transition-colors text-content dark:text-foreground/70 dark:hover:text-foreground cursor-pointer"
           >
             <span className="text-xl lg:text-2xl">
               <link.icon />
@@ -22,8 +36,14 @@ export default function ProfileMenu() {
             <span className="text-sm md:text-base lg:text-lg font-medium">
               {link.text}
             </span>
-          </Link>
+          </div>
         ))}
+      </div>
+      <div className="mt-8 p-4">
+        <p className="text-content text-sm md:text-base dark:text-white/70">
+          Others
+        </p>
+        <DeleteAccount />
       </div>
     </div>
   );
