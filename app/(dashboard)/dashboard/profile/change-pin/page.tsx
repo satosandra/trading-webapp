@@ -65,7 +65,7 @@ export default function Page() {
                   New pin
                 </FormLabel>
                 <FormControl>
-                  <OTPInput id="oldPIN" {...field} />
+                  <OTPInput id="newPIN" {...field} />
                 </FormControl>
 
                 <FormMessage />

@@ -20,8 +20,10 @@ import Link from "next/link";
 import TextInput from "@/components/forms/text-input";
 import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
+import { useRouter } from "next/navigation";
 
 export default function LoginComponent() {
+  const router = useRouter();
   const isPending = false;
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -33,6 +35,11 @@ export default function LoginComponent() {
     mode: "onChange",
   });
 
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    router.push("/dashboard");
+  };
+
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
       <Logo />
@@ -40,7 +47,7 @@ export default function LoginComponent() {
         Login
       </h1>
       <Form {...form}>
-        <form className="space-y-3 md:space-y-6 w-full">
+        <form onSubmit={handleLogin} className="space-y-3 md:space-y-6 w-full">
           <FormField
             control={form.control}
             name="email"

@@ -28,7 +28,7 @@ export default function ProfileMenu({ onMobileItemClick }: ProfileMenuProps) {
           <div
             key={link.text}
             onClick={() => handleItemClick(link.href)}
-            className="flex items-center gap-3 p-3 rounded hover:bg-card transition-colors text-content dark:text-foreground/70 dark:hover:text-foreground cursor-pointer"
+            className="flex items-center gap-3 p-3 rounded hover:bg-card dark:hover:bg-foreground/10 transition-colors text-content dark:text-foreground/70 dark:hover:text-foreground cursor-pointer"
           >
             <span className="text-xl lg:text-2xl">
               <link.icon />

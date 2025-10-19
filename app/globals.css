@@ -7,7 +7,8 @@
   --font-worksans: "Work Sans", sans-serif;
   --radius: 0.625rem;
   --background: #ffffff;
-  --foreground: #171717;
+  /* --foreground: #171717; */
+  --foreground: #122536;
   --card: #f8f8f8;
   --content: #556076;
   --form-input: #f0f2f5;
