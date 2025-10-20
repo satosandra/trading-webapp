@@ -23,8 +23,8 @@ export default function FilterTable({
   return (
     <div>
       <Sheet open={showFilter} onOpenChange={setShowFilter}>
-        <SheetContent>
-          <SheetHeader>
+        <SheetContent className="overflow-y-scroll gap-0">
+          <SheetHeader className="">
             <SheetTitle className="text-base md:text-lg lg:text-xl font-medium text-primary tracking-tight">
               Filter
             </SheetTitle>
@@ -112,7 +112,7 @@ export default function FilterTable({
                 (service, index) => (
                   <div
                     key={index}
-                    className="bg-card dark:bg-foreground/10 h-[50px] p-2 flex justify-center items-center text-sm"
+                    className="bg-card dark:bg-foreground/10 h-[40px] md:h-[50px] p-2 flex justify-center items-center text-sm"
                   >
                     {service}
                   </div>
@@ -121,10 +121,12 @@ export default function FilterTable({
             </div>
 
             <div className="space-y-2">
-              <Button className="rounded-full w-full h-[50px]">Apply</Button>
+              <Button className="rounded-full w-full h-[40px] md:h-[50px]">
+                Apply
+              </Button>
               <Button
                 variant={"outline"}
-                className="rounded-full w-full h-[50px] border-primary text-primary dark:border-foreground"
+                className="rounded-full w-full h-[40px] md:h-[50px] border-primary text-primary dark:border-foreground"
               >
                 Reset filters
               </Button>
