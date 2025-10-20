@@ -46,9 +46,9 @@ export default function ProfileLayout({
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 flex justify-center md:items-center min-h-full">
-      <div className="flex flex-col md:grid w-full md:divide-x-2 divide-foreground/10 md:grid-cols-2 gap-4">
-        <div className="w-full flex justify-center items-center">
+    <div className="p-4 md:p-6 lg:p-8 min-h-full">
+      <div className="flex flex-col md:grid w-full md:divide-x-2 divide-foreground/10 md:grid-cols-3 gap-4">
+        <div className="w-full flex">
           <div className="max-w-[350px] w-full space-y-2">
             {isMobile && !showMenuMobile && (
               <button
@@ -71,11 +71,13 @@ export default function ProfileLayout({
 
         <div
           className={`${
-            isMobile && !showMenuMobile ? "block" : "hidden md:block"
+            isMobile && !showMenuMobile
+              ? "block"
+              : "hidden md:block md:col-span-2"
           }`}
         >
-          <div className="w-full flex justify-center items-center">
-            <div className="max-w-[350px] w-full">{children}</div>
+          <div className="w-full flex items-center">
+            <div className="max-w-[500px] w-full">{children}</div>
           </div>
         </div>
       </div>

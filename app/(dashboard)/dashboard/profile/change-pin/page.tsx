@@ -28,7 +28,7 @@ export default function Page() {
 
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full">
-      <h2 className="text-lg md:text-xl font-medium text-primary md:text-center tracking-tight">
+      <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
         Change pin
       </h2>
       <Form {...form}>

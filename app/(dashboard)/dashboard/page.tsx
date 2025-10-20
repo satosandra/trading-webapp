@@ -13,14 +13,14 @@ export default function Page() {
       image: "/trade-crypto.png",
       title: "Trade Crypto",
       description: "Buy/Sell bitcoin, ethereum, solana binance coin and more",
-      link: "#",
+      link: "/dashboard/crypto",
     },
     {
       id: 2,
       image: "/trade-giftcard.png",
       title: "Trade Giftcard",
       description: "Buy/Sell amazon, apple, iTunes, AmEx, and more",
-      link: "#",
+      link: "/dashboard/giftcard",
     },
   ];
 
@@ -39,7 +39,8 @@ export default function Page() {
             </p>
             <div className="grid md:grid-cols-2 gap-4 md:gap-6">
               {actions.map((action) => (
-                <div
+                <Link
+                  href={action.link}
                   key={action.id}
                   className="bg-primary dark:bg-foreground/10 space-y-2 rounded px-4 py-8"
                 >
@@ -59,7 +60,7 @@ export default function Page() {
                     </div>
                     <FiArrowRightCircle className="text-2xl text-white/70" />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </div>

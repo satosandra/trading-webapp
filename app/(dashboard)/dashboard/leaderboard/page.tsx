@@ -7,14 +7,14 @@ import React from "react";
 
 export default function Page() {
   return (
-    <div className="p-4 md:p-6 lg:p-8 flex justify-center md:items-center min-h-full">
+    <div className="p-4 md:p-6 lg:p-8 min-h-full">
       {/* Leaderboard component */}
-      <div className="max-w-[770px] w-full space-y-4 md:space-y-6 lg:space-y-8">
-        <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
+      <div className="w-full space-y-4 md:space-y-6 lg:space-y-8">
+        <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight">
           Leaderboard
         </h1>
 
-        <div className="grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
+        <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
           <UserRank />
           <UserStats />
         </div>

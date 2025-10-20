@@ -1,0 +1,57 @@
+"use client";
+
+import FilterTable from "@/components/dashboard/tables/filter-table";
+import SearchTable from "@/components/dashboard/tables/search-table";
+import TransactionTable from "@/components/dashboard/tables/transactions";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import React, { useState } from "react";
+import { IoFilterSharp } from "react-icons/io5";
+
+export default function Page() {
+  const [showFilter, setShowFilter] = useState(false);
+  const router = useRouter();
+
+  return (
+    <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
+      <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
+        <div className="flex gap-4 md:items-center flex-col md:flex-row">
+          <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
+            Trade giftcard
+          </h2>
+          <SearchTable placeholder="Search transaction history" />
+        </div>
+
+        <div className="flex gap-2">
+          <Button
+            className="rounded-full h-[40px] min-w-[180px] cursor-pointer"
+            onClick={() => router.push("/dashboard/giftcard/buy")}
+          >
+            Buy giftcard
+          </Button>
+          <Button
+            variant={"outline"}
+            onClick={() => router.push("/dashboard/giftcard/sell")}
+            className="rounded-full h-[40px] min-w-[180px] bg-faded-yellow cursor-pointer"
+          >
+            Sell giftcard
+          </Button>
+
+          {/* <Button
+            onClick={() => setShowFilter(true)}
+            className="h-[40px] w-[40px] flex justify-center rounded items-center"
+          >
+            <IoFilterSharp className="text-2xl" />
+          </Button> */}
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="w-full max-w-[92vw] overflow-x-auto">
+        <TransactionTable />
+      </div>
+
+      <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
+    </div>
+  );
+}
