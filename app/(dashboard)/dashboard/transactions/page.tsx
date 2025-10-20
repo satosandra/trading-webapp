@@ -1,20 +1,37 @@
+"use client";
+
+import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
-import React from "react";
+import { Button } from "@/components/ui/button";
+import React, { useState } from "react";
+import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
+  const [showFilter, setShowFilter] = useState(false);
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
-      <div className="flex gap-4 items-center">
-        <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
-          Recent transactions
-        </h2>
-        <SearchTable />
+      <div className="flex gap-4 md:items-center justify-between">
+        <div className="flex gap-4 md:items-center flex-col md:flex-row">
+          <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
+            Recent transactions
+          </h2>
+          <SearchTable placeholder="Search transaction history" />
+        </div>
+        <Button
+          onClick={() => setShowFilter(true)}
+          className="h-[40px] w-[40px] flex justify-center rounded items-center"
+        >
+          <IoFilterSharp className="text-2xl" />
+        </Button>
       </div>
 
       {/* Table */}
+      <div className="w-full max-w-[92vw] overflow-x-auto">
+        <TransactionTable />
+      </div>
 
-      <TransactionTable />
+      <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
     </div>
   );
 }

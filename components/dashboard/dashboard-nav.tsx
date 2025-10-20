@@ -3,6 +3,7 @@ import ThemeToggle from "../layout/theme-toggler";
 import { Button } from "../ui/button";
 import { GoBell } from "react-icons/go";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import Link from "next/link";
 
 export default function DashboardNav() {
   return (
@@ -25,9 +26,12 @@ export default function DashboardNav() {
         <div className="h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
           <ThemeToggle />
         </div>
-        <Button className="h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
-          <GoBell className="text-3xl" />
-        </Button>
+        <Link
+          href="/dashboard/notification"
+          className="h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center"
+        >
+          <GoBell className="text-lg" />
+        </Link>
       </div>
     </div>
   );
