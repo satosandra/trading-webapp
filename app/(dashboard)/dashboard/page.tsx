@@ -94,7 +94,7 @@ export default function Page() {
           </p>
 
           <Link
-            href=""
+            href="/dashboard/transactions"
             className="text-foreground text-sm md:text-base hover:underline tracking-tight"
           >
             See all
