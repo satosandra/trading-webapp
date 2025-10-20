@@ -21,7 +21,7 @@ export default function Page() {
           <SearchTable placeholder="Search transaction history" />
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 md:flex gap-2">
           <Button
             className="rounded-full h-[40px] min-w-[180px] cursor-pointer"
             onClick={() => router.push("/dashboard/crypto/buy")}

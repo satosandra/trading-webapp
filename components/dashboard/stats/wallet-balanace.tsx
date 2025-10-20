@@ -1,12 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { BiPlus } from "react-icons/bi";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
 import { FiMinus } from "react-icons/fi";
 
 export default function WalletBalance() {
+  const router = useRouter();
   const [displayAmount, setDisplayAmount] = useState(true);
   return (
     <div className="w-full bg-card dark:bg-foreground/10 rounded border border-foreground/10 min-h-[180px] p-4 md:p-6 flex flex-col items-center justify-center">
@@ -22,12 +24,16 @@ export default function WalletBalance() {
         </button>
       </div>
       <div className="flex gap-2 flex-col md:flex-row items-center mt-4">
-        <Button className="rounded-full h-[40px] min-w-[180px]">
+        <Button
+          onClick={() => router.push("/dashboard/fund-wallet")}
+          className="rounded-full h-[40px] min-w-[180px] cursor-pointer"
+        >
           <BiPlus /> Fund Wallet
         </Button>
         <Button
           variant={"outline"}
-          className="rounded-full h-[40px] min-w-[180px] bg-faded-yellow"
+          onClick={() => router.push("/dashboard/withdraw")}
+          className="rounded-full h-[40px] min-w-[180px] bg-faded-yellow cursor-pointer"
         >
           <FiMinus /> Withdraw
         </Button>

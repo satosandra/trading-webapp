@@ -1,5 +1,6 @@
 "use client";
 
+import UserTransactionStats from "@/components/dashboard/stats/giftcard/user-transaction-stats";
 import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
@@ -22,7 +23,7 @@ export default function Page() {
           <SearchTable placeholder="Search transaction history" />
         </div>
 
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 md:flex gap-2">
           <Button
             className="rounded-full h-[40px] min-w-[180px] cursor-pointer"
             onClick={() => router.push("/dashboard/giftcard/buy")}
@@ -44,6 +45,13 @@ export default function Page() {
             <IoFilterSharp className="text-2xl" />
           </Button> */}
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-content uppercase text-sm dark:text-white/70">
+          Giftcard Stats
+        </p>
+        <UserTransactionStats />
       </div>
 
       {/* Table */}
