@@ -41,7 +41,7 @@ export default function Page() {
             render={({ field }) => (
               <FormItem className="-space-y-1 w-full">
                 <FormLabel
-                  className="text-content dark:text-white/80 text-sm"
+                  className="text-content dark:text-foreground/70 text-sm"
                   htmlFor="oldPassword"
                 >
                   Old password
@@ -61,7 +61,7 @@ export default function Page() {
             render={({ field }) => (
               <FormItem className="-space-y-1 w-full">
                 <FormLabel
-                  className="text-content dark:text-white/80 text-sm"
+                  className="text-content dark:text-foreground/70 text-sm"
                   htmlFor="newPassword"
                 >
                   New password
@@ -81,7 +81,7 @@ export default function Page() {
             render={({ field }) => (
               <FormItem className="-space-y-1 w-full">
                 <FormLabel
-                  className="text-content dark:text-white/80 text-sm"
+                  className="text-content dark:text-foreground/70 text-sm"
                   htmlFor="confirmNewPassword"
                 >
                   Confirm new password
