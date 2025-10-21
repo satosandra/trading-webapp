@@ -19,11 +19,13 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { MdAccountBalance } from "react-icons/md";
 import PaymentInstruction from "@/components/dashboard/transaction/payment-instruction";
+import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
+import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 
 export default function Page() {
-  const [step, setStep] = useState<
-    "amount" | "method" | "instruction" | "status"
-  >("amount");
+  const [step, setStep] = useState<"amount" | "method" | "status" | "receipt">(
+    "amount"
+  );
   const [showInstruction, setShowInstruction] = useState(false);
 
   const form = useForm<z.infer<typeof fundWalletSchema>>({
@@ -45,22 +47,32 @@ export default function Page() {
     setShowInstruction(true);
   };
 
+  const handlePaymentMade = async () => {
+    setShowInstruction(false);
+    setStep("status");
+  };
+
+  const handleViewReceipt = async () => {
+    setStep("receipt");
+  };
+
   return (
     <div className="p-4 md:p-6 lg:p-8 flex justify-center md:items-center h-full">
-      <div className="w-full max-w-[350px]">
-        <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
-          Fund wallet
-        </h1>
-
+      <div className="w-full max-w-[370px]">
         <Form {...form}>
           {step === "amount" && (
             <form
               onSubmit={handleAmountSubmission}
               className="space-y-4 md:space-y-6 w-full"
             >
-              <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
-                Enter your funding amount
-              </p>
+              <div>
+                <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
+                  Fund wallet
+                </h1>
+                <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
+                  Enter your funding amount
+                </p>
+              </div>
 
               <FormField
                 control={form.control}
@@ -111,9 +123,14 @@ export default function Page() {
               onSubmit={handleMethodSubmission}
               className="space-y-3 md:space-y-6 w-full"
             >
-              <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
-                Select your funding method
-              </p>
+              <div>
+                <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
+                  Fund wallet
+                </h1>
+                <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
+                  Select your funding method
+                </p>
+              </div>
 
               <FormField
                 control={form.control}
@@ -192,9 +209,18 @@ export default function Page() {
             </form>
           )}
 
+          {step === "status" && (
+            <TransactionStatus
+              status="successful"
+              displayReceipt={handleViewReceipt}
+            />
+          )}
+
+          {step === "receipt" && <TransactionReceipt />}
           <PaymentInstruction
             setShowInstruction={setShowInstruction}
             showInstruction={showInstruction}
+            assetTransferred={handlePaymentMade}
           />
         </Form>
       </div>

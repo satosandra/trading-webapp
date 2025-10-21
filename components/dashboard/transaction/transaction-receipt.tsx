@@ -1,0 +1,88 @@
+import { Button } from "@/components/ui/button";
+import React from "react";
+import { FaCheck } from "react-icons/fa6";
+
+export default function TransactionReceipt() {
+  return (
+    <div className="flex flex-col md:w-[500px] gap-2 md:gap-4 items-center justify-center">
+      <div className="h-[60px] w-[60px] bg-[#008000] text-white flex justify-center items-center rounded-full">
+        <FaCheck className="text-3xl" />
+      </div>
+      <div className="space-y-1">
+        <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
+          Fund deposit
+        </h1>
+        <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
+          ₦338,434.09
+        </p>
+      </div>
+
+      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Fee</p>
+          <p className="text-sm text-foreground text-right">$0.4 (600.00)</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">
+            Amount in ₦
+          </p>
+          <p className="text-sm text-foreground text-right">₦22,338,434.09</p>
+        </div>
+      </div>
+
+      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">
+            Transaction Type
+          </p>
+          <p className="text-sm text-foreground text-right">Deposit</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Sender</p>
+          <p className="text-sm text-foreground text-right">King Daniel</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">
+            Sender bank
+          </p>
+          <p className="text-sm text-foreground text-right">
+            0092210946 (Wema bank)
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Status</p>
+          <p className="text-sm text-green-600 text-right">Successful</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">
+            Discount
+          </p>
+          <p className="text-sm text-foreground text-right">0.00</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">
+            Transaction ID
+          </p>
+          <p className="text-sm text-foreground text-right">1011924766493</p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">
+            Date & Time
+          </p>
+          <p className="text-sm text-foreground text-right">
+            24/08/25 | 15:12:48 PM
+          </p>
+        </div>
+      </div>
+      <Button
+        type="submit"
+        className="h-[45px] w-full bg-foreground text-background font-semibold rounded-full mt-4 disabled:bg-primary/70"
+      >
+        Save image
+      </Button>
+    </div>
+  );
+}

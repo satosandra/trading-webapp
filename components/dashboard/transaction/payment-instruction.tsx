@@ -2,19 +2,19 @@ import React from "react";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
-import SubmitButton from "@/components/forms/submit-button";
+import { Button } from "@/components/ui/button";
 
 export default function PaymentInstruction({
   showInstruction,
   setShowInstruction,
+  assetTransferred,
 }: {
   showInstruction: boolean;
   setShowInstruction: (value: boolean) => void;
+  assetTransferred: () => void;
 }) {
   return (
     <div>
@@ -26,8 +26,8 @@ export default function PaymentInstruction({
             </SheetTitle>
           </SheetHeader>
 
-          <div className="p-4 space-y-4 md:space-y-6 bg-form-input md:flex flex-col justify-end h-full">
-            <div className="w-full bg-background rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
+          <div className="p-4 space-y-4 md:space-y-6 bg-form-input dark:bg-background md:flex flex-col justify-end h-full">
+            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
               <p className="text-content dark:text-white/70 text-sm">
                 Send exactly
               </p>
@@ -36,7 +36,7 @@ export default function PaymentInstruction({
               </h2>
             </div>
 
-            <div className="w-full bg-background rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
+            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
               <p className="text-content dark:text-white/70 text-sm">
                 Bank name
               </p>
@@ -45,7 +45,7 @@ export default function PaymentInstruction({
               </h2>
             </div>
 
-            <div className="w-full bg-background rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
+            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
               <p className="text-content dark:text-white/70 text-sm">
                 Account name
               </p>
@@ -54,7 +54,7 @@ export default function PaymentInstruction({
               </h2>
             </div>
 
-            <div className="w-full bg-background rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
+            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
               <p className="text-content dark:text-white/70 text-sm">
                 Account number
               </p>
@@ -62,11 +62,13 @@ export default function PaymentInstruction({
                 0091238560
               </h2>
             </div>
-            <SubmitButton
-              loading={false}
-              loadingText={"Processing"}
-              text="I have sent the asset"
-            />
+            <Button
+              type="submit"
+              onClick={assetTransferred}
+              className="h-[45px] w-full bg-foreground text-background font-semibold rounded-full disabled:bg-primary/70"
+            >
+              I have sent the asset
+            </Button>
           </div>
         </SheetContent>
       </Sheet>
