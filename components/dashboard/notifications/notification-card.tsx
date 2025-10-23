@@ -15,7 +15,9 @@ export default function NotificationCard() {
         unread ? "bg-card dark:bg-foreground/10" : "",
         "min-h-[100px] p-4 w-full flex gap-2 justify-between cursor-pointer"
       )}
-      onClick={() => router.push("/dashboard/notification/1")}
+      onClick={() =>
+        router.push(`/dashboard/notification/${Math.ceil(Math.random() * 10)}`)
+      }
     >
       <div className="h-[36px] w-[36px] bg-background aspect-square flex justify-center items-center rounded-full">
         <GoBell className="text-2xl" />

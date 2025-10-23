@@ -12,7 +12,7 @@ export default function TransactionStatus({
   displayReceipt,
 }: {
   status: "successful" | "failed" | "pending";
-  displayReceipt: () => void;
+  displayReceipt?: () => void;
 }) {
   const router = useRouter();
   return (

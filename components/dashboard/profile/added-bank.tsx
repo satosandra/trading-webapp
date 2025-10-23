@@ -2,7 +2,13 @@ import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BiTrash } from "react-icons/bi";
 
-export default function AddedBank({ avatarUrl }: { avatarUrl?: string }) {
+export default function AddedBank({
+  avatarUrl,
+  isEditMode,
+}: {
+  avatarUrl?: string;
+  isEditMode?: boolean;
+}) {
   return (
     <div className="bg-card dark:bg-foreground/10 min-h-[70px] w-full rounded flex gap-2 items-center p-2 md:p-3 lg:p-4">
       <Avatar className="h-[60px] w-[60px] aspect-square">
@@ -17,9 +23,11 @@ export default function AddedBank({ avatarUrl }: { avatarUrl?: string }) {
           Paycom | 8060900721
         </p>
       </div>
-      <button>
-        <BiTrash className="text-red-500" />
-      </button>
+      {isEditMode && (
+        <button>
+          <BiTrash className="text-red-500" />
+        </button>
+      )}
     </div>
   );
 }
