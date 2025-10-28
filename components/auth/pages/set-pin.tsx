@@ -23,6 +23,11 @@ export default function SetPIN({
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
 }) {
   const isPending = false;
+
+  const handleSetPIN = async (e: React.FormEvent) => {
+    e.preventDefault();
+  };
+
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
       <Logo />
@@ -34,7 +39,7 @@ export default function SetPIN({
           Enter 4 digit pin to authorize transactions
         </p>
       </div>
-      <form className="space-y-3 md:space-y-6 w-full">
+      <form onSubmit={handleSetPIN} className="space-y-3 md:space-y-6 w-full">
         <FormField
           control={form.control}
           name="pin"

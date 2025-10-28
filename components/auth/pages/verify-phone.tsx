@@ -16,13 +16,20 @@ import {
 } from "@/components/ui/form";
 import TextInput from "@/components/forms/text-input";
 import SubmitButton from "@/components/forms/submit-button";
+import { RegisterStepsProp } from "./register";
 
 export default function VerifyPhone({
   form,
-}: {
-  form: UseFormReturn<z.infer<typeof signUpSchema>>;
-}) {
+  setStep,
+  step,
+}: RegisterStepsProp) {
   const isPending = false;
+
+  const handleVerifyPhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStep("setPIN");
+  };
+
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
       <Logo />
@@ -35,7 +42,10 @@ export default function VerifyPhone({
           (234-XXXXXXXXXXX)
         </p>
       </div>
-      <form className="space-y-3 md:space-y-6 w-full">
+      <form
+        onSubmit={handleVerifyPhone}
+        className="space-y-3 md:space-y-6 w-full"
+      >
         <FormField
           control={form.control}
           name="otp"

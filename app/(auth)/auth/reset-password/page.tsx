@@ -35,6 +35,20 @@ export default function Page() {
     mode: "onChange",
   });
 
+  const handleEmailSubmission = (e: React.FormEvent) => {
+    e.preventDefault();
+    setStep("otp");
+  };
+
+  const handleOTPSubmission = (e: React.FormEvent) => {
+    e.preventDefault();
+    setStep("resetPassword");
+  };
+
+  const handlePasswordReset = (e: React.FormEvent) => {
+    e.preventDefault();
+  };
+
   return (
     <div className="flex items-center justify-center flex-1 h-full">
       <div className="w-full max-w-[350px] flex flex-col items-center">
@@ -48,7 +62,10 @@ export default function Page() {
               <p className="text-center text-sm md:text-base text-primary/70 mb-8">
                 Please provide your email adddress
               </p>
-              <form className="space-y-3 md:space-y-6 w-full">
+              <form
+                onSubmit={handleEmailSubmission}
+                className="space-y-3 md:space-y-6 w-full"
+              >
                 <FormField
                   control={form.control}
                   name="email"
@@ -88,7 +105,10 @@ export default function Page() {
                 Enter the OTP send to your email address to verify email
                 (kingdaniel1234@gmail.com)
               </p>
-              <form className="space-y-3 md:space-y-6 w-full">
+              <form
+                onSubmit={handleOTPSubmission}
+                className="space-y-3 md:space-y-6 w-full"
+              >
                 <FormField
                   control={form.control}
                   name="otp"
@@ -127,7 +147,10 @@ export default function Page() {
               <p className="text-center text-sm md:text-base text-primary/70 mb-8">
                 Input and confirm new passsword
               </p>
-              <form className="space-y-3 md:space-y-6 w-full">
+              <form
+                onSubmit={handlePasswordReset}
+                className="space-y-3 md:space-y-6 w-full"
+              >
                 <FormField
                   control={form.control}
                   name="password"

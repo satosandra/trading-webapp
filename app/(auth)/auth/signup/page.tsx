@@ -33,10 +33,18 @@ export default function Page() {
   return (
     <div className="flex items-center justify-center flex-1 h-full">
       <Form {...form}>
-        {step === "register" && <SignUp form={form} />}
-        {step === "verifyEmail" && <VerifyEmail form={form} />}
-        {step === "inputPhone" && <InputPhone form={form} />}
-        {step === "verifyPhone" && <VerifyPhone form={form} />}
+        {step === "register" && (
+          <SignUp form={form} setStep={setStep} step={step} />
+        )}
+        {step === "verifyEmail" && (
+          <VerifyEmail form={form} setStep={setStep} step={step} />
+        )}
+        {step === "inputPhone" && (
+          <InputPhone form={form} setStep={setStep} step={step} />
+        )}
+        {step === "verifyPhone" && (
+          <VerifyPhone form={form} setStep={setStep} step={step} />
+        )}
         {step === "setPIN" && <SetPIN form={form} />}
       </Form>
     </div>

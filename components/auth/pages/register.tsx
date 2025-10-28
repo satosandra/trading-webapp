@@ -20,12 +20,24 @@ import SubmitButton from "@/components/forms/submit-button";
 import Link from "next/link";
 import UsernameInput from "@/components/forms/username-input";
 
-export default function SignUp({
-  form,
-}: {
+export interface RegisterStepsProp {
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
-}) {
+  step: "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN";
+  setStep: React.Dispatch<
+    React.SetStateAction<
+      "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
+    >
+  >;
+}
+
+export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
   const isPending = false;
+
+  const handleDataSubmission = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStep("verifyEmail");
+  };
+
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
       <Logo />
@@ -33,7 +45,10 @@ export default function SignUp({
         Create account
       </h1>
 
-      <form className="space-y-3 md:space-y-6 w-full">
+      <form
+        onSubmit={handleDataSubmission}
+        className="space-y-3 md:space-y-6 w-full"
+      >
         <FormField
           control={form.control}
           name="firstName"

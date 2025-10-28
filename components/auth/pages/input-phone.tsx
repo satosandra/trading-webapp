@@ -18,13 +18,16 @@ import TextInput from "@/components/forms/text-input";
 import SubmitButton from "@/components/forms/submit-button";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { Button } from "@/components/ui/button";
+import { RegisterStepsProp } from "./register";
 
-export default function InputPhone({
-  form,
-}: {
-  form: UseFormReturn<z.infer<typeof signUpSchema>>;
-}) {
+export default function InputPhone({ form, setStep, step }: RegisterStepsProp) {
   const isPending = false;
+
+  const handlePhoneInput = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStep("verifyPhone");
+  };
+
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
       <Logo />
@@ -36,7 +39,10 @@ export default function InputPhone({
           Enter an active phone number to receive an OTP
         </p>
       </div>
-      <form className="space-y-3 md:space-y-6 w-full">
+      <form
+        onSubmit={handlePhoneInput}
+        className="space-y-3 md:space-y-6 w-full"
+      >
         <FormField
           control={form.control}
           name="phone"
@@ -76,7 +82,7 @@ export default function InputPhone({
 
           <Button
             variant={"secondary"}
-            className="h-[45px] text-center w-full rounded-full"
+            className="h-[45px] text-center bg-card dark:bg-foreground/10 w-full rounded-full"
           >
             Skip
           </Button>

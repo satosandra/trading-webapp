@@ -16,13 +16,20 @@ import {
 } from "@/components/ui/form";
 import TextInput from "@/components/forms/text-input";
 import SubmitButton from "@/components/forms/submit-button";
+import { RegisterStepsProp } from "./register";
 
 export default function VerifyEmail({
   form,
-}: {
-  form: UseFormReturn<z.infer<typeof signUpSchema>>;
-}) {
+  setStep,
+  step,
+}: RegisterStepsProp) {
   const isPending = false;
+
+  const handleEmailConfirmation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStep("inputPhone");
+  };
+
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
       <Logo />
@@ -35,7 +42,10 @@ export default function VerifyEmail({
           (kingdaniel1234@gmail.com)
         </p>
       </div>
-      <form className="space-y-3 md:space-y-6 w-full">
+      <form
+        onSubmit={handleEmailConfirmation}
+        className="space-y-3 md:space-y-6 w-full"
+      >
         <FormField
           control={form.control}
           name="otp"
