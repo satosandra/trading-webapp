@@ -15,7 +15,7 @@ export default function UserReferrralCode() {
           <h3 className="text-white dark:text-background font-semibold text-sm md:text-base">
             Refer & earn
           </h3>
-          <p className="text-white/70 dark:text-content/60 text-xs">
+          <p className="text-white/70 dark:text-background/70 text-xs">
             Earn ₦ 5,000 for every friend you refer and makes a deposit.
           </p>
         </div>

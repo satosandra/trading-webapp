@@ -1,5 +1,5 @@
 import z from "zod";
-import { addBankSchema } from "./bank";
+import { bankAccountRecord } from "./bank";
 
 export const fundWalletSchema = z.object({
   amount: z.number().min(1, "Amount must be at least 1"),
@@ -8,6 +8,6 @@ export const fundWalletSchema = z.object({
 
 export const withdrawFundsSchema = z.object({
   amount: z.number().min(1, "Amount must be at least 1"),
-  accountDetails: addBankSchema,
+  accountDetails: bankAccountRecord,
   transactionPIN: z.string().length(4, "PIN must be 4 digits"),
 });

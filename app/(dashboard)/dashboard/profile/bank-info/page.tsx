@@ -15,12 +15,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import SubmitButton from "@/components/forms/submit-button";
 import SelectDropdown from "@/components/forms/select-dropdown";
-import { addBankSchema } from "@/schemas/bank";
+import { bankAccountRecord } from "@/schemas/bank";
 import AddedBank from "@/components/dashboard/profile/added-bank";
 
 export default function Page() {
-  const form = useForm<z.infer<typeof addBankSchema>>({
-    resolver: zodResolver(addBankSchema),
+  const form = useForm<z.infer<typeof bankAccountRecord>>({
+    resolver: zodResolver(bankAccountRecord),
     defaultValues: {
       accountName: "",
       accountNumber: "",
@@ -129,8 +129,8 @@ export default function Page() {
           <hr className="flex-1 border-foreground/10" />
         </div>
 
-        <AddedBank avatarUrl="https://github.com/shadcn.png" />
-        <AddedBank />
+        <AddedBank avatarUrl="https://github.com/shadcn.png" isEditMode />
+        <AddedBank isEditMode />
       </div>
     </div>
   );

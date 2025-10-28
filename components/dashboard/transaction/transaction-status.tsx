@@ -8,9 +8,13 @@ import { FaCheck } from "react-icons/fa6";
 import { LuLoaderCircle } from "react-icons/lu";
 
 export default function TransactionStatus({
+  text,
+  subText,
   status,
   displayReceipt,
 }: {
+  text: string;
+  subText: string;
   status: "successful" | "failed" | "pending";
   displayReceipt?: () => void;
 }) {
@@ -24,11 +28,10 @@ export default function TransactionStatus({
           </div>
           <div className="space-y-2">
             <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
-              Confirmation in progress!
+              {text}
             </h1>
             <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
-              Your payment is being confirmed. Your Card details will be sent to
-              your wallet once it is done.
+              {subText}
             </p>
           </div>
         </div>
@@ -41,11 +44,10 @@ export default function TransactionStatus({
           </div>
           <div className="space-y-2">
             <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
-              Deposit received!
+              {text}
             </h1>
             <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
-              Your payment has been received. Your payment will reflect in your
-              wallet.
+              {subText}
             </p>
           </div>
           <div className="grid grid-cols-2 md:flex gap-2 items-center mt-4">
@@ -73,11 +75,10 @@ export default function TransactionStatus({
           </div>
           <div className="space-y-2">
             <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
-              Deposit failed!
+              {text}
             </h1>
             <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
-              Your deposit could not be confirmed. Contact support with details
-              if you think this is a mistake.
+              {subText}
             </p>
           </div>
           <div className="grid grid-cols-2 md:flex gap-2 items-center mt-4">

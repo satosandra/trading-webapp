@@ -1,8 +1,16 @@
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import React from "react";
 import { FaCheck } from "react-icons/fa6";
+import { IoRepeat } from "react-icons/io5";
 
-export default function TransactionReceipt() {
+export default function TransactionReceipt({
+  receipt_header,
+  receipt_type,
+}: {
+  receipt_header: string;
+  receipt_type: "deposit" | "withdrawal" | "giftcard" | "crypto" | "funding";
+}) {
   return (
     <div className="flex flex-col md:w-[500px] gap-2 md:gap-4 items-center justify-center">
       <div className="h-[60px] w-[60px] bg-[#008000] text-white flex justify-center items-center rounded-full">
@@ -10,12 +18,52 @@ export default function TransactionReceipt() {
       </div>
       <div className="space-y-1">
         <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
-          Fund deposit
+          {receipt_header}
         </h1>
         <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
           ₦338,434.09
         </p>
       </div>
+
+      {receipt_type === "crypto" && (
+        <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full flex gap-8 items-center justify-center">
+          <div className="flex gap-4 items-center">
+            <Image
+              src={"/trade-crypto.png"}
+              height={40}
+              width={40}
+              alt=""
+              className=""
+            />
+            <div>
+              <p className="text-content dark:text-foreground">you {"send"}</p>
+              <p className="text-primary font-semibold">0.1925 BTC</p>
+            </div>
+          </div>
+
+          <IoRepeat className="text-2xl" />
+
+          <div>
+            <p className="text-content dark:text-foreground">you {"receive"}</p>
+            <p className="text-primary font-semibold">$14,440</p>
+          </div>
+        </div>
+      )}
+
+      {receipt_type === "giftcard" && (
+        <div className="bg-form-input dark:bg-foreground/10 p-2 md:p-4 rounded-md min-h-[70px] w-full flex justify-center gap-4 items-center">
+          <Image
+            src={"/amazon.png"}
+            height={40}
+            width={40}
+            alt=""
+            className=""
+          />
+          <p className="text-content dark:text-foreground font-medium">
+            USA Steam no receipt ($25-50)
+          </p>
+        </div>
+      )}
 
       <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
         <div className="grid grid-cols-2">
@@ -35,7 +83,9 @@ export default function TransactionReceipt() {
           <p className="text-sm text-content dark:text-foreground/70">
             Transaction Type
           </p>
-          <p className="text-sm text-foreground text-right">Deposit</p>
+          <p className="text-sm text-foreground text-right capitalize">
+            {receipt_type}
+          </p>
         </div>
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">Sender</p>

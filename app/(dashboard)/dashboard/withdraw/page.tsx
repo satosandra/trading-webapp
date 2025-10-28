@@ -232,13 +232,21 @@ export default function Page() {
 
                 <RadioGroup defaultValue="comfortable">
                   <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                    <RadioGroupItem value="account-1" id="account-1" />
+                    <RadioGroupItem
+                      value="account-1"
+                      id="account-1"
+                      className=""
+                    />
                     <Label htmlFor="account-1" className="flex-1">
                       <AddedBank avatarUrl="https://github.com/shadcn.png" />
                     </Label>
                   </div>
                   <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                    <RadioGroupItem value="account-2" id="account-2" />
+                    <RadioGroupItem
+                      value="account-2"
+                      id="account-2"
+                      className=""
+                    />
                     <Label htmlFor="account-2" className="flex-1">
                       <AddedBank />
                     </Label>
@@ -290,12 +298,19 @@ export default function Page() {
 
           {step === "status" && (
             <TransactionStatus
+              text="Withdrawal sent!"
+              subText="Your payment has been sent. Your withdrawal will reflect in your bank immediately."
               status="successful"
               displayReceipt={handleViewReceipt}
             />
           )}
 
-          {step === "receipt" && <TransactionReceipt />}
+          {step === "receipt" && (
+            <TransactionReceipt
+              receipt_header="Fund Withdrawal"
+              receipt_type="withdrawal"
+            />
+          )}
         </Form>
       </div>
     </div>

@@ -185,14 +185,6 @@ export default function Page() {
                             Moniepoint
                           </Label>
                         </div>
-                        {/* <div className="flex items-center gap-3">
-                          <RadioGroupItem value="comfortable" id="r2" />
-                          <Label htmlFor="r2">Comfortable</Label>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <RadioGroupItem value="compact" id="r3" />
-                          <Label htmlFor="r3">Compact</Label>
-                        </div> */}
                       </RadioGroup>
                     </FormControl>
 
@@ -211,12 +203,19 @@ export default function Page() {
 
           {step === "status" && (
             <TransactionStatus
+              text="Deposit received!"
+              subText="Your payment has been received. Your payment will reflect in your wallet."
               status="successful"
               displayReceipt={handleViewReceipt}
             />
           )}
 
-          {step === "receipt" && <TransactionReceipt />}
+          {step === "receipt" && (
+            <TransactionReceipt
+              receipt_header="Fund deposit"
+              receipt_type="funding"
+            />
+          )}
           <PaymentInstruction
             setShowInstruction={setShowInstruction}
             showInstruction={showInstruction}
