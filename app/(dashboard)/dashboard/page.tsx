@@ -1,5 +1,6 @@
 import TradingVolume from "@/components/dashboard/stats/trading-volume";
 import WalletBalance from "@/components/dashboard/stats/wallet-balanace";
+import PaginationComponent from "@/components/dashboard/tables/pagination";
 import TransactionTable from "@/components/dashboard/tables/transactions";
 import Image from "next/image";
 import Link from "next/link";
@@ -103,6 +104,7 @@ export default function Page() {
         </div>
         <div className="w-full max-w-[92vw] overflow-x-auto">
           <TransactionTable />
+          <PaginationComponent />
         </div>
       </div>
     </div>
