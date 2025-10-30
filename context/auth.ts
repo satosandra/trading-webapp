@@ -19,9 +19,9 @@ interface AuthState {
   setAuthData: (user: User, accessToken: string, refreshToken?: string) => void;
   logout: () => void;
   initializeAuth: () => void;
-  fetchCompleteUserData: () => Promise<boolean>;
-  refreshAccessToken: () => Promise<boolean>;
-  refreshUserProfile: () => Promise<boolean>;
+  // fetchCompleteUserData: () => Promise<boolean>;
+  // refreshAccessToken: () => Promise<boolean>;
+  // refreshUserProfile: () => Promise<boolean>;
 }
 
 // Helper for scheduling auto logout
@@ -122,103 +122,103 @@ export const useAuthStore = create<AuthState>()(
         scheduleAutoLogout(accessToken, () => get().logout());
       },
 
-      // Fetch complete user data from server
-      fetchCompleteUserData: async () => {
-        const { accessToken, user } = get();
-        if (!accessToken || isTokenExpired(accessToken)) {
-          get().logout();
-          return false;
-        }
-        if (user && user.firstName && user.lastName) {
-          return true;
-        }
-        try {
-          const response = await apiUtils.get<{
-            success: boolean;
-            data?: { user: User };
-          }>(API_ENDPOINTS.user.getProfile);
-          if (response.success && response.data?.user) {
-            set({ user: response.data.user });
-            return true;
-          } else {
-            return false;
-          }
-        } catch (error) {
-          return false;
-        }
-      },
+      // // Fetch complete user data from server
+      // fetchCompleteUserData: async () => {
+      //   const { accessToken, user } = get();
+      //   if (!accessToken || isTokenExpired(accessToken)) {
+      //     get().logout();
+      //     return false;
+      //   }
+      //   if (user && user.firstname && user.lastname) {
+      //     return true;
+      //   }
+      //   try {
+      //     const response = await apiUtils.get<{
+      //       success: boolean;
+      //       data?: { user: User };
+      //     }>(API_ENDPOINTS.user.getProfile);
+      //     if (response.success && response.data?.user) {
+      //       set({ user: response.data.user });
+      //       return true;
+      //     } else {
+      //       return false;
+      //     }
+      //   } catch (error) {
+      //     return false;
+      //   }
+      // },
 
-      refreshAccessToken: async () => {
-        const { refreshToken, isRefreshing } = get();
-        if (isRefreshing) return false;
-        if (!refreshToken) return false;
-        set({ isRefreshing: true });
-        try {
-          const response = await apiUtils.post<{
-            success: boolean;
-            data?: {
-              accessToken: string;
-              refreshToken?: string;
-              user?: User;
-            };
-          }>(API_ENDPOINTS.auth.refreshToken, { refreshToken });
-          if (response.success && response.data?.accessToken) {
-            const newAccessToken = response.data.accessToken;
-            const newRefreshToken = response.data.refreshToken || refreshToken;
-            let user: User | null = null;
-            if (response.data.user) {
-              user = response.data.user;
-            }
-            Cookies.set("access_token", newAccessToken, { expires: 1 });
-            if (newRefreshToken !== refreshToken) {
-              Cookies.set("refresh_token", newRefreshToken, { expires: 7 });
-            }
-            set({
-              accessToken: newAccessToken,
-              refreshToken: newRefreshToken,
-              user,
-              isRefreshing: false,
-            });
-            scheduleAutoLogout(newAccessToken, () => get().logout());
-            return true;
-          } else {
-            return false;
-          }
-        } catch (error) {
-          Cookies.remove("access_token");
-          Cookies.remove("refresh_token");
-          set({
-            user: null,
-            accessToken: null,
-            refreshToken: null,
-            isRefreshing: false,
-          });
-          scheduleAutoLogout(null, () => get().logout());
-          return false;
-        }
-      },
+      // refreshAccessToken: async () => {
+      //   const { refreshToken, isRefreshing } = get();
+      //   if (isRefreshing) return false;
+      //   if (!refreshToken) return false;
+      //   set({ isRefreshing: true });
+      //   try {
+      //     const response = await apiUtils.post<{
+      //       success: boolean;
+      //       data?: {
+      //         accessToken: string;
+      //         refreshToken?: string;
+      //         user?: User;
+      //       };
+      //     }>(API_ENDPOINTS.auth.refreshToken, { refreshToken });
+      //     if (response.success && response.data?.accessToken) {
+      //       const newAccessToken = response.data.accessToken;
+      //       const newRefreshToken = response.data.refreshToken || refreshToken;
+      //       let user: User | null = null;
+      //       if (response.data.user) {
+      //         user = response.data.user;
+      //       }
+      //       Cookies.set("access_token", newAccessToken, { expires: 1 });
+      //       if (newRefreshToken !== refreshToken) {
+      //         Cookies.set("refresh_token", newRefreshToken, { expires: 7 });
+      //       }
+      //       set({
+      //         accessToken: newAccessToken,
+      //         refreshToken: newRefreshToken,
+      //         user,
+      //         isRefreshing: false,
+      //       });
+      //       scheduleAutoLogout(newAccessToken, () => get().logout());
+      //       return true;
+      //     } else {
+      //       return false;
+      //     }
+      //   } catch (error) {
+      //     Cookies.remove("access_token");
+      //     Cookies.remove("refresh_token");
+      //     set({
+      //       user: null,
+      //       accessToken: null,
+      //       refreshToken: null,
+      //       isRefreshing: false,
+      //     });
+      //     scheduleAutoLogout(null, () => get().logout());
+      //     return false;
+      //   }
+      // },
 
-      refreshUserProfile: async () => {
-        const { accessToken } = get();
-        if (!accessToken || isTokenExpired(accessToken)) {
-          get().logout();
-          return false;
-        }
-        try {
-          const response = await apiUtils.get<{
-            success: boolean;
-            data?: { user: User };
-          }>(API_ENDPOINTS.user.getProfile);
-          if (response.success && response.data?.user) {
-            set({ user: response.data.user });
-            return true;
-          } else {
-            return false;
-          }
-        } catch (error) {
-          return false;
-        }
-      },
+      // refreshUserProfile: async () => {
+      //   const { accessToken } = get();
+      //   if (!accessToken || isTokenExpired(accessToken)) {
+      //     get().logout();
+      //     return false;
+      //   }
+      //   try {
+      //     const response = await apiUtils.get<{
+      //       success: boolean;
+      //       data?: { user: User };
+      //     }>(API_ENDPOINTS.user.getProfile);
+      //     if (response.success && response.data?.user) {
+      //       set({ user: response.data.user });
+      //       return true;
+      //     } else {
+      //       return false;
+      //     }
+      //   } catch (error) {
+      //     return false;
+      //   }
+      // },
     }),
     {
       name: "ksb-auth-storage",

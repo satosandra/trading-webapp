@@ -51,7 +51,7 @@ export const useWalletTransfer = () => {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.wallet.transfer, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(["wallet-balance"]);
+      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
     },
   });
 };
@@ -62,7 +62,7 @@ export const useWalletWithdraw = () => {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.wallet.withdraw, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(["wallet-balance"]);
+      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
     },
   });
 };
@@ -73,7 +73,7 @@ export const useWithdrawToBank = () => {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(["wallet-balance"]);
+      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
     },
   });
 };

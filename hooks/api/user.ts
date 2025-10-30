@@ -27,7 +27,7 @@ export const useUpdateProfile = () => {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.user.updateProfile, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(["user-profile"]);
+      queryClient.invalidateQueries({ queryKey: ["user-profile"] });
     },
   });
 };
@@ -38,7 +38,7 @@ export const useUpdateAvatar = () => {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.user.updateAvatar, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(["user-profile"]);
+      queryClient.invalidateQueries({ queryKey: ["user-profile"] });
     },
   });
 };
@@ -48,7 +48,7 @@ export const useToggleBiometrics = () => {
   return useMutation<ApiResponse, unknown, void>({
     mutationFn: () => apiUtils.post(API_ENDPOINTS.user.toggleBiometrics),
     onSuccess: () => {
-      queryClient.invalidateQueries(["user-profile"]);
+      queryClient.invalidateQueries({ queryKey: ["user-profile"] });
     },
   });
 };
@@ -58,7 +58,7 @@ export const useDeactivateUser = () => {
   return useMutation<ApiResponse, unknown, void>({
     mutationFn: () => apiUtils.post(API_ENDPOINTS.user.deactivate),
     onSuccess: () => {
-      queryClient.invalidateQueries(["user-profile"]);
+      queryClient.invalidateQueries({ queryKey: ["user-profile"] });
     },
   });
 };

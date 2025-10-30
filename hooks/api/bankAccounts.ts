@@ -37,7 +37,7 @@ export const useAddBankAccount = () => {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.bankAccounts.add, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries(["user-bank-accounts"]);
+      queryClient.invalidateQueries({ queryKey: ["user-bank-accounts"] });
     },
   });
 };
@@ -54,7 +54,7 @@ export const useDeleteBankAccount = () => {
         id: String(payload.id),
       }),
     onSuccess: () => {
-      queryClient.invalidateQueries(["user-bank-accounts"]);
+      queryClient.invalidateQueries({ queryKey: ["user-bank-accounts"] });
     },
   });
 };
