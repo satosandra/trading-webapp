@@ -1,0 +1,102 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiUtils } from "@/lib/api";
+import { API_ENDPOINTS } from "@/lib/urls";
+import {
+  UserProfileResponse,
+  UpdateProfileRequest,
+  UpdateProfileResponse,
+  AvatarUpdateRequest,
+  ApiResponse,
+  IdentityChargeResponse,
+  IdentityStatusResponse,
+  IdentityValidateRequest,
+  IdentityValidateOtpRequest,
+  IdentityValidateResponse,
+} from "@/types/user";
+
+export const useGetUserProfile = () => {
+  return useQuery<UserProfileResponse>({
+    queryKey: ["user-profile"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.user.get),
+  });
+};
+
+export const useUpdateProfile = () => {
+  const queryClient = useQueryClient();
+  return useMutation<UpdateProfileResponse, unknown, UpdateProfileRequest>(
+    (payload) => apiUtils.post(API_ENDPOINTS.user.updateProfile, payload),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(["user-profile"]);
+      },
+    }
+  );
+};
+
+export const useUpdateAvatar = () => {
+  const queryClient = useQueryClient();
+  return useMutation<UpdateProfileResponse, unknown, AvatarUpdateRequest>(
+    (payload) => apiUtils.post(API_ENDPOINTS.user.updateAvatar, payload),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(["user-profile"]);
+      },
+    }
+  );
+};
+
+export const useToggleBiometrics = () => {
+  const queryClient = useQueryClient();
+  return useMutation<ApiResponse, unknown, void>(
+    () => apiUtils.post(API_ENDPOINTS.user.toggleBiometrics),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(["user-profile"]);
+      },
+    }
+  );
+};
+
+export const useDeactivateUser = () => {
+  const queryClient = useQueryClient();
+  return useMutation<ApiResponse, unknown, void>(
+    () => apiUtils.post(API_ENDPOINTS.user.deactivate),
+    {
+      onSuccess: () => {
+        queryClient.invalidateQueries(["user-profile"]);
+      },
+    }
+  );
+};
+
+export const useIdentityCharge = () => {
+  return useQuery<IdentityChargeResponse>({
+    queryKey: ["identity-charge"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.user.identity.getServiceCharge),
+  });
+};
+
+export const useIdentityStatus = () => {
+  return useQuery<IdentityStatusResponse>({
+    queryKey: ["identity-status"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.user.identity.checkStatus),
+  });
+};
+
+export const useIdentityValidate = () => {
+  return useMutation<
+    IdentityValidateResponse,
+    unknown,
+    IdentityValidateRequest
+  >((payload) => apiUtils.post(API_ENDPOINTS.user.identity.validate, payload));
+};
+
+export const useIdentityValidateOtp = () => {
+  return useMutation<
+    IdentityValidateResponse,
+    unknown,
+    IdentityValidateOtpRequest
+  >((payload) =>
+    apiUtils.post(API_ENDPOINTS.user.identity.validateOtp, payload)
+  );
+};

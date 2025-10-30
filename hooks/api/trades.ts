@@ -1,0 +1,145 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiUtils } from "@/lib/api";
+import { API_ENDPOINTS } from "@/lib/urls";
+import {
+  CryptoFetchResponse,
+  CryptoBreakdownRequest,
+  CryptoBreakdownResponse,
+  CryptoTradeRequest,
+  CryptoTradeResponse,
+  CryptoMarkTransferredRequest,
+  GiftcardCategory,
+  GiftcardRate,
+  Giftcard,
+  GiftcardBreakdownRequest,
+  GiftcardBreakdownResponse,
+  GiftcardTradeRequest,
+  GiftcardTradeResponse,
+  FlightAirline,
+  FlightClass,
+  FlightCity,
+  FlightOffersResponse,
+  FlightValidateOfferResponse,
+  FlightBookRequest,
+  FlightBookResponse,
+} from "@/types/trades";
+
+// --- CRYPTO HOOKS ---
+export const useFetchCrypto = () =>
+  useQuery<CryptoFetchResponse>({
+    queryKey: ["crypto-currencies"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchCrypto),
+  });
+
+export const useFetchCryptoRates = () =>
+  useQuery<CryptoFetchResponse>({
+    queryKey: ["crypto-rates"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchRates),
+  });
+
+export const useFetchCryptoNetworks = () =>
+  useQuery<CryptoFetchResponse>({
+    queryKey: ["crypto-networks"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchNetworks),
+  });
+
+export const useCryptoBreakdown = () =>
+  useMutation<CryptoBreakdownResponse, unknown, CryptoBreakdownRequest>(
+    (payload) => apiUtils.post(API_ENDPOINTS.trades.crypto.breakdown, payload)
+  );
+
+export const useCryptoTrade = () =>
+  useMutation<CryptoTradeResponse, unknown, CryptoTradeRequest>((payload) =>
+    apiUtils.post(API_ENDPOINTS.trades.crypto.trade, payload)
+  );
+
+export const useMarkCryptoAsTransferred = () =>
+  useMutation<CryptoTradeResponse, unknown, CryptoMarkTransferredRequest>(
+    (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.crypto.markAsTransferred, payload)
+  );
+
+// --- GIFTCARD HOOKS ---
+export const useGetGiftcardCategories = () =>
+  useQuery<{ message: string; data: GiftcardCategory[] }>({
+    queryKey: ["giftcard-categories"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getCategories),
+  });
+
+export const useGetGiftcardRates = () =>
+  useQuery<{ message: string; data: GiftcardRate[] }>({
+    queryKey: ["giftcard-rates"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getRates),
+  });
+
+export const useGetGiftcards = () =>
+  useQuery<{ message: string; data: Giftcard[] }>({
+    queryKey: ["giftcards-all"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getGiftcards),
+  });
+
+export const useGetHottestGiftcards = () =>
+  useQuery<{ message: string; data: Giftcard[] }>({
+    queryKey: ["giftcards-hottest"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getHottest),
+  });
+
+export const useGiftcardBreakdown = () =>
+  useMutation<GiftcardBreakdownResponse, unknown, GiftcardBreakdownRequest>(
+    (payload) => apiUtils.post(API_ENDPOINTS.trades.giftcard.breakdown, payload)
+  );
+
+export const useGiftcardTrade = () =>
+  useMutation<GiftcardTradeResponse, unknown, GiftcardTradeRequest>((payload) =>
+    apiUtils.post(API_ENDPOINTS.trades.giftcard.trade, payload)
+  );
+
+// --- FLIGHT HOOKS ---
+export const useGetFlightAirlines = () =>
+  useQuery<{ message: string; data: FlightAirline[] }>({
+    queryKey: ["flight-airlines"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.flight.getAirlines),
+  });
+
+export const useGetFlightClasses = () =>
+  useQuery<{ message: string; data: FlightClass[] }>({
+    queryKey: ["flight-classes"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.flight.getFlightClasses),
+  });
+
+export const useSearchFlightCities = (search: string) =>
+  useQuery<{ message: string; data: FlightCity[] }>({
+    queryKey: ["flight-cities", search],
+    queryFn: () =>
+      apiUtils.get(
+        `${
+          API_ENDPOINTS.trades.flight.searchCities
+        }?search=${encodeURIComponent(search)}`
+      ),
+    enabled: !!search,
+  });
+
+export const useGetFlightOffers = (params?: Record<string, any>) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
+  return useQuery<FlightOffersResponse>({
+    queryKey: ["flight-offers", params],
+    queryFn: () =>
+      apiUtils.get(`${API_ENDPOINTS.trades.flight.getOffers}${queryString}`),
+  });
+};
+
+export const useValidateFlightOffer = () =>
+  useMutation<FlightValidateOfferResponse, unknown, { offer: string }>(
+    (payload) =>
+      apiUtils.getWithParams(
+        API_ENDPOINTS.trades.flight.validateOfferPrice,
+        payload
+      )
+  );
+
+export const useBookFlight = () =>
+  useMutation<FlightBookResponse, unknown, FlightBookRequest>((payload) =>
+    apiUtils.post(API_ENDPOINTS.trades.flight.bookFlight, payload)
+  );

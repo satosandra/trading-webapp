@@ -1,0 +1,70 @@
+import { useQuery } from "@tanstack/react-query";
+import { apiUtils } from "@/lib/api";
+import { API_ENDPOINTS } from "@/lib/urls";
+import {
+  TransactionListResponse,
+  TransactionDetailResponse,
+} from "@/types/transactions";
+
+// --- CRYPTO ---
+export const useCryptoTransactions = (params?: Record<string, any>) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
+  return useQuery<TransactionListResponse>({
+    queryKey: ["transactions-crypto", params],
+    queryFn: () =>
+      apiUtils.get(`${API_ENDPOINTS.transactions.crypto.get}${queryString}`),
+  });
+};
+export const useCryptoTransactionDetails = (id: string | number) =>
+  useQuery<TransactionDetailResponse>({
+    queryKey: ["transactions-crypto", id],
+    queryFn: () =>
+      apiUtils.getWithParams(API_ENDPOINTS.transactions.crypto.getDetails, {
+        id: String(id),
+      }),
+    enabled: !!id,
+  });
+
+// --- GIFTCARD ---
+export const useGiftcardTransactions = (params?: Record<string, any>) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
+  return useQuery<TransactionListResponse>({
+    queryKey: ["transactions-giftcard", params],
+    queryFn: () =>
+      apiUtils.get(`${API_ENDPOINTS.transactions.giftcard.get}${queryString}`),
+  });
+};
+export const useGiftcardTransactionDetails = (id: string | number) =>
+  useQuery<TransactionDetailResponse>({
+    queryKey: ["transactions-giftcard", id],
+    queryFn: () =>
+      apiUtils.getWithParams(API_ENDPOINTS.transactions.giftcard.getDetails, {
+        id: String(id),
+      }),
+    enabled: !!id,
+  });
+
+// --- SERVICES ---
+export const useServicesTransactions = (params?: Record<string, any>) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params).toString()}`
+    : "";
+  return useQuery<TransactionListResponse>({
+    queryKey: ["transactions-services", params],
+    queryFn: () =>
+      apiUtils.get(`${API_ENDPOINTS.transactions.services.get}${queryString}`),
+  });
+};
+export const useServicesTransactionDetails = (id: string | number) =>
+  useQuery<TransactionDetailResponse>({
+    queryKey: ["transactions-services", id],
+    queryFn: () =>
+      apiUtils.getWithParams(API_ENDPOINTS.transactions.services.getDetails, {
+        id: String(id),
+      }),
+    enabled: !!id,
+  });
