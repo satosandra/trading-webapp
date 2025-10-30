@@ -34,14 +34,16 @@ export const useGetAirtimeProviders = () =>
   });
 
 export const useBuyAirtime = () =>
-  useMutation<AirtimeBuyResponse, unknown, AirtimeBuyRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.airtime.buy, payload)
-  );
+  useMutation<AirtimeBuyResponse, unknown, AirtimeBuyRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.airtime.buy, payload),
+  });
 
 export const useVerifyAirtimePhoneCopy = () =>
-  useMutation<BaseServiceResponse, unknown, { phone: string }>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.airtime.verifyPhoneCopy, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, { phone: string }>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.airtime.verifyPhoneCopy, payload),
+  });
 
 // ------ Betting ------
 export const useGetBettingProviders = () =>
@@ -51,16 +53,16 @@ export const useGetBettingProviders = () =>
   });
 
 export const useVerifyBettingWallet = () =>
-  useMutation<BaseServiceResponse, unknown, BettingVerifyWalletRequest>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.services.betting.verifyWalletNumber, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, BettingVerifyWalletRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.betting.verifyWalletNumber, payload),
+  });
 
 export const useFundBettingWallet = () =>
-  useMutation<BaseServiceResponse, unknown, BettingFundWalletRequest>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.services.betting.fundWallet, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, BettingFundWalletRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.betting.fundWallet, payload),
+  });
 
 // ------ Data ------
 export const useGetDataProviders = () =>
@@ -80,9 +82,10 @@ export const useGetDataPlans = (provider_code: string) =>
   });
 
 export const useBuyData = () =>
-  useMutation<DataBuyResponse, unknown, DataBuyRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.data.buy, payload)
-  );
+  useMutation<DataBuyResponse, unknown, DataBuyRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.data.buy, payload),
+  });
 
 // ------ Education ------
 export const useGetEducationProviders = () =>
@@ -102,14 +105,16 @@ export const useGetEducationProducts = (provider_code: string) =>
   });
 
 export const useVerifyEducationJambReg = () =>
-  useMutation<BaseServiceResponse, unknown, { reg_no: string }>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.education.verifyJambReg, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, { reg_no: string }>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.education.verifyJambReg, payload),
+  });
 
 export const useBuyEducationPin = () =>
-  useMutation<BaseServiceResponse, unknown, EducationBuyPinRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.education.buyPin, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, EducationBuyPinRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.education.buyPin, payload),
+  });
 
 // ------ Electricity ------
 export const useGetElectricityProviders = () =>
@@ -120,15 +125,19 @@ export const useGetElectricityProviders = () =>
   });
 
 export const useVerifyMeterNumber = () =>
-  useMutation<BaseServiceResponse, unknown, { meter_no: string }>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.electricity.verifyMeterNumber, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, { meter_no: string }>({
+    mutationFn: (payload) =>
+      apiUtils.post(
+        API_ENDPOINTS.services.electricity.verifyMeterNumber,
+        payload
+      ),
+  });
 
 export const useBuyElectricityUnit = () =>
-  useMutation<BaseServiceResponse, unknown, ElectricityBuyUnitRequest>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.services.electricity.buyUnit, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, ElectricityBuyUnitRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.electricity.buyUnit, payload),
+  });
 
 // ------ TV ------
 export const useGetTVProviders = () =>
@@ -148,15 +157,16 @@ export const useGetTVProducts = (provider_code: string) =>
   });
 
 export const useVerifyTVSmartcard = () =>
-  useMutation<BaseServiceResponse, unknown, { smartcard_no: string }>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.services.tv.verifySmartcard, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, { smartcard_no: string }>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.tv.verifySmartcard, payload),
+  });
 
 export const useTVSubscribe = () =>
-  useMutation<BaseServiceResponse, unknown, TVSubscribeRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.services.tv.subscribe, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, TVSubscribeRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.tv.subscribe, payload),
+  });
 
 // ------ International Airtime ------
 export const useGetInternationalAirtimeCountries = () =>
@@ -174,10 +184,10 @@ export const useGetInternationalAirtimeProvider = () =>
   });
 
 export const useBuyInternationalAirtime = () =>
-  useMutation<BaseServiceResponse, unknown, InternationalAirtimeBuyRequest>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.services.internationalAirtime.buy, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, InternationalAirtimeBuyRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.internationalAirtime.buy, payload),
+  });
 
 // ------ International Data ------
 export const useGetInternationalDataCountries = () =>
@@ -208,7 +218,7 @@ export const useGetInternationalDataPlans = (provider_code: string) =>
   });
 
 export const useBuyInternationalData = () =>
-  useMutation<BaseServiceResponse, unknown, InternationalDataBuyRequest>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.services.internationalData.buy, payload)
-  );
+  useMutation<BaseServiceResponse, unknown, InternationalDataBuyRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.services.internationalData.buy, payload),
+  });

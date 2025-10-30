@@ -47,38 +47,35 @@ export const useFindBeneficiary = (payload: Partial<Beneficiary>) => {
 
 export const useWalletTransfer = () => {
   const queryClient = useQueryClient();
-  return useMutation<WithdrawResponse, unknown, WithdrawRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.wallet.transfer, payload),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["wallet-balance"]);
-      },
-    }
-  );
+  return useMutation<WithdrawResponse, unknown, WithdrawRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.wallet.transfer, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["wallet-balance"]);
+    },
+  });
 };
 
 export const useWalletWithdraw = () => {
   const queryClient = useQueryClient();
-  return useMutation<WithdrawResponse, unknown, WithdrawRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.wallet.withdraw, payload),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["wallet-balance"]);
-      },
-    }
-  );
+  return useMutation<WithdrawResponse, unknown, WithdrawRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.wallet.withdraw, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["wallet-balance"]);
+    },
+  });
 };
 
 export const useWithdrawToBank = () => {
   const queryClient = useQueryClient();
-  return useMutation<WithdrawResponse, unknown, WithdrawRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["wallet-balance"]);
-      },
-    }
-  );
+  return useMutation<WithdrawResponse, unknown, WithdrawRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["wallet-balance"]);
+    },
+  });
 };
 
 export const useGetVirtualAccounts = () => {
@@ -89,25 +86,28 @@ export const useGetVirtualAccounts = () => {
 };
 
 export const useGenerateVirtualAccount = () => {
-  return useMutation<any, unknown, any>((payload) =>
-    apiUtils.post(API_ENDPOINTS.wallet.generateVirtualAccount, payload)
-  );
+  return useMutation<any, unknown, any>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.wallet.generateVirtualAccount, payload),
+  });
 };
 
 export const useFundWallet = () => {
-  return useMutation<FundWalletResponse, unknown, FundWalletRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.wallet.fund, payload)
-  );
+  return useMutation<FundWalletResponse, unknown, FundWalletRequest>({
+    mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.wallet.fund, payload),
+  });
 };
 
 export const useDepositRequest = () => {
-  return useMutation<any, unknown, any>((payload) =>
-    apiUtils.post(API_ENDPOINTS.wallet.depositRequest, payload)
-  );
+  return useMutation<any, unknown, any>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.wallet.depositRequest, payload),
+  });
 };
 
 export const useVerifyWalletTransaction = () => {
-  return useMutation<any, unknown, { reference: string }>((payload) =>
-    apiUtils.getWithParams(API_ENDPOINTS.wallet.verifyTransaction, payload)
-  );
+  return useMutation<any, unknown, { reference: string }>({
+    mutationFn: (payload) =>
+      apiUtils.getWithParams(API_ENDPOINTS.wallet.verifyTransaction, payload),
+  });
 };

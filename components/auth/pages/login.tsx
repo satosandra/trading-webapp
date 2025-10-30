@@ -21,10 +21,11 @@ import TextInput from "@/components/forms/text-input";
 import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
 import { useRouter } from "next/navigation";
+import { useLogin } from "@/hooks/api/auth-logic";
 
 export default function LoginComponent() {
   const router = useRouter();
-  const isPending = false;
+  const { isPending, mutateAsync: signIn } = useLogin();
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
@@ -35,9 +36,21 @@ export default function LoginComponent() {
     mode: "onChange",
   });
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    router.push("/dashboard");
+
+    const isValid = await form.trigger(["email", "password"]);
+
+    if (!isValid) return;
+
+    const formValue = form.getValues();
+
+    const credentials = {
+      email: formValue.email,
+      password: formValue.password,
+    };
+
+    await signIn(credentials);
   };
 
   return (

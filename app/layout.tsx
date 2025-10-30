@@ -4,6 +4,7 @@ import "./globals.css";
 import Nav from "@/components/layout/nav";
 import { ThemeProvider } from "@/context/theme";
 import { Toaster } from "sonner";
+import { QueryProvider } from "@/providers/query-provider";
 
 const worksans = Work_Sans({
   variable: "--font-worksans",
@@ -23,11 +24,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={``}>
-        <ThemeProvider>
-          <Toaster position="top-center" />
-          <Nav />
-          {children}
-        </ThemeProvider>
+        <QueryProvider>
+          <ThemeProvider>
+            <Toaster position="top-center" />
+            <Nav />
+            {children}
+          </ThemeProvider>
+        </QueryProvider>
       </body>
     </html>
   );

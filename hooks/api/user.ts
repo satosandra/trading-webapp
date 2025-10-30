@@ -23,50 +23,44 @@ export const useGetUserProfile = () => {
 
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
-  return useMutation<UpdateProfileResponse, unknown, UpdateProfileRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.user.updateProfile, payload),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["user-profile"]);
-      },
-    }
-  );
+  return useMutation<UpdateProfileResponse, unknown, UpdateProfileRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.user.updateProfile, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["user-profile"]);
+    },
+  });
 };
 
 export const useUpdateAvatar = () => {
   const queryClient = useQueryClient();
-  return useMutation<UpdateProfileResponse, unknown, AvatarUpdateRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.user.updateAvatar, payload),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["user-profile"]);
-      },
-    }
-  );
+  return useMutation<UpdateProfileResponse, unknown, AvatarUpdateRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.user.updateAvatar, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["user-profile"]);
+    },
+  });
 };
 
 export const useToggleBiometrics = () => {
   const queryClient = useQueryClient();
-  return useMutation<ApiResponse, unknown, void>(
-    () => apiUtils.post(API_ENDPOINTS.user.toggleBiometrics),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["user-profile"]);
-      },
-    }
-  );
+  return useMutation<ApiResponse, unknown, void>({
+    mutationFn: () => apiUtils.post(API_ENDPOINTS.user.toggleBiometrics),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["user-profile"]);
+    },
+  });
 };
 
 export const useDeactivateUser = () => {
   const queryClient = useQueryClient();
-  return useMutation<ApiResponse, unknown, void>(
-    () => apiUtils.post(API_ENDPOINTS.user.deactivate),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["user-profile"]);
-      },
-    }
-  );
+  return useMutation<ApiResponse, unknown, void>({
+    mutationFn: () => apiUtils.post(API_ENDPOINTS.user.deactivate),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["user-profile"]);
+    },
+  });
 };
 
 export const useIdentityCharge = () => {
@@ -88,7 +82,10 @@ export const useIdentityValidate = () => {
     IdentityValidateResponse,
     unknown,
     IdentityValidateRequest
-  >((payload) => apiUtils.post(API_ENDPOINTS.user.identity.validate, payload));
+  >({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.user.identity.validate, payload),
+  });
 };
 
 export const useIdentityValidateOtp = () => {
@@ -96,7 +93,8 @@ export const useIdentityValidateOtp = () => {
     IdentityValidateResponse,
     unknown,
     IdentityValidateOtpRequest
-  >((payload) =>
-    apiUtils.post(API_ENDPOINTS.user.identity.validateOtp, payload)
-  );
+  >({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.user.identity.validateOtp, payload),
+  });
 };

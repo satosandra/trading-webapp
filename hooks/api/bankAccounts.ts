@@ -19,32 +19,27 @@ export const useGetUserBankAccounts = () => {
   });
 };
 
-export const useVerifyBankAccount = () => {
-  return useMutation<
-    VerifyBankAccountResponse,
-    unknown,
-    VerifyBankAccountRequest
-  >((payload) => apiUtils.post(API_ENDPOINTS.bankAccounts.verify, payload));
-};
+export const useVerifyBankAccount = () =>
+  useMutation<VerifyBankAccountResponse, unknown, VerifyBankAccountRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.bankAccounts.verify, payload),
+  });
 
-export const useVerifyBankAccountCopy = () => {
-  return useMutation<
-    VerifyBankAccountResponse,
-    unknown,
-    VerifyBankAccountRequest
-  >((payload) => apiUtils.post(API_ENDPOINTS.bankAccounts.verifyCopy, payload));
-};
+export const useVerifyBankAccountCopy = () =>
+  useMutation<VerifyBankAccountResponse, unknown, VerifyBankAccountRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.bankAccounts.verifyCopy, payload),
+  });
 
 export const useAddBankAccount = () => {
   const queryClient = useQueryClient();
-  return useMutation<AddBankAccountResponse, unknown, AddBankAccountRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.bankAccounts.add, payload),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["user-bank-accounts"]);
-      },
-    }
-  );
+  return useMutation<AddBankAccountResponse, unknown, AddBankAccountRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.bankAccounts.add, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries(["user-bank-accounts"]);
+    },
+  });
 };
 
 export const useDeleteBankAccount = () => {
@@ -53,15 +48,13 @@ export const useDeleteBankAccount = () => {
     DeleteBankAccountResponse,
     unknown,
     DeleteBankAccountRequest
-  >(
-    (payload) =>
+  >({
+    mutationFn: (payload) =>
       apiUtils.deleteWithParams(API_ENDPOINTS.bankAccounts.delete, {
         id: String(payload.id),
       }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["user-bank-accounts"]);
-      },
-    }
-  );
+    onSuccess: () => {
+      queryClient.invalidateQueries(["user-bank-accounts"]);
+    },
+  });
 };

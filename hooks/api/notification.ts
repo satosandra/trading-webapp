@@ -35,25 +35,23 @@ export const useGetNotificationDetails = (id: number) => {
 // Mark notification as read
 export const useMarkNotificationAsRead = () => {
   const queryClient = useQueryClient();
-  return useMutation<MarkNotificationResponse, unknown, { id: number }>(
-    ({ id }) => apiUtils.put(API_ENDPOINTS.notifications.markAsRead, { id }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["notifications"]);
-      },
-    }
-  );
+  return useMutation<MarkNotificationResponse, unknown, { id: number }>({
+    mutationFn: ({ id }) =>
+      apiUtils.put(API_ENDPOINTS.notifications.markAsRead, { id }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
 };
 
 // Mark notification as unread
 export const useMarkNotificationAsUnread = () => {
   const queryClient = useQueryClient();
-  return useMutation<MarkNotificationResponse, unknown, { id: number }>(
-    ({ id }) => apiUtils.put(API_ENDPOINTS.notifications.markAsUnread, { id }),
-    {
-      onSuccess: () => {
-        queryClient.invalidateQueries(["notifications"]);
-      },
-    }
-  );
+  return useMutation<MarkNotificationResponse, unknown, { id: number }>({
+    mutationFn: ({ id }) =>
+      apiUtils.put(API_ENDPOINTS.notifications.markAsUnread, { id }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
 };

@@ -1,6 +1,3 @@
-// API endpoints configuration for KSBTech API
-// Reference: https://documenter.getpostman.com/view/23476273/2sB3QGsW3E
-
 export const API_ENDPOINTS = {
   auth: {
     register: "/auth/register",

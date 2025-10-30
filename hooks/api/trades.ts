@@ -44,20 +44,22 @@ export const useFetchCryptoNetworks = () =>
   });
 
 export const useCryptoBreakdown = () =>
-  useMutation<CryptoBreakdownResponse, unknown, CryptoBreakdownRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.trades.crypto.breakdown, payload)
-  );
+  useMutation<CryptoBreakdownResponse, unknown, CryptoBreakdownRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.crypto.breakdown, payload),
+  });
 
 export const useCryptoTrade = () =>
-  useMutation<CryptoTradeResponse, unknown, CryptoTradeRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.trades.crypto.trade, payload)
-  );
+  useMutation<CryptoTradeResponse, unknown, CryptoTradeRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.crypto.trade, payload),
+  });
 
 export const useMarkCryptoAsTransferred = () =>
-  useMutation<CryptoTradeResponse, unknown, CryptoMarkTransferredRequest>(
-    (payload) =>
-      apiUtils.post(API_ENDPOINTS.trades.crypto.markAsTransferred, payload)
-  );
+  useMutation<CryptoTradeResponse, unknown, CryptoMarkTransferredRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.crypto.markAsTransferred, payload),
+  });
 
 // --- GIFTCARD HOOKS ---
 export const useGetGiftcardCategories = () =>
@@ -85,14 +87,16 @@ export const useGetHottestGiftcards = () =>
   });
 
 export const useGiftcardBreakdown = () =>
-  useMutation<GiftcardBreakdownResponse, unknown, GiftcardBreakdownRequest>(
-    (payload) => apiUtils.post(API_ENDPOINTS.trades.giftcard.breakdown, payload)
-  );
+  useMutation<GiftcardBreakdownResponse, unknown, GiftcardBreakdownRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.giftcard.breakdown, payload),
+  });
 
 export const useGiftcardTrade = () =>
-  useMutation<GiftcardTradeResponse, unknown, GiftcardTradeRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.trades.giftcard.trade, payload)
-  );
+  useMutation<GiftcardTradeResponse, unknown, GiftcardTradeRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.giftcard.trade, payload),
+  });
 
 // --- FLIGHT HOOKS ---
 export const useGetFlightAirlines = () =>
@@ -131,15 +135,16 @@ export const useGetFlightOffers = (params?: Record<string, any>) => {
 };
 
 export const useValidateFlightOffer = () =>
-  useMutation<FlightValidateOfferResponse, unknown, { offer: string }>(
-    (payload) =>
+  useMutation<FlightValidateOfferResponse, unknown, { offer: string }>({
+    mutationFn: (payload) =>
       apiUtils.getWithParams(
         API_ENDPOINTS.trades.flight.validateOfferPrice,
         payload
-      )
-  );
+      ),
+  });
 
 export const useBookFlight = () =>
-  useMutation<FlightBookResponse, unknown, FlightBookRequest>((payload) =>
-    apiUtils.post(API_ENDPOINTS.trades.flight.bookFlight, payload)
-  );
+  useMutation<FlightBookResponse, unknown, FlightBookRequest>({
+    mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.trades.flight.bookFlight, payload),
+  });
