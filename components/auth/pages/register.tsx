@@ -19,6 +19,9 @@ import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
 import Link from "next/link";
 import UsernameInput from "@/components/forms/username-input";
+import { popup } from "@/hooks/custom-toast";
+import { RegisterRequest } from "@/types/auth";
+import { useRegister } from "@/hooks/api/auth";
 
 export interface RegisterStepsProp {
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
@@ -31,11 +34,50 @@ export interface RegisterStepsProp {
 }
 
 export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
-  const isPending = false;
+  const { isPending, mutateAsync: register } = useRegister();
 
   const handleDataSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStep("verifyEmail");
+
+    const isValid = await form.trigger([
+      "firstName",
+      "lastName",
+      "email",
+      "username",
+      "password",
+      "confirmPassword",
+    ]);
+    if (!isValid) return;
+
+    const formValues = form.getValues();
+    console.log(formValues);
+
+    const registrationData: RegisterRequest = {
+      email: formValues.email,
+      firstname: formValues.firstName,
+      lastname: formValues.lastName,
+      password: formValues.password,
+      phone: "",
+      phone_code: "",
+    };
+
+    await register(registrationData, {
+      onSuccess: (data) => {
+        console.log(data);
+
+        popup.success(data.message || "Account created successfully");
+        setStep("verifyEmail");
+      },
+      onError: (error: any) => {
+        popup.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Registration failed"
+        );
+      },
+    });
+
+    // setStep("verifyEmail");
   };
 
   return (
@@ -134,7 +176,6 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
                   placeholder=""
                   {...field}
                 />
-                {/* <TextInput type="text" id="email" placeholder="" {...field} /> */}
               </FormControl>
 
               <FormMessage />

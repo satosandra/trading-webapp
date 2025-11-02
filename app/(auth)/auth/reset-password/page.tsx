@@ -4,7 +4,7 @@ import SubmitButton from "@/components/forms/submit-button";
 import Logo from "@/components/layout/logo";
 import { resetPasswordSchema } from "@/schemas/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Form,
   FormControl,
@@ -18,11 +18,36 @@ import { useForm } from "react-hook-form";
 import z from "zod";
 import TextInput from "@/components/forms/text-input";
 import PasswordInput from "@/components/forms/password-input";
+import {
+  useResendPasswordResetOtp,
+  useResetPassword,
+  useVerifyPasswordToken,
+} from "@/hooks/api/auth";
+import { popup } from "@/hooks/custom-toast";
+import { formatTime } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 
 export default function Page() {
   const [step, setStep] = useState<"provideEmail" | "otp" | "resetPassword">(
     "provideEmail"
   );
+  const router = useRouter();
+  const [countDown, setCountDown] = useState(0);
+  const { isPending, mutateAsync: reset } = useResendPasswordResetOtp();
+  const { isPending: verifying, mutateAsync: verifyToken } =
+    useVerifyPasswordToken();
+  const { isPending: resetting, mutateAsync: setNewPassword } =
+    useResetPassword();
+
+  useEffect(() => {
+    if (countDown > 0) {
+      const timer = setTimeout(() => {
+        setCountDown(countDown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countDown]);
 
   const form = useForm<z.infer<typeof resetPasswordSchema>>({
     resolver: zodResolver(resetPasswordSchema),
@@ -35,18 +60,105 @@ export default function Page() {
     mode: "onChange",
   });
 
-  const handleEmailSubmission = (e: React.FormEvent) => {
+  const handleEmailSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStep("otp");
+    const isValid = form.trigger("email");
+
+    if (!isValid) return;
+
+    const email = form.getValues("email");
+
+    await reset(email, {
+      onError: (error: any) => {
+        popup.error(
+          error?.response?.data?.message || error?.message || "An error occured"
+        );
+      },
+      onSuccess: () => {
+        popup.success("Password reset OTP has been sent to your email");
+        setStep("otp");
+        setCountDown(45);
+      },
+    });
   };
 
-  const handleOTPSubmission = (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep("resetPassword");
+  const handleOTPresend = async () => {
+    const email = form.getValues("email");
+
+    if (!email) popup.error("Email is required!");
+
+    await reset(email, {
+      onError: (error: any) => {
+        popup.error(
+          error?.response?.data?.message || error?.message || "An error occured"
+        );
+      },
+      onSuccess: () => {
+        popup.success("OTP has been resent to your email");
+        setCountDown(45);
+      },
+    });
   };
 
-  const handlePasswordReset = (e: React.FormEvent) => {
+  const handleOTPSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const isValid = await form.trigger("otp");
+
+    if (!isValid) return;
+
+    const data = form.getValues();
+
+    await verifyToken(
+      { email: data.email, token: data.otp! },
+      {
+        onSuccess: () => {
+          popup.success("OTP confirmed");
+          setStep("resetPassword");
+        },
+        onError: (error: any) =>
+          popup.error(
+            error?.response?.data?.message ||
+              error?.message ||
+              "Error confirming OTP"
+          ),
+      }
+    );
+  };
+
+  const handlePasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const isValid = form.trigger(["password", "confirmPassword"]);
+
+    if (!isValid) return;
+
+    const data = form.getValues();
+
+    await setNewPassword(
+      {
+        email: data.email,
+        password: data.password!,
+        token: data.otp!,
+      },
+      {
+        onError: (error: any) => {
+          popup.error(
+            error?.message ||
+              error?.response?.data?.message ||
+              "Error setting new password"
+          );
+        },
+        onSuccess: () => {
+          popup.success("Password reset, proceed to Login", {
+            action: {
+              label: "Log in",
+              onClick: () => router.push("/auth/signin"),
+            },
+          });
+        },
+      }
+    );
   };
 
   return (
@@ -92,7 +204,7 @@ export default function Page() {
                 />
 
                 <SubmitButton
-                  loading={form.formState.isSubmitting}
+                  loading={form.formState.isSubmitting || isPending}
                   loadingText={"Processing..."}
                   text="Next"
                 />
@@ -102,8 +214,8 @@ export default function Page() {
           {step === "otp" && (
             <>
               <p className="text-center text-sm md:text-base text-primary/70  mb-8">
-                Enter the OTP send to your email address to verify email
-                (kingdaniel1234@gmail.com)
+                Enter the OTP send to your email address to verify email (
+                {form.getValues("email")})
               </p>
               <form
                 onSubmit={handleOTPSubmission}
@@ -135,10 +247,29 @@ export default function Page() {
                 />
 
                 <SubmitButton
-                  loading={form.formState.isSubmitting}
+                  loading={form.formState.isSubmitting || verifying}
                   loadingText={"Processing..."}
                   text="Next"
                 />
+
+                {countDown > 0 ? (
+                  <p className="text-center text-sm md:text-base text-content dark:text-white/80">
+                    Resend OTP in{" "}
+                    <span className="text-primary font-bold">
+                      {formatTime(countDown)}
+                    </span>
+                  </p>
+                ) : (
+                  <Button
+                    type="button"
+                    variant={"outline"}
+                    onClick={handleOTPresend}
+                    disabled={isPending}
+                    className="rounded-full h-[50px] w-full bg-faded-yellow cursor-pointer"
+                  >
+                    {isPending ? "Resending..." : "Resend OTP"}
+                  </Button>
+                )}
               </form>
             </>
           )}
@@ -199,7 +330,7 @@ export default function Page() {
                 />
 
                 <SubmitButton
-                  loading={form.formState.isSubmitting}
+                  loading={form.formState.isSubmitting || resetting}
                   loadingText={"Processing..."}
                   text="Submit"
                 />

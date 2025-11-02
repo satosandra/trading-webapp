@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiUtils } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/urls";
+import Cookies from "js-cookie";
 import {
   RegisterRequest,
   RegisterResponse,
@@ -15,25 +16,99 @@ import {
   PinResponse,
   Toggle2FAResponse,
 } from "@/types/auth";
+import { useAuthStore } from "@/context/auth";
+import { useRouter } from "next/navigation";
+import { popup } from "../custom-toast";
 
 // Register
-export const useRegister = () =>
-  useMutation<RegisterResponse, unknown, RegisterRequest>({
+
+export function useRegister() {
+  // const router = useRouter();
+  // const queryClient = useQueryClient();
+  // const baseRegister = useApiRegister();
+  return useMutation<RegisterResponse, unknown, RegisterRequest>({
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.auth.register, payload),
-  });
+    onSuccess: (data) => {
+      console.log(data);
 
-// Login
-export const useLogin = () =>
-  useMutation<LoginResponse, unknown, LoginRequest>({
-    mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.login, payload),
+      Cookies.set("ksb_access_token", data.data.token, { expires: 1 });
+    },
   });
+}
+
+export function useLogin() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { setAuthData } = useAuthStore();
+
+  return useMutation<LoginResponse, unknown, LoginRequest>({
+    mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.login, payload),
+    onSuccess: (data, variables) => {
+      const email = variables.email;
+      // 2FA midway: redirect if required
+      if (!data.data && data.message && data.message.match(/2fa/i)) {
+        router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
+        return;
+      }
+      // 2FA enabled for user
+      if (data.data?.user?.twoFactorEnabled) {
+        router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
+        return;
+      }
+      // Set auth cookies
+      Cookies.set("ksb_access_token", data.data.access_token, { expires: 1 });
+      if (data.data.refresh_token) {
+        Cookies.set("refresh_token", data.data.refresh_token, { expires: 7 });
+      }
+      // Store user state
+      if (data.data.user) {
+        setAuthData(
+          data.data.user,
+          data.data.access_token,
+          data.data.refresh_token
+        );
+      }
+      popup.success(data.message || "Login successful");
+      queryClient.clear();
+      // Always redirect to dashboard
+      router.replace("/dashboard");
+    },
+    onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message || error?.message || "Login failed"
+      );
+    },
+  });
+}
 
 // Logout
-export const useLogout = () =>
-  useMutation<{ message: string }, unknown, void>({
+
+export function useLogout() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { logout } = useAuthStore();
+
+  return useMutation({
     mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.logout),
+    onSuccess: () => {
+      popup.success("Log out successful");
+      Cookies.remove("ksb_access_token");
+      Cookies.remove("refresh_token");
+      logout();
+      queryClient.clear();
+      router.push("/auth/signin");
+    },
+    onError: () => {
+      popup.error("Error logging out");
+      Cookies.remove("ksb_access_token");
+      Cookies.remove("refresh_token");
+      logout();
+      queryClient.clear();
+      router.push("/");
+    },
   });
+}
 
 // Email Verification
 export const useResendEmailOtp = () =>
@@ -78,23 +153,20 @@ export const useToggle2FA = () =>
 
 // Password
 export const useResendPasswordResetOtp = () =>
-  useMutation<ResendOTPResponse, unknown, void>({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.password.resendOtp),
+  useMutation({
+    mutationFn: async (email: string) =>
+      apiUtils.post(API_ENDPOINTS.auth.password.resendOtp, { email }),
   });
 
 export const useVerifyPasswordToken = () =>
-  useMutation<OTPResponse, unknown, OTPRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.password.verifyToken, payload),
+  useMutation({
+    mutationFn: (data: { email: string; token: string }) =>
+      apiUtils.post(API_ENDPOINTS.auth.password.verifyToken, data),
   });
 
 export const useResetPassword = () =>
-  useMutation<
-    ChangePasswordResponse,
-    unknown,
-    { token: string; new_password: string }
-  >({
-    mutationFn: (payload) =>
+  useMutation({
+    mutationFn: (payload: { email: string; password: string; token: string }) =>
       apiUtils.post(API_ENDPOINTS.auth.password.reset, payload),
   });
 

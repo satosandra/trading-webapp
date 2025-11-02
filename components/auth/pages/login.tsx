@@ -21,7 +21,7 @@ import TextInput from "@/components/forms/text-input";
 import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
 import { useRouter } from "next/navigation";
-import { useLogin } from "@/hooks/api/auth-logic";
+import { useLogin } from "@/hooks/api/auth";
 
 export default function LoginComponent() {
   const router = useRouter();

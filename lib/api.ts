@@ -23,7 +23,7 @@ export const api: AxiosInstance = axios.create(API_CONFIG);
 // Request interceptor to add auth token
 api.interceptors.request.use(
   (config) => {
-    const token = Cookies.get("access_token");
+    const token = Cookies.get("ksb_access_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -75,7 +75,7 @@ api.interceptors.response.use(
             const newRefreshToken =
               refreshResponse.data.refreshToken || refreshToken;
 
-            Cookies.set("access_token", newAccessToken, { expires: 1 });
+            Cookies.set("ksb_access_token", newAccessToken, { expires: 1 });
             if (newRefreshToken !== refreshToken) {
               Cookies.set("refresh_token", newRefreshToken, { expires: 7 });
             }
@@ -99,7 +99,7 @@ api.interceptors.response.use(
         // Token refresh failed, redirect to login
       }
 
-      Cookies.remove("access_token");
+      Cookies.remove("ksb_access_token");
       Cookies.remove("refresh_token");
 
       if (typeof window !== "undefined") {

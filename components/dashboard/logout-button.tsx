@@ -12,15 +12,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useLogout } from "@/hooks/api/auth";
 import { BiLoader, BiLogOut } from "react-icons/bi";
 import { IoIosLogOut } from "react-icons/io";
 
 export function LogOutButton() {
-  //   const { mutateAsync: logOut, isPending } = useLogout();
+  const { mutateAsync: logOut, isPending } = useLogout();
 
-  //   const signOut = async () => {
-  //     await logOut();
-  //   };
+  const signOut = async () => {
+    await logOut();
+  };
 
   return (
     <AlertDialog>
@@ -37,8 +38,8 @@ export function LogOutButton() {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel className="rounded">Cancel</AlertDialogCancel>
-          <Button className="rounded" disabled={false}>
-            {false ? (
+          <Button className="rounded" disabled={false} onClick={signOut}>
+            {isPending ? (
               <>
                 <BiLoader className="text-2xl animate-spin" /> Logging out...
               </>

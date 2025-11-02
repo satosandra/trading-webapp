@@ -33,3 +33,9 @@ export function isTokenExpired(token: string | null | undefined) {
   const currentTime = Math.floor(Date.now() / 1000);
   return decoded.exp < currentTime;
 }
+
+export const formatTime = (seconds: number) => {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};
