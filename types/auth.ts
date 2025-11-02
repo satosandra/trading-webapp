@@ -4,6 +4,7 @@ export interface RegisterRequest {
   firstname: string;
   lastname: string;
   email: string;
+  username: string;
   phone_code: string;
   phone: string;
   password: string;

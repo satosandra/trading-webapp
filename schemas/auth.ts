@@ -64,12 +64,14 @@ export const signUpSchema = z
     username: usernameSchema,
     referralCode: z.string().optional(),
     otp: otpSchema.optional(),
-    phone: z
+    phoneOTP: otpSchema.optional(),
+    phoneCode: z.string().min(1, "Phone code is required"),
+    phoneNumber: z
       .string()
-      .regex(/^\+?[1-9]\d{1,14}$/, {
-        message: "Invalid phone number (E.164 format recommended).",
-      })
-      .optional(),
+      .min(1, "Phone number is required")
+      .regex(/^\d{6,14}$/, {
+        message: "Invalid phone number.",
+      }),
     pin: pinSchema.optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {

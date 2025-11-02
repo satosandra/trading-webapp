@@ -16,6 +16,7 @@ export default function Page() {
   const [step, setStep] = useState<
     "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
   >("register");
+
   const form = useForm<z.infer<typeof signUpSchema>>({
     resolver: zodResolver(signUpSchema),
     defaultValues: {
@@ -26,6 +27,11 @@ export default function Page() {
       confirmPassword: "",
       password: "",
       referralCode: "",
+      otp: "",
+      phoneCode: "+234",
+      phoneNumber: "",
+      phoneOTP: "",
+      pin: "",
     },
     mode: "onChange",
   });

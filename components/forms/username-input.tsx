@@ -1,7 +1,10 @@
 "use client";
 
+import { useCheckUsernameAvailability } from "@/hooks/api/general";
+import { popup } from "@/hooks/custom-toast";
 import { cn } from "@/lib/utils";
-import React from "react";
+import React, { useState, useEffect, useCallback } from "react";
+import { BiLoader } from "react-icons/bi";
 import { LuUserCheck } from "react-icons/lu";
 import { TbUserCancel } from "react-icons/tb";
 
@@ -11,6 +14,7 @@ export default function UsernameInput({
   type,
   className,
   disabled = false,
+  onValidationChange,
   ...field
 }: {
   id?: string;
@@ -18,7 +22,54 @@ export default function UsernameInput({
   className?: string;
   disabled?: boolean;
   type: "text";
+  onValidationChange?: (isValid: boolean) => void;
 } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const { isPending, mutateAsync: check } = useCheckUsernameAvailability();
+  const [validationState, setValidationState] = useState<
+    "idle" | "checking" | "valid" | "invalid"
+  >("idle");
+
+  const checkUsernameAvailability = useCallback(
+    async (username: string) => {
+      setValidationState("idle");
+
+      if (!username || username.trim().length === 0) {
+        setValidationState("idle");
+        onValidationChange?.(false);
+        return;
+      }
+
+      if (username.length < 4) return;
+
+      setValidationState("checking");
+
+      await check(username, {
+        onSuccess: (data) => {
+          console.log(data);
+          popup.success(data?.message);
+          setValidationState("valid");
+          onValidationChange?.(true);
+        },
+        onError: (error) => {
+          console.log(error);
+          setValidationState("invalid");
+          onValidationChange?.(false);
+        },
+      });
+    },
+    [onValidationChange]
+  );
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (field.value) {
+        checkUsernameAvailability(field.value as string);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [field.value, checkUsernameAvailability]);
+
   return (
     <div className="h-[45px] flex w-full bg-form-input dark:bg-white/10 rounded overflow-hidden">
       <input
@@ -33,9 +84,13 @@ export default function UsernameInput({
         {...field}
       />
       <div className="h-full aspect-square flex justify-center items-center bg-none bg-transparent">
-        {true ? (
+        {(validationState === "checking" || isPending) && (
+          <BiLoader className="text-gray-400 text-2xl animate-spin" />
+        )}
+        {validationState === "valid" && (
           <LuUserCheck className="text-green-600 text-2xl" />
-        ) : (
+        )}
+        {validationState === "invalid" && (
           <TbUserCancel className="text-red-600 text-2xl" />
         )}
       </div>

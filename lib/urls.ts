@@ -35,7 +35,7 @@ export const API_ENDPOINTS = {
     updateProfile: "/user/profile",
     updateAvatar: "/user/avatar",
     toggleBiometrics: "/user/biometrics/toggle",
-    deactivate: "/user/deactivate",
+    deactivate: "/auth/deactivate",
     identity: {
       getServiceCharge: "/user/identity/charge",
       checkStatus: "/user/identity/status",
@@ -163,6 +163,7 @@ export const API_ENDPOINTS = {
     get: "/leaderboard",
   },
   general: {
+    checkUsernameAvailability: "/username-check",
     getVirtualAccountProviders: "/virtual-account-providers",
   },
 };

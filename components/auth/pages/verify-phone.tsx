@@ -2,7 +2,7 @@
 
 import Logo from "@/components/layout/logo";
 import { signUpSchema } from "@/schemas/auth";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import z from "zod";
 import {
@@ -17,17 +17,83 @@ import {
 import TextInput from "@/components/forms/text-input";
 import SubmitButton from "@/components/forms/submit-button";
 import { RegisterStepsProp } from "./register";
+import { Button } from "@/components/ui/button";
+import { formatTime } from "@/lib/utils";
+import { useResendPhoneOtp, useVerifyPhone } from "@/hooks/api/auth";
+import { popup } from "@/hooks/custom-toast";
 
 export default function VerifyPhone({
   form,
   setStep,
   step,
 }: RegisterStepsProp) {
-  const isPending = false;
+  const { isPending, mutateAsync: verifyPhone } = useVerifyPhone();
+  const { mutateAsync: resendOtp, isPending: isResending } =
+    useResendPhoneOtp();
+  const [countDown, setCountDown] = useState(45);
 
   const handleVerifyPhone = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStep("setPIN");
+
+    const isValid = await form.trigger("phoneOTP");
+    if (!isValid) return;
+
+    const data = form.getValues();
+
+    await verifyPhone(
+      {
+        phone: data.phoneNumber,
+        phone_code: data.phoneCode,
+        token: data.phoneOTP!,
+      },
+      {
+        onSuccess: () => {
+          popup.success("Phone number verified");
+          setStep("setPIN");
+        },
+        onError: (error: any) => {
+          popup.error(
+            error?.response?.data?.message ||
+              error?.message ||
+              "Error verifying phone number"
+          );
+        },
+      }
+    );
+  };
+
+  useEffect(() => {
+    if (countDown > 0) {
+      const timer = setTimeout(() => {
+        setCountDown(countDown - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [countDown]);
+
+  const handleResendOtp = async () => {
+    const isValid = await form.trigger(["phoneCode", "phoneNumber"]);
+
+    if (!isValid) return;
+
+    const data = form.getValues();
+
+    await resendOtp(
+      { phone: data.phoneNumber, phone_code: data.phoneCode },
+      {
+        onSuccess: () => {
+          setCountDown(45);
+          popup.success("OTP resent successfully");
+        },
+        onError: (error: any) => {
+          popup.error(
+            error?.response?.data?.message ||
+              error?.message ||
+              "Error resending OTP"
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -38,8 +104,8 @@ export default function VerifyPhone({
           Verify phone number
         </h1>
         <p className="text-content text-sm md:text-base">
-          Enter the OTP send to your phone number to verify phone
-          (234-XXXXXXXXXXX)
+          Enter the OTP send to your phone number to verify phone (
+          {form.getValues("phoneCode") + form.getValues("phoneNumber")})
         </p>
       </div>
       <form
@@ -48,19 +114,19 @@ export default function VerifyPhone({
       >
         <FormField
           control={form.control}
-          name="otp"
+          name="phoneOTP"
           render={({ field }) => (
             <FormItem className="-space-y-1 w-full">
               <FormLabel
                 className="text-content dark:text-white/80 text-sm"
-                htmlFor="otp"
+                htmlFor="phoneOTP"
               >
                 OTP
               </FormLabel>
               <FormControl>
                 <TextInput
                   type="text"
-                  id="otp"
+                  id="phoneOTP"
                   placeholder="- - - - - -"
                   {...field}
                 />
@@ -77,9 +143,24 @@ export default function VerifyPhone({
           text="Next"
         />
 
-        <p className="text-center text-sm md:text-base text-content dark:text-white/80">
-          Resend OTP in <span className="text-primary font-bold">00:34</span>
-        </p>
+        {countDown > 0 ? (
+          <p className="text-center text-sm md:text-base text-content dark:text-white/80">
+            Resend OTP in{" "}
+            <span className="text-primary font-bold">
+              {formatTime(countDown)}
+            </span>
+          </p>
+        ) : (
+          <Button
+            type="button"
+            variant={"outline"}
+            onClick={handleResendOtp}
+            disabled={isResending}
+            className="rounded-full h-[50px] w-full bg-faded-yellow cursor-pointer"
+          >
+            {isResending ? "Resending..." : "Resend OTP"}
+          </Button>
+        )}
       </form>
     </div>
   );

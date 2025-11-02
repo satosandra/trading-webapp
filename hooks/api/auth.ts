@@ -124,14 +124,18 @@ export const useVerifyEmail = () =>
 
 // Phone Verification
 export const useResendPhoneOtp = () =>
-  useMutation<ResendOTPResponse, unknown, void>({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.phone.resendOtp),
+  useMutation({
+    mutationFn: (data: { phone: string; phone_code: string }) =>
+      apiUtils.post(API_ENDPOINTS.auth.phone.resendOtp, data),
   });
 
 export const useVerifyPhone = () =>
-  useMutation<OTPResponse, unknown, OTPRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.phone.verify, payload),
+  useMutation({
+    mutationFn: (payload: {
+      token: string;
+      phone_code: string;
+      phone: string;
+    }) => apiUtils.post(API_ENDPOINTS.auth.phone.verify, payload),
   });
 
 // 2FA

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiUtils } from "@/lib/api";
+import Cookies from "js-cookie";
 import { API_ENDPOINTS } from "@/lib/urls";
 import {
   UserProfileResponse,
@@ -13,6 +14,7 @@ import {
   IdentityValidateOtpRequest,
   IdentityValidateResponse,
 } from "@/types/user";
+import { useAuthStore } from "@/context/auth";
 
 export const useGetUserProfile = () => {
   return useQuery<UserProfileResponse>({
@@ -54,11 +56,15 @@ export const useToggleBiometrics = () => {
 };
 
 export const useDeactivateUser = () => {
+  const { logout } = useAuthStore();
   const queryClient = useQueryClient();
   return useMutation<ApiResponse, unknown, void>({
     mutationFn: () => apiUtils.post(API_ENDPOINTS.user.deactivate),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      Cookies.remove("ksb_access_token");
+      Cookies.remove("refresh_token");
+      logout();
     },
   });
 };

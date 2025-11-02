@@ -6,26 +6,51 @@ import React from "react";
 import { UseFormReturn } from "react-hook-form";
 import z from "zod";
 import {
-  Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
-  FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import SubmitButton from "@/components/forms/submit-button";
 import OTPInput from "@/components/forms/otp-input";
+import { useSetPin } from "@/hooks/api/auth";
+import { popup } from "@/hooks/custom-toast";
+import { useRouter } from "next/navigation";
 
 export default function SetPIN({
   form,
 }: {
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
 }) {
-  const isPending = false;
+  const { isPending, mutateAsync: setPIN } = useSetPin();
+  const router = useRouter();
 
   const handleSetPIN = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const isValid = await form.trigger("pin");
+
+    if (!isValid) return;
+
+    const pin = form.getValues("pin");
+
+    await setPIN(
+      { pin: pin! },
+      {
+        onSuccess: () => {
+          popup.success("Your PIN has been set successfully");
+          window.location.href = "/dashboard";
+          // router.push("/dashboard");
+        },
+        onError: (error: any) => {
+          popup.error(
+            error?.response?.data?.messgae ||
+              error?.message ||
+              "Error setting pin"
+          );
+        },
+      }
+    );
   };
 
   return (
@@ -45,12 +70,6 @@ export default function SetPIN({
           name="pin"
           render={({ field }) => (
             <FormItem className="-space-y-1 mx-auto w-3/4 md:w-full">
-              {/* <FormLabel
-                className="text-content dark:text-white/80 text-sm"
-                htmlFor="pin"
-              >
-                PIN
-              </FormLabel> */}
               <FormControl>
                 <OTPInput id="pin" {...field} />
               </FormControl>

@@ -1,7 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiUtils } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/urls";
-import { VirtualAccountProvidersResponse } from "@/types/general";
+import {
+  VirtualAccountProvidersResponse,
+  UsernameCheckResponse,
+} from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
   useQuery<VirtualAccountProvidersResponse>({
@@ -9,3 +12,15 @@ export const useGetVirtualAccountProviders = () =>
     queryFn: () =>
       apiUtils.get(API_ENDPOINTS.general.getVirtualAccountProviders),
   });
+
+export const useCheckUsernameAvailability = () => {
+  return useMutation<UsernameCheckResponse, unknown, string>({
+    mutationFn: async (username: string) => {
+      return apiUtils.get(
+        `${
+          API_ENDPOINTS.general.checkUsernameAvailability
+        }?username=${encodeURIComponent(username)}`
+      );
+    },
+  });
+};

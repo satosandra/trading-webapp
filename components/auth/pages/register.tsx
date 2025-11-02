@@ -1,7 +1,7 @@
 "use client";
 
 import Logo from "@/components/layout/logo";
-import React from "react";
+import React, { useState } from "react";
 import {
   Form,
   FormControl,
@@ -35,6 +35,7 @@ export interface RegisterStepsProp {
 
 export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
   const { isPending, mutateAsync: register } = useRegister();
+  const [isUsernameValid, setIsUsernameValid] = useState(false);
 
   const handleDataSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,14 +50,19 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
     ]);
     if (!isValid) return;
 
+    if (!isUsernameValid) {
+      popup.error("Please choose a valid username");
+      return;
+    }
+
     const formValues = form.getValues();
-    console.log(formValues);
 
     const registrationData: RegisterRequest = {
       email: formValues.email,
       firstname: formValues.firstName,
       lastname: formValues.lastName,
       password: formValues.password,
+      username: formValues.username,
       phone: "",
       phone_code: "",
     };
@@ -76,8 +82,6 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
         );
       },
     });
-
-    // setStep("verifyEmail");
   };
 
   return (
@@ -174,6 +178,7 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
                   type="text"
                   id="email"
                   placeholder=""
+                  onValidationChange={setIsUsernameValid}
                   {...field}
                 />
               </FormControl>

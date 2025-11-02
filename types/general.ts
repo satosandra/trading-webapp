@@ -16,3 +16,10 @@ export interface VirtualAccountProvidersResponse {
   message: string;
   data: VirtualAccountProvider[];
 }
+
+export interface UsernameCheckResponse {
+  message: string;
+  data: {
+    available: boolean;
+  };
+}
