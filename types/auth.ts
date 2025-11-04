@@ -6,6 +6,7 @@ export interface RegisterRequest {
   email: string;
   username: string;
   phone_code: string;
+  ref_code: string;
   phone: string;
   password: string;
 }
@@ -21,7 +22,7 @@ export interface LoginRequest {
 export interface LoginResponse {
   message: string;
   data: {
-    access_token: string;
+    token: string;
     refresh_token: string;
     user: any;
   };
@@ -43,7 +44,7 @@ export interface ResendOTPResponse {
 
 export interface ChangePasswordRequest {
   old_password: string;
-  new_password: string;
+  password: string;
 }
 export interface ChangePasswordResponse {
   message: string;

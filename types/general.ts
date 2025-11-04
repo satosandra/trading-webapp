@@ -23,3 +23,15 @@ export interface UsernameCheckResponse {
     available: boolean;
   };
 }
+
+export interface AllBanksResponse {
+  message: string;
+  data: Bank[];
+}
+
+export interface Bank {
+  id: string;
+  name: string;
+  code: string;
+  icon: string;
+}

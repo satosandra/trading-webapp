@@ -6,7 +6,11 @@ import React from "react";
 import { FiUserPlus } from "react-icons/fi";
 import { popup } from "@/hooks/custom-toast";
 
-export default function UserReferrralCode() {
+export default function UserReferrralCode({
+  referralCode,
+}: {
+  referralCode: string;
+}) {
   return (
     <div className="w-full min-h-[130px] bg-primary dark:bg-foreground space-y-2 md:space-y-3 rounded p-4">
       <FiUserPlus className="text-background font-semibold text-2xl md:text-3xl" />
@@ -22,13 +26,13 @@ export default function UserReferrralCode() {
         <Button
           variant={"secondary"}
           onClick={() => {
-            navigator.clipboard.writeText("6K12PZ");
+            navigator.clipboard.writeText(referralCode);
             popup.success("Referral code copied to clipboard");
           }}
           className="rounded bg-white dark:bg-background"
         >
           <MdOutlineContentCopy />
-          6K12PZ
+          {referralCode}
         </Button>
       </div>
     </div>

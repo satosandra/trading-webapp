@@ -1,11 +1,15 @@
 // Types for leaderboard endpoint
 
 export interface LeaderboardUser {
-  id: string;
-  username: string;
-  rank: number;
-  points: number;
-  avatar?: string;
+  avatar: string;
+  crypto_amount: number;
+  email: string;
+  firstname: string;
+  id: number;
+  lastname: string;
+  total_gift_card_amount: number;
+  total_service_amount: number;
+  total_trade_volume: number;
 }
 
 export interface LeaderboardResponse {

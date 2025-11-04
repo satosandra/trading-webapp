@@ -9,14 +9,16 @@ export default function SubmitButton({
   loadingText,
   text,
   loading,
+  disabled,
 }: {
   loadingText: string;
   text: string;
   loading: boolean;
+  disabled?: boolean;
 }) {
   return (
     <Button
-      disabled={loading}
+      disabled={disabled || loading}
       type="submit"
       className="h-[45px] w-full bg-foreground text-background font-semibold rounded-full disabled:bg-primary/70"
     >

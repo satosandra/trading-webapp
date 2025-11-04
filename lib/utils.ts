@@ -25,7 +25,17 @@ export function decodeJWT(token: string | null | undefined) {
   }
 }
 
-// Check if token is expired
+export function debounce<F extends (...args: any[]) => any>(
+  fn: F,
+  wait: number
+) {
+  let timeout: ReturnType<typeof setTimeout>;
+  return (...args: Parameters<F>) => {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => fn(...args), wait);
+  };
+}
+
 export function isTokenExpired(token: string | null | undefined) {
   const decoded = decodeJWT(token);
   if (!decoded || !decoded.exp) return true;
@@ -38,4 +48,32 @@ export const formatTime = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+};
+
+export const currencyFormatter = (
+  value: number | string,
+  currency?: string,
+  fraction = 2
+): string => formatter(currency, fraction)(value);
+
+type FormatterFn = (value: number | string) => string;
+
+export const formatter = (
+  currency?: string,
+  fractionDigits = 2
+): FormatterFn => {
+  const intl = new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: currency ?? "NGN",
+    currencyDisplay: "narrowSymbol",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+
+  const format: FormatterFn = (value) => {
+    const raw = intl.format(Number(value));
+    return raw.replace(/\s+/g, "");
+  };
+
+  return format;
 };

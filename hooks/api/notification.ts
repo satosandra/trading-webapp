@@ -21,7 +21,7 @@ export const useGetNotifications = (params?: Record<string, any>) => {
 };
 
 // Fetch notification details by id
-export const useGetNotificationDetails = (id: number) => {
+export const useGetNotificationDetails = (id: string) => {
   return useQuery<NotificationDetailResponse>({
     queryKey: ["notification", id],
     queryFn: () =>

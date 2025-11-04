@@ -12,13 +12,11 @@ export interface TransactionItem {
 
 export interface TransactionListResponse {
   message: string;
-  data: {
-    data: TransactionItem[];
-    meta: {
-      page: number;
-      per_page: number;
-      total: number;
-    };
+  data: TransactionItem[];
+  meta: {
+    page: number;
+    per_page: number;
+    total: number;
   };
 }
 

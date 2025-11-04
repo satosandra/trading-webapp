@@ -33,6 +33,7 @@ import TransactionStatus from "@/components/dashboard/transaction/transaction-st
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import { Label } from "@/components/ui/label";
 import AddedBank from "@/components/dashboard/profile/added-bank";
+import { useGetUserBankAccounts } from "@/hooks/api/bankAccounts";
 
 export default function Page() {
   const [step, setStep] = useState<
@@ -45,6 +46,7 @@ export default function Page() {
     | "receipt"
   >("details");
   const [showSummary, setShowSummary] = useState(false);
+  const { isFetching, data: banks } = useGetUserBankAccounts();
 
   const form = useForm<z.infer<typeof sellCryptoSchema>>({
     resolver: zodResolver(sellCryptoSchema),
@@ -411,28 +413,24 @@ export default function Page() {
                   <hr className="flex-1 border-foreground/10" />
                 </div>
 
-                <RadioGroup defaultValue="comfortable">
-                  <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                    <RadioGroupItem
-                      value="account-1"
-                      id="account-1"
-                      className=""
-                    />
-                    <Label htmlFor="account-1" className="flex-1">
-                      <AddedBank avatarUrl="https://github.com/shadcn.png" />
-                    </Label>
-                  </div>
-                  <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                    <RadioGroupItem
-                      value="account-2"
-                      id="account-2"
-                      className=""
-                    />
-                    <Label htmlFor="account-2" className="flex-1">
-                      <AddedBank />
-                    </Label>
-                  </div>
-                </RadioGroup>
+                {isFetching ? (
+                  <p>Loading...</p>
+                ) : (
+                  <RadioGroup defaultValue="comfortable">
+                    {banks?.data.map((bank) => (
+                      <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
+                        <RadioGroupItem
+                          value={bank.account_number}
+                          id={bank.id.toString()}
+                          className=""
+                        />
+                        <Label htmlFor={bank.account_number} className="flex-1">
+                          <AddedBank account={bank} />
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                )}
               </div>
             </div>
           )}

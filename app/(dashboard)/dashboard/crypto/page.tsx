@@ -3,7 +3,9 @@
 import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
+import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import { useCryptoTransactions } from "@/hooks/api/transactions";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
@@ -11,6 +13,9 @@ import { IoFilterSharp } from "react-icons/io5";
 export default function Page() {
   const router = useRouter();
   const [showFilter, setShowFilter] = useState(false);
+  const { isPending: loading, data: cryptoTransactions } =
+    useCryptoTransactions();
+
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
@@ -46,9 +51,13 @@ export default function Page() {
       </div>
 
       {/* Table */}
-      <div className="w-full max-w-[92vw] overflow-x-auto">
-        <TransactionTable />
-      </div>
+      {loading ? (
+        <LoadingComponent />
+      ) : (
+        <div className="w-full max-w-[92vw] overflow-x-auto">
+          <TransactionTable transactions={cryptoTransactions?.data!} />
+        </div>
+      )}
 
       <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
     </div>

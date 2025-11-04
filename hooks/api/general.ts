@@ -4,6 +4,7 @@ import { API_ENDPOINTS } from "@/lib/urls";
 import {
   VirtualAccountProvidersResponse,
   UsernameCheckResponse,
+  AllBanksResponse,
 } from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
@@ -24,3 +25,9 @@ export const useCheckUsernameAvailability = () => {
     },
   });
 };
+
+export const useGetBankList = () =>
+  useQuery<AllBanksResponse>({
+    queryKey: ["all-banks"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.general.allBanks),
+  });

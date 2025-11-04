@@ -1,11 +1,16 @@
+"use client";
+
 import UserRank from "@/components/dashboard/leaderboard/user-rank";
 import UserStats from "@/components/dashboard/leaderboard/user-stats";
 import LeaderboardTable from "@/components/dashboard/tables/leaderboard";
-import ReferralsTable from "@/components/dashboard/tables/referral";
-import { Badge } from "@/components/ui/badge";
+import LoadingComponent from "@/components/loader";
+import { useGetLeaderboard } from "@/hooks/api/leaderboard";
 import React from "react";
 
 export default function Page() {
+  const { isPending: loading, data: leaderboard } = useGetLeaderboard();
+  console.log(leaderboard);
+
   return (
     <div className="p-4 md:p-6 lg:p-8 min-h-full">
       {/* Leaderboard component */}
@@ -26,9 +31,13 @@ export default function Page() {
               Leaderboard
             </h2>
           </div>
-          <div className="w-full max-w-[92vw] overflow-x-auto">
-            <LeaderboardTable />
-          </div>
+          {loading ? (
+            <LoadingComponent />
+          ) : (
+            <div className="w-full max-w-[92vw] overflow-x-auto">
+              <LeaderboardTable leaderboard={leaderboard?.data!} />
+            </div>
+          )}
         </div>
       </div>
     </div>

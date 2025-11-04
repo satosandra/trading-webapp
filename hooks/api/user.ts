@@ -15,6 +15,7 @@ import {
   IdentityValidateResponse,
 } from "@/types/user";
 import { useAuthStore } from "@/context/auth";
+import { useRouter } from "next/navigation";
 
 export const useGetUserProfile = () => {
   return useQuery<UserProfileResponse>({
@@ -24,12 +25,14 @@ export const useGetUserProfile = () => {
 };
 
 export const useUpdateProfile = () => {
+  const { setUser } = useAuthStore();
   const queryClient = useQueryClient();
   return useMutation<UpdateProfileResponse, unknown, UpdateProfileRequest>({
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.user.updateProfile, payload),
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
+      setUser(data.data);
     },
   });
 };
@@ -57,6 +60,7 @@ export const useToggleBiometrics = () => {
 
 export const useDeactivateUser = () => {
   const { logout } = useAuthStore();
+  const router = useRouter();
   const queryClient = useQueryClient();
   return useMutation<ApiResponse, unknown, void>({
     mutationFn: () => apiUtils.post(API_ENDPOINTS.user.deactivate),
@@ -65,6 +69,7 @@ export const useDeactivateUser = () => {
       Cookies.remove("ksb_access_token");
       Cookies.remove("refresh_token");
       logout();
+      router.push("/auth/signin");
     },
   });
 };

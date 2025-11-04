@@ -111,21 +111,67 @@ export const resetPasswordSchema = z
   );
 
 export const editProfileSchema = z.object({
-  name: z.string(),
+  firstName: z
+    .string()
+    .min(1, { message: "First name is required." })
+    .regex(/^[a-zA-Z\s-]+$/, {
+      message: "First name can only contain letters, spaces, and hyphens.",
+    }),
+  lastName: z
+    .string()
+    .min(1, { message: "Last name is required." })
+    .regex(/^[a-zA-Z\s-]+$/, {
+      message: "Last name can only contain letters, spaces, and hyphens.",
+    }),
   email: emailSchema,
-  phone: z.string(),
-  username: z.string(),
+  phoneCode: z.string().min(1, "Phone code is required"),
+  phoneNumber: z
+    .string()
+    .min(1, "Phone number is required")
+    .regex(/^\d{6,14}$/, {
+      message: "Invalid phone number.",
+    }),
+  username: usernameSchema,
 });
 
-export const changePasswordSchema = z.object({
-  oldPassword: passwordSchema,
-  newPassword: passwordSchema,
-  confirmNewPassword: passwordSchema,
-});
+export const changePasswordSchema = z
+  .object({
+    oldPassword: passwordSchema,
+    newPassword: passwordSchema,
+    confirmNewPassword: passwordSchema,
+  })
+  .refine(
+    (data) => {
+      if (data.newPassword && data.confirmNewPassword) {
+        return data.newPassword === data.confirmNewPassword;
+      }
+      return true;
+    },
+    {
+      message: "Passwords do not match.",
+      path: ["confirmNewPassword"],
+    }
+  )
+  .refine(
+    (data) => {
+      if (data.newPassword)
+        return passwordSchema.safeParse(data.newPassword).success;
+      return true;
+    },
+    {
+      message: "Password does not meet requirements.",
+      path: ["newpassword"],
+    }
+  );
 
 export const changePINSchema = z.object({
-  oldPIN: z.string(),
-  newPIN: z.string(),
+  oldPIN: z
+    .string()
+    .regex(/^\d{4}$/, "Old PIN must be exactly 4 digits (0-9 only)"),
+
+  newPIN: z
+    .string()
+    .regex(/^\d{4}$/, "New PIN must be exactly 4 digits (0-9 only)"),
 });
 
 export const toggle2FASchema = z.object({

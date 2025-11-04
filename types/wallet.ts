@@ -1,10 +1,9 @@
-// Types for wallet endpoints
-
 export interface WalletBalanceResponse {
   message: string;
   data: {
+    type: string;
     balance: number;
-    currency: string;
+    transactions: any[];
   };
 }
 
@@ -21,13 +20,11 @@ export interface WalletTransaction {
 
 export interface WalletTransactionsResponse {
   message: string;
-  data: {
-    data: WalletTransaction[];
-    meta: {
-      page: number;
-      per_page: number;
-      total: number;
-    };
+  data: WalletTransaction[];
+  meta: {
+    page: number;
+    per_page: number;
+    total: number;
   };
 }
 

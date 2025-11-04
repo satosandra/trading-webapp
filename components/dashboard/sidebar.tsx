@@ -16,8 +16,11 @@ import {
   SidebarGroup,
   SidebarHeader,
 } from "@/components/ui/sidebar";
+import { useAuthStore } from "@/context/auth";
 
 export default function AppSidebar() {
+  const { user } = useAuthStore();
+
   const pathname = usePathname();
   return (
     <Sidebar className="border-r border-foreground/10">
@@ -50,8 +53,11 @@ export default function AppSidebar() {
             )}
           >
             <Avatar className="h-6 w-6">
-              <AvatarImage src="https://github.com/shadcn.png" />
-              <AvatarFallback>CN</AvatarFallback>
+              <AvatarImage src={user?.avatar!} />
+              <AvatarFallback>
+                {user?.firstname[0]}
+                {user?.lastname[0]}
+              </AvatarFallback>
             </Avatar>
             Profile
           </Link>

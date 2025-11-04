@@ -4,13 +4,17 @@ import UserTransactionStats from "@/components/dashboard/stats/giftcard/user-tra
 import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
+import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import { useGiftcardTransactions } from "@/hooks/api/transactions";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
   const [showFilter, setShowFilter] = useState(false);
+  const { isPending: loading, data: giftcardTransactions } =
+    useGiftcardTransactions();
   const router = useRouter();
 
   return (
@@ -55,9 +59,13 @@ export default function Page() {
       </div>
 
       {/* Table */}
-      <div className="w-full max-w-[92vw] overflow-x-auto">
-        <TransactionTable />
-      </div>
+      {loading ? (
+        <LoadingComponent />
+      ) : (
+        <div className="w-full max-w-[92vw] overflow-x-auto">
+          <TransactionTable transactions={giftcardTransactions?.data!} />
+        </div>
+      )}
 
       <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
     </div>

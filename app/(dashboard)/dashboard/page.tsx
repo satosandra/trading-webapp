@@ -1,13 +1,19 @@
+"use client";
+
 import TradingVolume from "@/components/dashboard/stats/trading-volume";
 import WalletBalance from "@/components/dashboard/stats/wallet-balanace";
 import PaginationComponent from "@/components/dashboard/tables/pagination";
 import TransactionTable from "@/components/dashboard/tables/transactions";
+import LoadingComponent from "@/components/loader";
+import { useGetWalletBalance } from "@/hooks/api/wallet";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { FiArrowRightCircle } from "react-icons/fi";
 
 export default function Page() {
+  const { isPending: loading, data: wallet } = useGetWalletBalance();
+
   const actions = [
     {
       id: 1,
@@ -29,7 +35,7 @@ export default function Page() {
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="md:col-span-2 space-y-4 md:space-y-6">
-          <WalletBalance />
+          <WalletBalance balance={wallet?.data.balance!} />
           <TradingVolume />
 
           {/* Sctions */}
@@ -103,8 +109,12 @@ export default function Page() {
           </Link>
         </div>
         <div className="w-full max-w-[92vw] overflow-x-auto">
-          <TransactionTable />
-          <PaginationComponent />
+          {loading ? (
+            <LoadingComponent />
+          ) : (
+            <TransactionTable transactions={wallet?.data.transactions!} />
+          )}
+          {/* <PaginationComponent currentPage={} itemPerPage={} paginate={} totalItems={}/> */}
         </div>
       </div>
     </div>

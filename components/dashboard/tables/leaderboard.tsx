@@ -12,12 +12,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { LeaderboardUser } from "@/types/leaderboard";
+import EmptyTable from "./empty-table";
+import { currencyFormatter } from "@/lib/utils";
 
-export default function LeaderboardTable() {
+export default function LeaderboardTable({
+  leaderboard,
+}: {
+  leaderboard: LeaderboardUser[];
+}) {
+  if (leaderboard.length < 1)
+    return <EmptyTable message="No leaderboard statistic available" />;
+
   return (
     <div className="w-full overflow-x-auto">
       <Table className="min-w-[350px] md:w-full">
-        {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
         <TableHeader>
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
             <TableHead>S/N</TableHead>
@@ -27,12 +36,22 @@ export default function LeaderboardTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow>
-            <TableCell>1</TableCell>
-            <TableCell>Adefemi Rachel</TableCell>
-            <TableCell>5,689</TableCell>
-            <TableCell>#120,000,000</TableCell>
-          </TableRow>
+          {leaderboard.map((user, index) => (
+            <TableRow>
+              <TableCell>{index + 1}</TableCell>
+              <TableCell>
+                {user.firstname} {user.lastname}
+              </TableCell>
+              <TableCell>
+                {user.crypto_amount +
+                  user.total_gift_card_amount +
+                  user.total_service_amount}
+              </TableCell>
+              <TableCell>
+                {currencyFormatter(user.total_trade_volume)}
+              </TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     </div>

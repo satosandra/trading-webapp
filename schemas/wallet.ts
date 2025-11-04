@@ -7,7 +7,17 @@ export const fundWalletSchema = z.object({
 });
 
 export const withdrawFundsSchema = z.object({
-  amount: z.number().min(1, "Amount must be at least 1"),
+  amount: z
+    .string()
+    .min(1, "Amount is required")
+    .refine((val) => !isNaN(parseFloat(val)), {
+      message: "Amount must be a valid number",
+    })
+    .refine((val) => parseFloat(val) >= 1, {
+      message: "Amount must be at least 1",
+    }),
   accountDetails: bankAccountRecord,
-  transactionPIN: z.string().length(4, "PIN must be 4 digits"),
+  transactionPIN: z.string().regex(/^\d{4}$/, "PIN must be exactly 4 digits"),
 });
+
+export type WithdrawFundsFormValues = z.infer<typeof withdrawFundsSchema>;

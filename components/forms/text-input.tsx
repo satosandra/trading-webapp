@@ -21,7 +21,7 @@ export default function TextInput({
         type={type}
         className={cn(
           className,
-          "h-full px-2 w-full text-sm bg-none bg-transparent border-none outline-none outline-0 border-0 disabled:opacity-50 disabled:cursor-not-allowed text-primary placeholder:text-primary dark:placeholder:text-white/50 focus:ring-0 focus:border-none focus:outline-none"
+          "h-full px-2 w-full text-sm bg-none bg-transparent border-none outline-none outline-0 border-0 disabled:opacity-50 disabled:cursor-not-allowed text-primary placeholder:text-primary/50 dark:placeholder:text-white/50 focus:ring-0 focus:border-none focus:outline-none"
         )}
         placeholder={placeholder}
         disabled={disabled}

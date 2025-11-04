@@ -13,12 +13,21 @@ import {
 } from "@/components/ui/table";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
+import { Referral } from "@/types/referrals";
+import { currencyFormatter } from "@/lib/utils";
+import EmptyTable from "./empty-table";
 
-export default function ReferralTable() {
+export default function ReferralTable({
+  referrals,
+}: {
+  referrals: Referral[];
+}) {
+  if (referrals.length < 1)
+    return <EmptyTable message="No referrals to show" />;
+
   return (
     <div className="w-full overflow-x-auto">
       <Table className="min-w-[350px] w-full">
-        {/* <TableCaption>A list of your recent invoices.</TableCaption> */}
         <TableHeader>
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
             <TableHead>Name</TableHead>
@@ -29,27 +38,33 @@ export default function ReferralTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableRow>
-            <TableCell className="min-w-[200px] md:w-auto">
-              <div className="flex items-center gap-2">
-                <Image src="/rachel.png" height={50} width={50} alt="" />
-                <div>
-                  <p className="text-sm text-foreground">Adefemi Rachel</p>
-                  <p className="text-xs text-content dark:text-white/70">
-                    @Arachel
-                  </p>
+          {referrals.map((referral) => (
+            <TableRow>
+              <TableCell className="min-w-[200px] md:w-auto">
+                <div className="flex items-center gap-2">
+                  <Image src="/rachel.png" height={50} width={50} alt="" />
+                  <div>
+                    <p className="text-sm text-foreground">
+                      {referral.referred.firstname} {referral.referred.lastname}
+                    </p>
+                    <p className="text-xs text-content dark:text-white/70">
+                      @{referral.referred.username}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </TableCell>
-            <TableCell>
-              <Badge variant="default" className="bg-green-600">
-                Active
-              </Badge>
-            </TableCell>
-            <TableCell>adefemi@gmail.com</TableCell>
-            <TableCell>{new Date().toLocaleDateString()}</TableCell>
-            <TableCell>$250.00</TableCell>
-          </TableRow>
+              </TableCell>
+              <TableCell>
+                <Badge variant="default" className="bg-green-600">
+                  {referral.paid}
+                </Badge>
+              </TableCell>
+              <TableCell>{referral.referred.email}</TableCell>
+              <TableCell>
+                {new Date().toLocaleDateString(referral.referred.created_at)}
+              </TableCell>
+              <TableCell>{currencyFormatter(referral.amount)}</TableCell>
+            </TableRow>
+          ))}
         </TableBody>
       </Table>
     </div>

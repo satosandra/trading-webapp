@@ -20,19 +20,19 @@ export const API_ENDPOINTS = {
       resendOtp: "/auth/password/resend",
       verifyToken: "/auth/password/verify",
       reset: "/auth/password/reset",
-      change: "/auth/password/change",
+      change: "/auth/password/update",
     },
     pin: {
       resendOtp: "/auth/pin/resend",
       verifyToken: "/auth/pin/verify",
       reset: "/auth/pin/reset",
       set: "/auth/pin/set",
-      change: "/auth/pin/change",
+      change: "/auth/pin/update",
     },
   },
   user: {
-    get: "/user",
-    updateProfile: "/user/profile",
+    get: "/auth/user",
+    updateProfile: "/auth/profile",
     updateAvatar: "/user/avatar",
     toggleBiometrics: "/user/biometrics/toggle",
     deactivate: "/auth/deactivate",
@@ -44,7 +44,7 @@ export const API_ENDPOINTS = {
     },
   },
   wallet: {
-    balance: "/wallet/balance",
+    balance: "/wallet",
     transactions: "/wallet/transactions",
     recentBeneficiaries: "/wallet/beneficiaries/recent",
     findBeneficiary: "/wallet/beneficiaries/find",
@@ -61,8 +61,8 @@ export const API_ENDPOINTS = {
     get: "/bank-accounts",
     verify: "/bank-accounts/verify",
     verifyCopy: "/bank-accounts/verify/copy",
-    add: "/bank-accounts", // POST
-    delete: "/bank-accounts", // DELETE
+    add: "/bank-accounts",
+    delete: "/bank-accounts/:id",
   },
   notifications: {
     get: "/notifications",
@@ -143,12 +143,12 @@ export const API_ENDPOINTS = {
   },
   transactions: {
     crypto: {
-      get: "/transactions/crypto",
-      getDetails: "/transactions/crypto/:id",
+      get: "/crypto-transactions",
+      getDetails: "/crypto-transaction/:id",
     },
     giftcard: {
-      get: "/transactions/giftcard",
-      getDetails: "/transactions/giftcard/:id",
+      get: "/giftcard-transactions",
+      getDetails: "/giftcard-transactions/:id",
     },
     services: {
       get: "/transactions/services",
@@ -165,5 +165,6 @@ export const API_ENDPOINTS = {
   general: {
     checkUsernameAvailability: "/username-check",
     getVirtualAccountProviders: "/virtual-account-providers",
+    allBanks: "/banks",
   },
 };

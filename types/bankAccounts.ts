@@ -3,12 +3,13 @@
 export interface UserBankAccount {
   id: number;
   bank_name: string;
-  bank_code: string;
+  bank_id: string;
   account_number: string;
   account_name: string;
   status: string;
   created_at: string;
   updated_at: string;
+  avatar_url?: string;
 }
 
 export interface UserBankAccountsResponse {
@@ -17,7 +18,7 @@ export interface UserBankAccountsResponse {
 }
 
 export interface VerifyBankAccountRequest {
-  bank_code: string;
+  bank_id: string;
   account_number: string;
 }
 
@@ -26,14 +27,11 @@ export interface VerifyBankAccountResponse {
   data: {
     account_number: string;
     account_name: string;
-    bank_code: string;
-    bank_name: string;
-    valid: boolean;
   };
 }
 
 export interface AddBankAccountRequest {
-  bank_code: string;
+  bank_id: string;
   account_number: string;
   account_name: string;
 }

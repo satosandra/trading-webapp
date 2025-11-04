@@ -1,13 +1,20 @@
 // Types for notifications API
 
 export interface Notification {
-  id: number;
-  user_id: number;
-  type: string;
-  data: Record<string, any>;
-  read_at: string | null;
-  created_at: string;
-  updated_at: string;
+  title: string;
+  message: string;
+  read: boolean;
+  date: string;
+  time: string;
+  id: string;
+
+  // id: number;
+  // user_id: number;
+  // type: string;
+  // data: Record<string, any>;
+  // read_at: string | null;
+  // created_at: string;
+  // updated_at: string;
 }
 
 export interface Paginated<T> {
@@ -21,7 +28,12 @@ export interface Paginated<T> {
 
 export interface NotificationListResponse {
   message: string;
-  data: Paginated<Notification>;
+  data: Notification[];
+  meta: {
+    page: number;
+    per_page: number;
+    total: number;
+  };
 }
 
 export interface NotificationDetailResponse {

@@ -1,17 +1,31 @@
 // Types for referrals endpoints
 
 export interface Referral {
-  id: string;
-  user_id: string;
-  code: string;
-  referred_count: number;
-  commission: number;
+  id: number;
+  amount: number;
+  paid: boolean;
   created_at: string;
+  referred: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    email: string;
+    created_at: string;
+    username: string;
+  };
+}
+
+{
 }
 
 export interface ReferralsResponse {
   message: string;
-  data: Referral[];
+  data: {
+    ref_code: string;
+    total_earnings: number;
+    total_referrals: number;
+    referrals: Referral[];
+  };
 }
 
 export interface ReferralTerm {

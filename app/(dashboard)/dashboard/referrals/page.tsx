@@ -1,10 +1,16 @@
+"use client";
+
 import ReferralStats from "@/components/dashboard/referrals/referral-stats";
 import UserReferrralCode from "@/components/dashboard/referrals/user-code";
 import ReferralsTable from "@/components/dashboard/tables/referral";
+import LoadingComponent from "@/components/loader";
 import { Badge } from "@/components/ui/badge";
+import { useGetReferrals } from "@/hooks/api/referrals";
 import React from "react";
 
 export default function Page() {
+  const { isPending: loading, data: referrrals } = useGetReferrals();
+
   return (
     <div className="p-4 md:p-6 lg:p-8 min-h-full">
       {/* Referral component */}
@@ -14,8 +20,11 @@ export default function Page() {
         </h1>
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
-          <UserReferrralCode />
-          <ReferralStats />
+          <UserReferrralCode referralCode={referrrals?.data.ref_code!} />
+          <ReferralStats
+            referralsCount={referrrals?.data.total_referrals!}
+            earnedReferralReward={referrrals?.data.total_earnings!}
+          />
         </div>
 
         {/* Referral table */}
@@ -24,10 +33,16 @@ export default function Page() {
             <h2 className="text-primary font-medium text-xl md:text-2xl">
               Users
             </h2>
-            <Badge className="bg-foreground">12 users</Badge>
+            <Badge className="bg-foreground">
+              {referrrals?.data.total_referrals} users
+            </Badge>
           </div>
           <div className="w-full max-w-[92vw] overflow-x-auto">
-            <ReferralsTable />
+            {loading ? (
+              <LoadingComponent />
+            ) : (
+              <ReferralsTable referrals={referrrals?.data.referrals!} />
+            )}
           </div>
         </div>
       </div>

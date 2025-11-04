@@ -16,8 +16,13 @@ import z from "zod";
 import { changePasswordSchema } from "@/schemas/auth";
 import SubmitButton from "@/components/forms/submit-button";
 import PasswordInput from "@/components/forms/password-input";
+import { useChangePassword } from "@/hooks/api/auth";
+import { popup } from "@/hooks/custom-toast";
 
 export default function Page() {
+  const { isPending: changing, mutateAsync: changePassword } =
+    useChangePassword();
+
   const form = useForm<z.infer<typeof changePasswordSchema>>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: {
@@ -28,13 +33,38 @@ export default function Page() {
     mode: "onChange",
   });
 
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const isValid = await form.trigger(["newPassword", "oldPassword"]);
+    if (!isValid) return;
+
+    const data = form.getValues();
+
+    await changePassword(
+      { password: data.newPassword, old_password: data.oldPassword },
+      {
+        onSuccess: () => popup.success("Password updated"),
+        onError: (error: any) =>
+          popup.error(
+            error?.response?.data?.message ||
+              error?.message ||
+              "Error changing password"
+          ),
+      }
+    );
+  };
+
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full">
       <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
         Change password
       </h2>
       <Form {...form}>
-        <form className="space-y-3 md:space-y-6 w-full">
+        <form
+          onSubmit={handleChangePassword}
+          className="space-y-3 md:space-y-6 w-full"
+        >
           <FormField
             control={form.control}
             name="oldPassword"
@@ -87,8 +117,7 @@ export default function Page() {
                   Confirm new password
                 </FormLabel>
                 <FormControl>
-                  <TextInput
-                    type="text"
+                  <PasswordInput
                     id="confirmNewPassword"
                     placeholder=""
                     {...field}
@@ -101,7 +130,7 @@ export default function Page() {
           />
 
           <SubmitButton
-            loading={false || form.formState.isSubmitting}
+            loading={changing || form.formState.isSubmitting}
             loadingText={"Updating..."}
             text="Save changes"
           />

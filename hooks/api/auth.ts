@@ -23,6 +23,7 @@ import { popup } from "../custom-toast";
 // Register
 
 export function useRegister() {
+  const { setUser } = useAuthStore();
   // const router = useRouter();
   // const queryClient = useQueryClient();
   // const baseRegister = useApiRegister();
@@ -30,9 +31,8 @@ export function useRegister() {
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.auth.register, payload),
     onSuccess: (data) => {
-      console.log(data);
-
       Cookies.set("ksb_access_token", data.data.token, { expires: 1 });
+      setUser(data.data.user);
     },
   });
 }
@@ -57,22 +57,19 @@ export function useLogin() {
         return;
       }
       // Set auth cookies
-      Cookies.set("ksb_access_token", data.data.access_token, { expires: 1 });
+      Cookies.set("ksb_access_token", data.data.token, { expires: 1 });
       if (data.data.refresh_token) {
         Cookies.set("refresh_token", data.data.refresh_token, { expires: 7 });
       }
       // Store user state
       if (data.data.user) {
-        setAuthData(
-          data.data.user,
-          data.data.access_token,
-          data.data.refresh_token
-        );
+        setAuthData(data.data.user, data.data.token, data.data.refresh_token);
       }
       popup.success(data.message || "Login successful");
       queryClient.clear();
       // Always redirect to dashboard
       router.replace("/dashboard");
+      // window.location.href ="/dashboard"
     },
     onError: (error: any) => {
       popup.error(
@@ -198,8 +195,8 @@ export const useSetPin = () =>
   });
 
 export const useChangePin = () =>
-  useMutation<PinResponse, unknown, PinRequest>({
-    mutationFn: (payload) =>
+  useMutation({
+    mutationFn: (payload: { old_pin: string; pin: string }) =>
       apiUtils.post(API_ENDPOINTS.auth.pin.change, payload),
   });
 

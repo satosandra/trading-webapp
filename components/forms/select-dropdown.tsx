@@ -14,17 +14,27 @@ export default function SelectDropdown({
   className,
   data,
   disabled = false,
-  ...field
+  value,
+  onChange,
+  ...props
 }: {
   id?: string;
   placeholder?: string;
   className?: string;
   data: { id?: string | number; value: string; label: string }[];
   disabled?: boolean;
-} & React.InputHTMLAttributes<HTMLInputElement>) {
+  value?: string;
+  onChange?: (value: string) => void;
+}) {
   return (
-    <Select>
-      <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
+    <Select value={value} onValueChange={onChange} disabled={disabled}>
+      <SelectTrigger
+        id={id}
+        className={cn(
+          "h-[45px] w-full bg-form-input dark:bg-white/10 rounded",
+          className
+        )}
+      >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent className="bg-form-input dark:bg-content">

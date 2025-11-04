@@ -15,8 +15,12 @@ import z from "zod";
 import { changePINSchema } from "@/schemas/auth";
 import SubmitButton from "@/components/forms/submit-button";
 import OTPInput from "@/components/forms/otp-input";
+import { useChangePin } from "@/hooks/api/auth";
+import { popup } from "@/hooks/custom-toast";
 
 export default function Page() {
+  const { isPending: changing, mutateAsync: changePIN } = useChangePin();
+
   const form = useForm<z.infer<typeof changePINSchema>>({
     resolver: zodResolver(changePINSchema),
     defaultValues: {
@@ -26,13 +30,42 @@ export default function Page() {
     mode: "onChange",
   });
 
+  const handleChangePIN = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const isValid = await form.trigger(["newPIN", "oldPIN"]);
+
+    if (!isValid) return;
+
+    const data = form.getValues();
+
+    await changePIN(
+      {
+        old_pin: data.oldPIN,
+        pin: data.newPIN,
+      },
+      {
+        onSuccess: () => popup.success("PIN updated"),
+        onError: (error: any) =>
+          popup.error(
+            error?.response?.data?.message ||
+              error?.message ||
+              "Error changing PIN"
+          ),
+      }
+    );
+  };
+
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full">
       <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
         Change pin
       </h2>
       <Form {...form}>
-        <form className="space-y-3 md:space-y-6 w-full">
+        <form
+          onSubmit={handleChangePIN}
+          className="space-y-3 md:space-y-6 w-full"
+        >
           <FormField
             control={form.control}
             name="oldPIN"
@@ -74,9 +107,9 @@ export default function Page() {
           />
 
           <SubmitButton
-            loading={false || form.formState.isSubmitting}
+            loading={changing || form.formState.isSubmitting}
             loadingText={"Updating..."}
-            text="Save"
+            text="Change"
           />
         </form>
       </Form>

@@ -18,7 +18,7 @@ export default function OTPInput({ id, value, onChange }: OTPInputProps) {
             <InputOTPSlot
               key={index}
               index={index}
-              className="w-full h-auto aspect-square bg-form-input dark:bg-white/10 rounded font-semibold"
+              className="w-full h-auto aspect-square bg-form-input dark:bg-white/10 rounded text-lg md:text-xl lg:text-2xl font-semibold"
             />
           ))}
         </InputOTPGroup>

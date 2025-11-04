@@ -41,9 +41,9 @@ export function DeleteAccount() {
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete account</AlertDialogTitle>
+          <AlertDialogTitle>Deactivate account</AlertDialogTitle>
           <AlertDialogDescription>
-            Are you sure you want to delete this account?
+            Are you sure you want to deactivate this account?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -56,11 +56,11 @@ export function DeleteAccount() {
           >
             {isPending ? (
               <>
-                <BiLoader className="text-2xl animate-spin" /> Deleting...
+                <BiLoader className="text-2xl animate-spin" /> Deactivating...
               </>
             ) : (
               <>
-                <IoIosLogOut className="text-2xl" /> Delete
+                <IoIosLogOut className="text-2xl" /> Deactivate
               </>
             )}
           </Button>

@@ -1,14 +1,8 @@
 "use client";
 
 import Logo from "@/components/layout/logo";
-import { signUpSchema } from "@/schemas/auth";
-import React, { useEffect, useState } from "react";
-import { UseFormReturn } from "react-hook-form";
-import z from "zod";
 import {
-  Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -18,9 +12,8 @@ import SubmitButton from "@/components/forms/submit-button";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { Button } from "@/components/ui/button";
 import { RegisterStepsProp } from "./register";
-import { useResendPhoneOtp, useVerifyPhone } from "@/hooks/api/auth";
+import { useResendPhoneOtp } from "@/hooks/api/auth";
 import { popup } from "@/hooks/custom-toast";
-import { formatTime } from "@/lib/utils";
 
 export default function InputPhone({ form, setStep, step }: RegisterStepsProp) {
   const { isPending, mutateAsync: verify } = useResendPhoneOtp();
@@ -51,7 +44,9 @@ export default function InputPhone({ form, setStep, step }: RegisterStepsProp) {
     );
   };
 
-  const skipPhoneVerification = async () => {};
+  const skipPhoneVerification = async () => {
+    window.location.href = "/dashboard";
+  };
 
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">

@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import {
   Form,
   FormControl,
@@ -17,8 +17,26 @@ import SubmitButton from "@/components/forms/submit-button";
 import SelectDropdown from "@/components/forms/select-dropdown";
 import { bankAccountRecord } from "@/schemas/bank";
 import AddedBank from "@/components/dashboard/profile/added-bank";
+import {
+  useGetUserBankAccounts,
+  useVerifyBankAccount,
+  useAddBankAccount,
+} from "@/hooks/api/bankAccounts";
+import { useGetBankList } from "@/hooks/api/general";
+import { popup } from "@/hooks/custom-toast";
 
 export default function Page() {
+  const { isPending, data: bankAccounts, refetch } = useGetUserBankAccounts();
+  const { data: banks } = useGetBankList();
+  const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
+  const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
+
+  const allBanks = banks?.data?.map((bank) => ({
+    label: bank.name,
+    value: bank.id.toString(),
+    id: bank.code,
+  }));
+
   const form = useForm<z.infer<typeof bankAccountRecord>>({
     resolver: zodResolver(bankAccountRecord),
     defaultValues: {
@@ -29,13 +47,90 @@ export default function Page() {
     mode: "onChange",
   });
 
+  const accountNumber = form.watch("accountNumber");
+  const bank = form.watch("bank");
+
+  useEffect(() => {
+    if (accountNumber?.length === 10 && bank) {
+      verifyBankAccountNumber();
+    } else if (accountNumber?.length !== 10) {
+      form.setValue("accountName", "");
+    }
+  }, [accountNumber, bank]);
+
+  const verifyBankAccountNumber = async () => {
+    const bankId = form.getValues("bank");
+    const accNumber = form.getValues("accountNumber");
+
+    if (!bankId) {
+      popup.error("Please select a bank");
+      return;
+    }
+
+    if (accNumber.length !== 10) {
+      return;
+    }
+
+    const isValid = await form.trigger(["bank", "accountNumber"]);
+    if (!isValid) return;
+
+    try {
+      const response = await verify({
+        account_number: accNumber,
+        bank_id: bankId,
+      });
+
+      popup.success("Account found");
+      form.setValue("accountName", response?.data.account_name);
+    } catch (error: any) {
+      popup.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to verify account number"
+      );
+      form.setValue("accountName", "");
+    }
+  };
+
+  const handleAddBankAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const data = form.getValues();
+
+    if (!data.accountName) {
+      popup.error("Please verify your account number first");
+      return;
+    }
+
+    try {
+      await addBank({
+        account_number: data.accountNumber,
+        account_name: data.accountName,
+        bank_id: data.bank,
+      });
+
+      popup.success("Bank account added successfully");
+      form.reset();
+      refetch();
+    } catch (error: any) {
+      popup.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to add bank account"
+      );
+    }
+  };
+
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full">
       <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
         Bank info
       </h2>
       <Form {...form}>
-        <form className="space-y-3 md:space-y-6 w-full">
+        <form
+          onSubmit={handleAddBankAccount}
+          className="space-y-3 md:space-y-6 w-full"
+        >
           <FormField
             control={form.control}
             name="bank"
@@ -51,13 +146,38 @@ export default function Page() {
                   <SelectDropdown
                     placeholder="Select bank"
                     {...field}
-                    data={[
-                      { label: "First Bank", value: "first-bank", id: 1 },
-                      { label: "GTBank", value: "gt-bank", id: 2 },
-                    ]}
+                    data={allBanks!}
                   />
                 </FormControl>
 
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="accountNumber"
+            render={({ field }) => (
+              <FormItem className="-space-y-1 w-full">
+                <FormLabel
+                  className="text-content dark:text-white/80 text-sm"
+                  htmlFor="accountNumber"
+                >
+                  Account number
+                </FormLabel>
+                <FormControl>
+                  <TextInput
+                    type="text"
+                    id="accountNumber"
+                    placeholder="0123456789"
+                    maxLength={10}
+                    {...field}
+                  />
+                </FormControl>
+                {verifying && (
+                  <p className="text-xs text-muted-foreground">Verifying...</p>
+                )}
                 <FormMessage />
               </FormItem>
             )}
@@ -79,30 +199,7 @@ export default function Page() {
                     type="text"
                     id="accountName"
                     placeholder=""
-                    {...field}
-                  />
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-          <FormField
-            control={form.control}
-            name="accountNumber"
-            render={({ field }) => (
-              <FormItem className="-space-y-1 w-full">
-                <FormLabel
-                  className="text-content dark:text-white/80 text-sm"
-                  htmlFor="accountNumber"
-                >
-                  Account number
-                </FormLabel>
-                <FormControl>
-                  <TextInput
-                    type="text"
-                    id="accountNumber"
-                    placeholder=""
+                    disabled
                     {...field}
                   />
                 </FormControl>
@@ -113,7 +210,7 @@ export default function Page() {
           />
 
           <SubmitButton
-            loading={false || form.formState.isSubmitting}
+            loading={adding || form.formState.isSubmitting}
             loadingText={"Saving..."}
             text="Save"
           />
@@ -129,8 +226,21 @@ export default function Page() {
           <hr className="flex-1 border-foreground/10" />
         </div>
 
-        <AddedBank avatarUrl="https://github.com/shadcn.png" isEditMode />
-        <AddedBank isEditMode />
+        {isPending ? (
+          <p className="text-content dark:text-foreground/70">Loading...</p>
+        ) : (
+          <>
+            {bankAccounts?.data?.length! < 1 ? (
+              <p className="text-content dark:text-foreground/70 text-sm md:text-base">
+                No bank accounts added yet
+              </p>
+            ) : (
+              bankAccounts?.data.map((account) => (
+                <AddedBank key={account.id} account={account} isEditMode />
+              ))
+            )}
+          </>
+        )}
       </div>
     </div>
   );

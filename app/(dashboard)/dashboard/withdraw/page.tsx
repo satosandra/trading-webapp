@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Form,
   FormControl,
@@ -23,16 +23,33 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
+import {
+  useAddBankAccount,
+  useGetUserBankAccounts,
+  useVerifyBankAccount,
+} from "@/hooks/api/bankAccounts";
+import { useGetWalletBalance, useWithdrawToBank } from "@/hooks/api/wallet";
+import { currencyFormatter } from "@/lib/utils";
+import { NumericInput } from "@/components/forms/numeric-input";
+import { useGetBankList } from "@/hooks/api/general";
+import { popup } from "@/hooks/custom-toast";
 
 export default function Page() {
   const [step, setStep] = useState<
     "amount" | "payoutDetails" | "transactionPIN" | "status" | "receipt"
   >("amount");
+  const { isFetching: fetching, data: balance } = useGetWalletBalance();
+  const { isFetching, data: bankAccounts, refetch } = useGetUserBankAccounts();
+  const { data: banksList } = useGetBankList();
+  const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
+  const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
+  const { isPending: withdrawing, mutateAsync } = useWithdrawToBank();
 
+  // Form Default Value initiation
   const form = useForm<z.infer<typeof withdrawFundsSchema>>({
     resolver: zodResolver(withdrawFundsSchema),
     defaultValues: {
-      amount: 0,
+      amount: undefined,
       accountDetails: {
         accountName: "ACCOUNT NAME",
         accountNumber: "",
@@ -43,22 +60,126 @@ export default function Page() {
     mode: "onChange",
   });
 
+  // All Banks list
+  const allBanks = banksList?.data?.map((bank) => ({
+    label: bank.name,
+    value: bank.id.toString(),
+    id: bank.code,
+  }));
+
+  // Watch account number and bank dropdown list and Verify account number
+  const accountNumber = form.watch("accountDetails.accountNumber");
+  const bank = form.watch("accountDetails.bank");
+
+  useEffect(() => {
+    if (accountNumber?.length === 10 && bank) {
+      verifyBankAccountNumber();
+    } else if (accountNumber?.length !== 10) {
+      form.setValue("accountDetails.accountName", "");
+    }
+  }, [accountNumber, bank]);
+
+  const verifyBankAccountNumber = async () => {
+    const bankId = form.getValues("accountDetails.bank");
+    const accNumber = form.getValues("accountDetails.accountNumber");
+
+    if (!bankId) {
+      popup.error("Please select a bank");
+      return;
+    }
+
+    if (accNumber.length !== 10) {
+      return;
+    }
+
+    const isValid = await form.trigger([
+      "accountDetails.bank",
+      "accountDetails.accountNumber",
+    ]);
+    if (!isValid) return;
+
+    try {
+      const response = await verify({
+        account_number: accNumber,
+        bank_id: bankId,
+      });
+
+      popup.success("Account found");
+      form.setValue("accountDetails.accountName", response?.data.account_name);
+    } catch (error: any) {
+      popup.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to verify account number"
+      );
+      form.setValue("accountDetails.accountName", "");
+    }
+  };
+
   const handleAmountSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
     setStep("payoutDetails");
   };
 
-  const handlePayoutDetails = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handlePayoutDetails = async (value: string) => {
+    const selectedPayoutAccount = bankAccounts?.data?.find(
+      (account) => account.account_number === value
+    );
+    if (!selectedPayoutAccount) return;
+
+    form.setValue(
+      "accountDetails.accountName",
+      selectedPayoutAccount.account_name
+    );
+    form.setValue(
+      "accountDetails.accountNumber",
+      selectedPayoutAccount.account_number
+    );
+    form.setValue("accountDetails.bank", selectedPayoutAccount.bank_id);
+
     setStep("transactionPIN");
   };
 
-  const handlePINSubmission = async () => {
+  const handlePINSubmission = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const isValid = await form.trigger("transactionPIN");
+    if (!isValid) return;
+
     setStep("status");
   };
 
   const handleViewReceipt = async () => {
     setStep("receipt");
+  };
+
+  const handleAddBankAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const data = form.getValues();
+
+    if (!data.accountDetails.accountName) {
+      popup.error("Please verify your account number first");
+      return;
+    }
+
+    try {
+      await addBank({
+        account_number: data.accountDetails.accountNumber,
+        account_name: data.accountDetails.accountName,
+        bank_id: data.accountDetails.bank,
+      });
+
+      popup.success("Bank account added successfully");
+      form.reset();
+      refetch();
+    } catch (error: any) {
+      popup.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Failed to add bank account"
+      );
+    }
   };
 
   return (
@@ -92,24 +213,27 @@ export default function Page() {
                     </FormLabel>
                     <FormControl>
                       <>
-                        <div className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded overflow-hidden flex items-center p-2">
-                          <div className="h-full aspect-square flex justify-center items-center">
-                            <FaNairaSign className="text-lg" />
-                          </div>
-                          <input
-                            type={"text"}
-                            className="h-full flex-1 w-full text-sm bg-none bg-transparent border-none outline-none outline-0 border-0 disabled:opacity-50 disabled:cursor-not-allowed text-primary placeholder:text-primary dark:placeholder:text-white/50 focus:ring-0 focus:border-none focus:outline-none"
-                            placeholder=""
-                            id="amount"
-                            {...field}
-                          />
-                        </div>
-                        <p className="text-content dark:text-white/80 text-sm">
-                          Available balance : ₦ 1,230,095.00
+                        <NumericInput
+                          prefix={<FaNairaSign className="text-lg" />}
+                          placeholder="0.00"
+                          id="amount"
+                          {...field}
+                          onBlur={(e) => {
+                            const val = e.target.value;
+                            if (val && !isNaN(parseFloat(val))) {
+                              const num = parseFloat(val);
+                              field.onChange(num.toString());
+                            }
+                          }}
+                        />
+                        <p className="text-content dark:text-white/80 text-sm mt-1">
+                          Available balance :{" "}
+                          {fetching
+                            ? "Loading..."
+                            : currencyFormatter(balance?.data.balance || 0)}
                         </p>
                       </>
                     </FormControl>
-
                     <FormMessage />
                   </FormItem>
                 )}
@@ -135,7 +259,7 @@ export default function Page() {
               </div>
 
               <form
-                onSubmit={handlePayoutDetails}
+                onSubmit={handleAddBankAccount}
                 className="space-y-3 md:space-y-6 w-full"
               >
                 <FormField
@@ -153,10 +277,7 @@ export default function Page() {
                         <SelectDropdown
                           placeholder="Select bank"
                           {...field}
-                          data={[
-                            { label: "First Bank", value: "first-bank", id: 1 },
-                            { label: "GTBank", value: "gt-bank", id: 2 },
-                          ]}
+                          data={allBanks!}
                         />
                       </FormControl>
 
@@ -177,14 +298,25 @@ export default function Page() {
                         Account number
                       </FormLabel>
                       <FormControl>
-                        <TextInput
+                        <NumericInput
+                          type="text"
+                          id="accountNumber"
+                          placeholder=""
+                          allowDecimals={false}
+                          {...field}
+                        />
+                        {/* <TextInput
                           type="text"
                           id="accountNumber"
                           placeholder=""
                           {...field}
-                        />
+                        /> */}
                       </FormControl>
-
+                      {verifying && (
+                        <p className="text-xs text-muted-foreground">
+                          Verifying...
+                        </p>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )}
@@ -217,7 +349,7 @@ export default function Page() {
                 />
 
                 <SubmitButton
-                  loading={false || form.formState.isSubmitting}
+                  loading={adding || form.formState.isSubmitting}
                   loadingText={"Processing..."}
                   text="Save"
                 />
@@ -230,28 +362,33 @@ export default function Page() {
                   <hr className="flex-1 border-foreground/10" />
                 </div>
 
-                <RadioGroup defaultValue="comfortable">
-                  <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                    <RadioGroupItem
-                      value="account-1"
-                      id="account-1"
-                      className=""
-                    />
-                    <Label htmlFor="account-1" className="flex-1">
-                      <AddedBank avatarUrl="https://github.com/shadcn.png" />
-                    </Label>
-                  </div>
-                  <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                    <RadioGroupItem
-                      value="account-2"
-                      id="account-2"
-                      className=""
-                    />
-                    <Label htmlFor="account-2" className="flex-1">
-                      <AddedBank />
-                    </Label>
-                  </div>
-                </RadioGroup>
+                {isFetching ? (
+                  <p>Loading...</p>
+                ) : (
+                  <RadioGroup
+                    defaultValue=""
+                    onValueChange={handlePayoutDetails}
+                  >
+                    {bankAccounts?.data.map((bank) => (
+                      <div
+                        key={bank.id}
+                        className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4"
+                      >
+                        <RadioGroupItem
+                          value={bank.account_number}
+                          id={bank.id.toString()}
+                          className=""
+                        />
+                        <Label
+                          htmlFor={bank.id.toString()}
+                          className="flex-1 cursor-pointer"
+                        >
+                          <AddedBank account={bank} />
+                        </Label>
+                      </div>
+                    ))}
+                  </RadioGroup>
+                )}
               </div>
             </div>
           )}

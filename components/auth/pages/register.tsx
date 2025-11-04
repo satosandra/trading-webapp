@@ -1,7 +1,7 @@
 "use client";
 
 import Logo from "@/components/layout/logo";
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Form,
   FormControl,
@@ -22,6 +22,7 @@ import UsernameInput from "@/components/forms/username-input";
 import { popup } from "@/hooks/custom-toast";
 import { RegisterRequest } from "@/types/auth";
 import { useRegister } from "@/hooks/api/auth";
+import { useCheckUsernameAvailability } from "@/hooks/api/general";
 
 export interface RegisterStepsProp {
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
@@ -35,7 +36,60 @@ export interface RegisterStepsProp {
 
 export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
   const { isPending, mutateAsync: register } = useRegister();
+  const { mutateAsync: checkUsername } = useCheckUsernameAvailability();
   const [isUsernameValid, setIsUsernameValid] = useState(false);
+  const [usernameValidationState, setUsernameValidationState] = useState<
+    "idle" | "checking" | "valid" | "invalid"
+  >("idle");
+
+  const checkUsernameAvailability = useCallback(
+    async (username: string) => {
+      const isValid = await form.trigger("username");
+
+      if (!isValid) {
+        setUsernameValidationState("invalid");
+        setIsUsernameValid(false);
+        return;
+      }
+
+      setUsernameValidationState("checking");
+
+      await checkUsername(username, {
+        onSuccess: (data) => {
+          setUsernameValidationState("valid");
+          setIsUsernameValid(true);
+        },
+        onError: (error: any) => {
+          console.log(error);
+          setUsernameValidationState("invalid");
+          setIsUsernameValid(false);
+          form.setError("username", {
+            type: "manual",
+            message:
+              error?.response?.data?.message ||
+              error?.message ||
+              "Username is not available",
+          });
+        },
+      });
+    },
+    [form, checkUsername]
+  );
+
+  const usernameValue = form.watch("username");
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      if (usernameValue) {
+        checkUsernameAvailability(usernameValue);
+      } else {
+        setUsernameValidationState("idle");
+        setIsUsernameValid(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timeoutId);
+  }, [usernameValue, checkUsernameAvailability]);
 
   const handleDataSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,14 +117,13 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
       lastname: formValues.lastName,
       password: formValues.password,
       username: formValues.username,
+      ref_code: formValues.referralCode!,
       phone: "",
       phone_code: "",
     };
 
     await register(registrationData, {
       onSuccess: (data) => {
-        console.log(data);
-
         popup.success(data.message || "Account created successfully");
         setStep("verifyEmail");
       },
@@ -176,9 +229,9 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
               <FormControl>
                 <UsernameInput
                   type="text"
-                  id="email"
+                  id="username"
                   placeholder=""
-                  onValidationChange={setIsUsernameValid}
+                  validationState={usernameValidationState}
                   {...field}
                 />
               </FormControl>
