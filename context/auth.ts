@@ -100,7 +100,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        Cookies.remove("access_token");
+        Cookies.remove("ksb_access_token");
         Cookies.remove("refresh_token");
         if (logoutTimeout) clearTimeout(logoutTimeout); // destroy any previous auto-logout timer
         set({

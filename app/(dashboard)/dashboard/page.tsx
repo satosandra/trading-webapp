@@ -5,6 +5,7 @@ import WalletBalance from "@/components/dashboard/stats/wallet-balanace";
 import PaginationComponent from "@/components/dashboard/tables/pagination";
 import TransactionTable from "@/components/dashboard/tables/transactions";
 import LoadingComponent from "@/components/loader";
+import { useGetLeaderboard } from "@/hooks/api/leaderboard";
 import { useGetWalletBalance } from "@/hooks/api/wallet";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +14,7 @@ import { FiArrowRightCircle } from "react-icons/fi";
 
 export default function Page() {
   const { isPending: loading, data: wallet } = useGetWalletBalance();
+  const { data: leaderboard } = useGetLeaderboard();
 
   const actions = [
     {
@@ -35,8 +37,11 @@ export default function Page() {
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="md:col-span-2 space-y-4 md:space-y-6">
-          <WalletBalance balance={wallet?.data.balance!} />
-          <TradingVolume />
+          <WalletBalance balance={wallet?.data?.balance!} />
+          <TradingVolume
+            tradeVolume={leaderboard?.meta.me.total_trade_volume}
+            thisMonthIncrease={leaderboard?.meta.me.this_month_trade_amount}
+          />
 
           {/* Sctions */}
 
@@ -112,7 +117,7 @@ export default function Page() {
           {loading ? (
             <LoadingComponent />
           ) : (
-            <TransactionTable transactions={wallet?.data.transactions!} />
+            <TransactionTable transactions={wallet?.data.transactions! || []} />
           )}
           {/* <PaginationComponent currentPage={} itemPerPage={} paginate={} totalItems={}/> */}
         </div>

@@ -145,6 +145,7 @@ export default function Page() {
                 <FormControl>
                   <SelectDropdown
                     placeholder="Select bank"
+                    allowSearch={true}
                     {...field}
                     data={allBanks!}
                   />

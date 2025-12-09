@@ -59,10 +59,9 @@ export default function Page() {
         symbol: "",
       },
       network: {
-        chainId: undefined,
-        explorerUrl: "",
+        id: "",
         name: "",
-        rpcUrl: "",
+        wallet_address: "",
       },
       price: undefined,
       walletAddress: "",

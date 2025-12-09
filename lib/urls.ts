@@ -50,7 +50,7 @@ export const API_ENDPOINTS = {
     findBeneficiary: "/wallet/beneficiaries/find",
     transfer: "/wallet/transfer",
     withdraw: "/wallet/withdraw",
-    withdrawToBank: "/wallet/withdraw/bank",
+    withdrawToBank: "/wallet/bank-transfer",
     getVirtualAccounts: "/wallet/virtual-accounts",
     generateVirtualAccount: "/wallet/virtual-accounts", // POST
     fund: "/wallet/fund",
@@ -117,12 +117,12 @@ export const API_ENDPOINTS = {
   },
   trades: {
     crypto: {
-      fetchCrypto: "/crypto/fetch",
-      fetchRates: "/crypto/rates",
-      fetchNetworks: "/crypto/networks",
+      fetchCrypto: "/crypto",
+      fetchRates: "/crypto-rates",
+      fetchNetworks: "/crypto/:id/networks",
       breakdown: "/crypto/breakdown",
-      trade: "/crypto/trade",
-      markAsTransferred: "/crypto/mark-as-transferred",
+      trade: "/crypto",
+      markAsTransferred: "/crypto/:id/transfer",
     },
     giftcard: {
       getCategories: "/giftcard/categories",

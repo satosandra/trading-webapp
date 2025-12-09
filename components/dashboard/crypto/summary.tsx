@@ -11,6 +11,7 @@ import { buyCryptoSchema } from "@/schemas/crypto";
 import z from "zod";
 import Image from "next/image";
 import { IoRepeat } from "react-icons/io5";
+import { currencyFormatter } from "@/lib/utils";
 
 export default function TransactionSummary({
   transaction_type,
@@ -25,6 +26,7 @@ export default function TransactionSummary({
   setShowSummary: (value: boolean) => void;
   processTransaction: () => void;
 }) {
+  const data = form.getValues();
   return (
     <div>
       <Sheet open={showSummary} onOpenChange={setShowSummary}>
@@ -49,7 +51,9 @@ export default function TransactionSummary({
                 <p className="text-content dark:text-foreground">
                   you {transaction_type === "buy" ? "receive" : "send"}
                 </p>
-                <p className="text-primary font-semibold">0.1925 BTC</p>
+                <p className="text-primary font-semibold">
+                  {data.amount} {data.asset.symbol}
+                </p>
               </div>
 
               <IoRepeat className="text-2xl" />
@@ -58,7 +62,9 @@ export default function TransactionSummary({
                 <p className="text-content dark:text-foreground">
                   you {transaction_type === "buy" ? "pay" : "receive"}
                 </p>
-                <p className="text-primary font-semibold">$14,440</p>
+                <p className="text-primary font-semibold">
+                  {currencyFormatter(data.price || 0, "USD")}
+                </p>
               </div>
             </div>
 
@@ -96,7 +102,7 @@ export default function TransactionSummary({
                     Your wallet address
                   </p>
                   <p className="text-sm text-foreground md:text-right">
-                    bc1qsr03qya584vkdqz txyat3d5s63pjfddy8vwrue
+                    {data.walletAddress}
                   </p>
                 </div>
               </div>

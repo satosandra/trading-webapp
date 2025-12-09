@@ -28,7 +28,11 @@ import {
   useGetUserBankAccounts,
   useVerifyBankAccount,
 } from "@/hooks/api/bankAccounts";
-import { useGetWalletBalance, useWithdrawToBank } from "@/hooks/api/wallet";
+import {
+  useGetWalletBalance,
+  useWalletWithdraw,
+  useWithdrawToBank,
+} from "@/hooks/api/wallet";
 import { currencyFormatter } from "@/lib/utils";
 import { NumericInput } from "@/components/forms/numeric-input";
 import { useGetBankList } from "@/hooks/api/general";
@@ -43,13 +47,25 @@ export default function Page() {
   const { data: banksList } = useGetBankList();
   const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
   const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
-  const { isPending: withdrawing, mutateAsync } = useWithdrawToBank();
+  const {
+    isPending: withdrawing,
+    isError: errorWithdrawing,
+    mutateAsync: withdraw,
+  } = useWalletWithdraw();
+  const {
+    isPending: sending,
+    isError,
+    error,
+    isSuccess,
+    mutateAsync: withdrawToBank,
+  } = useWithdrawToBank();
 
   // Form Default Value initiation
   const form = useForm<z.infer<typeof withdrawFundsSchema>>({
     resolver: zodResolver(withdrawFundsSchema),
     defaultValues: {
       amount: undefined,
+      withdrawalType: "wallet",
       accountDetails: {
         accountName: "ACCOUNT NAME",
         accountNumber: "",
@@ -118,6 +134,10 @@ export default function Page() {
 
   const handleAmountSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
+    const isValid = await form.trigger("amount");
+
+    if (!isValid) return;
+
     setStep("payoutDetails");
   };
 
@@ -127,6 +147,7 @@ export default function Page() {
     );
     if (!selectedPayoutAccount) return;
 
+    form.setValue("withdrawalType", "wallet");
     form.setValue(
       "accountDetails.accountName",
       selectedPayoutAccount.account_name
@@ -146,14 +167,55 @@ export default function Page() {
     const isValid = await form.trigger("transactionPIN");
     if (!isValid) return;
 
+    const data = form.getValues();
+
     setStep("status");
+
+    if (data.withdrawalType === "wallet") {
+      await withdraw(
+        {
+          amount: +data.amount!,
+          bank_account_id: +data.accountDetails.bank,
+          pin: data.transactionPIN,
+        },
+        {
+          onSuccess: () => popup.success("Withdrawal complete"),
+          onError: (error: any) =>
+            popup.error(
+              error?.response?.data?.message ||
+                error?.message ||
+                "Unable to withdraw funds"
+            ),
+        }
+      );
+      return;
+    } else {
+      await withdrawToBank(
+        {
+          account_number: data.accountDetails.accountNumber,
+          amount: data.amount!,
+          bank_id: data.accountDetails.bank!,
+          pin: data.transactionPIN,
+        },
+        {
+          onSuccess: () => popup.success("Withdrawal complete"),
+          onError: (error: any) =>
+            popup.error(
+              error?.response?.data?.message ||
+                error?.message ||
+                "Unable to withdraw funds"
+            ),
+        }
+      );
+      return;
+    }
   };
 
   const handleViewReceipt = async () => {
     setStep("receipt");
   };
 
-  const handleAddBankAccount = async (e: React.FormEvent) => {
+  const handleWithdrawToBank = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const data = form.getValues();
@@ -163,23 +225,25 @@ export default function Page() {
       return;
     }
 
-    try {
-      await addBank({
-        account_number: data.accountDetails.accountNumber,
-        account_name: data.accountDetails.accountName,
-        bank_id: data.accountDetails.bank,
-      });
+    setStep("transactionPIN");
 
-      popup.success("Bank account added successfully");
-      form.reset();
-      refetch();
-    } catch (error: any) {
-      popup.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          "Failed to add bank account"
-      );
-    }
+    // try {
+    //   await addBank({
+    //     account_number: data.accountDetails.accountNumber,
+    //     account_name: data.accountDetails.accountName,
+    //     bank_id: data.accountDetails.bank,
+    //   });
+
+    //   popup.success("Bank account added successfully");
+    //   form.reset();
+    //   refetch();
+    // } catch (error: any) {
+    //   popup.error(
+    //     error?.response?.data?.message ||
+    //       error?.message ||
+    //       "Failed to add bank account"
+    //   );
+    // }
   };
 
   return (
@@ -259,7 +323,7 @@ export default function Page() {
               </div>
 
               <form
-                onSubmit={handleAddBankAccount}
+                onSubmit={handleWithdrawToBank}
                 className="space-y-3 md:space-y-6 w-full"
               >
                 <FormField
@@ -276,6 +340,7 @@ export default function Page() {
                       <FormControl>
                         <SelectDropdown
                           placeholder="Select bank"
+                          allowSearch={true}
                           {...field}
                           data={allBanks!}
                         />
@@ -351,7 +416,7 @@ export default function Page() {
                 <SubmitButton
                   loading={adding || form.formState.isSubmitting}
                   loadingText={"Processing..."}
-                  text="Save"
+                  text="Withdraw"
                 />
               </form>
 
@@ -435,9 +500,27 @@ export default function Page() {
 
           {step === "status" && (
             <TransactionStatus
-              text="Withdrawal sent!"
-              subText="Your payment has been sent. Your withdrawal will reflect in your bank immediately."
-              status="successful"
+              text={
+                withdrawing || sending
+                  ? "Processing..."
+                  : isError || errorWithdrawing
+                  ? "Withdrawal failed"
+                  : "Withdrawal sent!"
+              }
+              subText={
+                withdrawing || sending
+                  ? "processing your withdrawal"
+                  : isError || errorWithdrawing
+                  ? "Unable to complete withdrawal"
+                  : "Your payment has been sent. Your withdrawal will reflect in your bank immediately."
+              }
+              status={
+                withdrawing || sending
+                  ? "pending"
+                  : isError || errorWithdrawing
+                  ? "failed"
+                  : "successful"
+              }
               displayReceipt={handleViewReceipt}
             />
           )}

@@ -12,7 +12,7 @@ export default function ReferralStats({
     <div className="w-full min-h-[130px] bg-card dark:bg-foreground/10 space-y-2 md:space-y-3 rounded p-4 flex justify-between items-center">
       <div>
         <h3 className="text-primary font-medium text-lg md:text-xl">
-          {referralsCount}
+          {referralsCount || 0}
         </h3>
         <p className="text-content dark:text-white/70 text-xs md:text-sm">
           Friends referred

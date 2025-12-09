@@ -4,15 +4,14 @@ import { bankAccountRecord } from "./bank";
 export const cryptoAsset = z.object({
   name: z.string().min(1, "Name is required"),
   symbol: z.string().min(1, "Symbol is required"),
-  icon: z.string().url("Icon must be a valid URL"),
+  icon: z.url("Icon must be a valid URL"),
   id: z.string().min(1, "ID is required"),
 });
 
 export const cryptoNetwork = z.object({
   name: z.string().min(1, "Name is required"),
-  chainId: z.number().min(1, "Chain ID is required"),
-  rpcUrl: z.string().url("RPC URL must be a valid URL"),
-  explorerUrl: z.string().url("Explorer URL must be a valid URL"),
+  id: z.string(),
+  wallet_address: z.string(),
 });
 
 export const sellCryptoSchema = z.object({
@@ -43,8 +42,12 @@ export const sellCryptoSchema = z.object({
 export const buyCryptoSchema = z.object({
   asset: cryptoAsset,
   network: cryptoNetwork,
-  amount: z.number().min(0.0001, "Amount must be at least 0.0001"),
-  price: z.number().min(0.01, "Price must be at least 0.01"),
+  amount: z
+    .number("Please enter a valid amount")
+    .positive("Amount must be greater than 0")
+    .refine((val) => val >= 0.00000001, "Amount must be at least 0.00000001")
+    .refine((val) => val <= 1000000, "Amount exceeds maximum limit"),
+  price: z.number("Invalid price").min(0.01, "Price must be at least 0.01"),
   walletAddress: z.string().min(1, "Wallet address is required"),
   transactionPIN: z.string(),
   proof: z

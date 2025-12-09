@@ -22,6 +22,7 @@ import {
   FlightValidateOfferResponse,
   FlightBookRequest,
   FlightBookResponse,
+  CryptoNetworkResponse,
 } from "@/types/trades";
 
 // --- CRYPTO HOOKS ---
@@ -37,10 +38,13 @@ export const useFetchCryptoRates = () =>
     queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchRates),
   });
 
-export const useFetchCryptoNetworks = () =>
-  useQuery<CryptoFetchResponse>({
-    queryKey: ["crypto-networks"],
-    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchNetworks),
+export const useFetchCryptoNetworks = (payload: { id: string }) =>
+  useQuery<CryptoNetworkResponse>({
+    queryKey: ["crypto-networks", payload.id],
+    queryFn: () =>
+      apiUtils.getWithParams(API_ENDPOINTS.trades.crypto.fetchNetworks, {
+        id: payload.id,
+      }),
   });
 
 export const useCryptoBreakdown = () =>

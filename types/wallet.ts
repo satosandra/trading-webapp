@@ -44,6 +44,7 @@ export interface FundWalletResponse {
 export interface WithdrawRequest {
   amount: number;
   bank_account_id: number;
+  pin: string;
   narration?: string;
 }
 

@@ -20,7 +20,7 @@ export default function TransactionStatus({
 }) {
   const router = useRouter();
   return (
-    <div>
+    <div className="py-20">
       {status === "pending" && (
         <div className="flex flex-col gap-2 items-center justify-center">
           <div className="h-[100px] w-[100px] bg-[#FFA500] text-white flex justify-center items-center rounded-full">

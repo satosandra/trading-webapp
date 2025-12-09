@@ -68,8 +68,8 @@ export function useLogin() {
       popup.success(data.message || "Login successful");
       queryClient.clear();
       // Always redirect to dashboard
-      router.replace("/dashboard");
-      // window.location.href ="/dashboard"
+      // router.push("/dashboard");
+      window.location.href = "/dashboard";
     },
     onError: (error: any) => {
       popup.error(

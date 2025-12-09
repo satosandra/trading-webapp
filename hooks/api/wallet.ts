@@ -69,9 +69,13 @@ export const useWalletWithdraw = () => {
 
 export const useWithdrawToBank = () => {
   const queryClient = useQueryClient();
-  return useMutation<WithdrawResponse, unknown, WithdrawRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
+  return useMutation({
+    mutationFn: (payload: {
+      bank_id: string;
+      account_number: string;
+      amount: string;
+      pin: string;
+    }) => apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
     },

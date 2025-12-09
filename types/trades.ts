@@ -3,15 +3,33 @@
 // --- Crypto ---
 export interface CryptoFetchResponse {
   message: string;
-  data: {
-    currencies: Array<{
-      code: string;
-      name: string;
-      rate: number;
-      network: string[];
-      logo: string;
-    }>;
-  };
+  data: SingleCrypto[];
+}
+
+export interface CryptoNetworkResponse {
+  message: string;
+  data: CryptoNetwork[];
+}
+
+export interface SingleCrypto {
+  id: number;
+  name: string;
+  code: string;
+  icon: string;
+  sell_rate: number;
+  buy_rate: number;
+  sell_min_amount: number;
+  sell_max_amount: number;
+  buy_min_amount: number;
+  buy_max_amount: number;
+  networks: CryptoNetwork[];
+  created_at: string;
+}
+
+export interface CryptoNetwork {
+  id: string;
+  name: string;
+  wallet_address: string;
 }
 
 export interface CryptoRateResponse {

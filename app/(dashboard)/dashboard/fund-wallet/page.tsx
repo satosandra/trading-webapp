@@ -21,17 +21,21 @@ import { MdAccountBalance } from "react-icons/md";
 import PaymentInstruction from "@/components/dashboard/transaction/payment-instruction";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
+import { useGetWalletBalance } from "@/hooks/api/wallet";
+import { currencyFormatter } from "@/lib/utils";
+import { NumericInput } from "@/components/forms/numeric-input";
 
 export default function Page() {
   const [step, setStep] = useState<"amount" | "method" | "status" | "receipt">(
     "amount"
   );
+  const { isFetching: fetching, data: balance } = useGetWalletBalance();
   const [showInstruction, setShowInstruction] = useState(false);
 
   const form = useForm<z.infer<typeof fundWalletSchema>>({
     resolver: zodResolver(fundWalletSchema),
     defaultValues: {
-      amount: 0,
+      amount: undefined,
       method: "virtual",
     },
     mode: "onChange",
@@ -87,20 +91,24 @@ export default function Page() {
                     </FormLabel>
                     <FormControl>
                       <>
-                        <div className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded overflow-hidden flex items-center p-2">
-                          <div className="h-full aspect-square flex justify-center items-center">
-                            <FaNairaSign className="text-lg" />
-                          </div>
-                          <input
-                            type={"text"}
-                            className="h-full flex-1 w-full text-sm bg-none bg-transparent border-none outline-none outline-0 border-0 disabled:opacity-50 disabled:cursor-not-allowed text-primary placeholder:text-primary dark:placeholder:text-white/50 focus:ring-0 focus:border-none focus:outline-none"
-                            placeholder=""
-                            id="amount"
-                            {...field}
-                          />
-                        </div>
-                        <p className="text-content dark:text-white/80 text-sm">
-                          Available balance : ₦ 1,230,095.00
+                        <NumericInput
+                          prefix={<FaNairaSign className="text-lg" />}
+                          placeholder="0.00"
+                          id="amount"
+                          {...field}
+                          onBlur={(e) => {
+                            const val = e.target.value;
+                            if (val && !isNaN(parseFloat(val))) {
+                              const num = parseFloat(val);
+                              field.onChange(num.toString());
+                            }
+                          }}
+                        />
+                        <p className="text-content dark:text-white/80 text-sm mt-1">
+                          Available balance :{" "}
+                          {fetching
+                            ? "Loading..."
+                            : currencyFormatter(balance?.data.balance || 0)}
                         </p>
                       </>
                     </FormControl>

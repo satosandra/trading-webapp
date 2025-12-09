@@ -17,6 +17,7 @@ import SubmitButton from "@/components/forms/submit-button";
 import OTPInput from "@/components/forms/otp-input";
 import { useChangePin } from "@/hooks/api/auth";
 import { popup } from "@/hooks/custom-toast";
+import Link from "next/link";
 
 export default function Page() {
   const { isPending: changing, mutateAsync: changePIN } = useChangePin();
@@ -113,6 +114,27 @@ export default function Page() {
           />
         </form>
       </Form>
+
+      <div className="text-content dark:text-foreground/70 space-y-2">
+        <p>
+          Don't have a PIN yet?{" "}
+          <Link
+            href="/dashboard/profile/set-pin"
+            className="font-medium text-foreground underline"
+          >
+            Set PIN
+          </Link>
+        </p>
+        <p>
+          Forgot PIN?{" "}
+          <Link
+            href="/dashboard/profile/reset-pin"
+            className="font-medium text-foreground underline"
+          >
+            Reset PIN
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

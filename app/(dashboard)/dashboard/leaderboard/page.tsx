@@ -9,7 +9,7 @@ import React from "react";
 
 export default function Page() {
   const { isPending: loading, data: leaderboard } = useGetLeaderboard();
-  console.log(leaderboard);
+  // console.log(leaderboard);
 
   return (
     <div className="p-4 md:p-6 lg:p-8 min-h-full">
@@ -20,8 +20,11 @@ export default function Page() {
         </h1>
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
-          <UserRank />
-          <UserStats />
+          <UserRank rank={leaderboard?.meta?.me.rank} />
+          <UserStats
+            tradeCount={leaderboard?.meta.me.trade_count}
+            tradedAmount={leaderboard?.meta.me.total_trade_volume}
+          />
         </div>
 
         {/* Leaderboard table */}
