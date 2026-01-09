@@ -13,6 +13,9 @@ import VerifyPhone from "@/components/auth/pages/verify-phone";
 import SetPIN from "@/components/auth/pages/set-pin";
 
 export default function Page() {
+  // const [step, setStep] = useState<
+  //   "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
+  // >("register");
   const [step, setStep] = useState<
     "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
   >("register");
@@ -23,7 +26,6 @@ export default function Page() {
       email: "",
       firstName: "",
       lastName: "",
-      username: "",
       confirmPassword: "",
       password: "",
       referralCode: "",
@@ -33,23 +35,23 @@ export default function Page() {
       phoneOTP: "",
       pin: "",
     },
-    mode: "onChange",
+    mode: "onSubmit",
   });
 
   return (
     <div className="flex items-center justify-center flex-1 h-full">
       <Form {...form}>
         {step === "register" && (
-          <SignUp form={form} setStep={setStep} step={step} />
+          <SignUp form={form} setStepAction={setStep} step={step} />
         )}
         {step === "verifyEmail" && (
-          <VerifyEmail form={form} setStep={setStep} step={step} />
+          <VerifyEmail form={form} setStepAction={setStep} step={step} />
         )}
         {step === "inputPhone" && (
-          <InputPhone form={form} setStep={setStep} step={step} />
+          <InputPhone form={form} setStepAction={setStep} step={step} />
         )}
         {step === "verifyPhone" && (
-          <VerifyPhone form={form} setStep={setStep} step={step} />
+          <VerifyPhone form={form} setStepAction={setStep} step={step} />
         )}
         {step === "setPIN" && <SetPIN form={form} />}
       </Form>

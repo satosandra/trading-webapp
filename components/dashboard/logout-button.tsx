@@ -1,5 +1,5 @@
 "use client";
-
+import { useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,9 +18,11 @@ import { IoIosLogOut } from "react-icons/io";
 
 export function LogOutButton() {
   const { mutateAsync: logOut, isPending } = useLogout();
+  const [open, setOpen] = useState(false);
 
   const signOut = async () => {
     await logOut();
+    setOpen(false);
   };
 
   return (

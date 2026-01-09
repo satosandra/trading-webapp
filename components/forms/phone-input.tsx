@@ -12,8 +12,8 @@ import {
 import { countryCodes } from "@/utils/countryCodes";
 
 interface PhoneInputProps {
-  phoneCode: string;
-  phoneNumber: string;
+  phoneCode: string | undefined;
+  phoneNumber: string | undefined;
   onPhoneCodeChange: (value: string) => void;
   onPhoneNumberChange: (value: string) => void;
   placeholder?: string;
@@ -29,6 +29,8 @@ export function PhoneInput({
   className,
 }: PhoneInputProps) {
   const countryCode = React.useMemo(() => {
+    if (!phoneCode) return "NG";
+
     const country = Object.entries(countryCodes).find(([_, info]) => {
       const dialCode = info.split(": ")[1];
       return dialCode === phoneCode;
@@ -69,7 +71,7 @@ export function PhoneInput({
         type="tel"
         placeholder={placeholder}
         className="flex-grow border-none bg-form-input dark:bg-white/10 h-[45px] text-sm text-content outline-none shadow-none"
-        value={phoneNumber}
+        value={phoneNumber || ""}
         onChange={handleLocalNumberChange}
         aria-label="Phone number"
       />

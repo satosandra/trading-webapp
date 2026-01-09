@@ -7,33 +7,50 @@ import {
   RegisterResponse,
   LoginRequest,
   LoginResponse,
-  OTPRequest,
-  OTPResponse,
-  ResendOTPResponse,
+  VerifyEmailRequest,
+  VerifyEmailResponse,
+  ResendEmailOTPRequest,
+  ResendEmailOTPResponse,
   ChangePasswordRequest,
   ChangePasswordResponse,
   PinRequest,
   PinResponse,
   Toggle2FAResponse,
+  ForgotPasswordRequest,
+  ForgotPasswordResponse,
+  ResetPasswordResponse,
+  ResetPasswordRequest,
+  LogoutResponse,
+  SetPinResponse,
+  SetPinRequest,
+  ResendPhoneOTPResponse,
+  ResendPhoneOTPRequest,
+  VerifyPhoneResponse,
+  VerifyPhoneRequest,
 } from "@/types/auth";
 import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
 import { popup } from "../custom-toast";
+import { Cookie } from "next/font/google";
 
 // Register
 
 export function useRegister() {
   const { setUser } = useAuthStore();
   // const router = useRouter();
-  // const queryClient = useQueryClient();
-  // const baseRegister = useApiRegister();
   return useMutation<RegisterResponse, unknown, RegisterRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.register, payload),
-    onSuccess: (data) => {
-      Cookies.set("ksb_access_token", data.data.token, { expires: 1 });
-      setUser(data.data.user);
-    },
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.auth.register, payload),
+     onSuccess: (data) => {
+       popup.success(data.message || "Registration successful");
+     },
+     onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message || 
+        error?.message || 
+        "Registration failed"
+      );
+     },
   });
 }
 
@@ -45,107 +62,116 @@ export function useLogin() {
   return useMutation<LoginResponse, unknown, LoginRequest>({
     mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.login, payload),
     onSuccess: (data, variables) => {
-      const email = variables.email;
-      // 2FA midway: redirect if required
-      if (!data.data && data.message && data.message.match(/2fa/i)) {
-        router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
+       const email = variables.email;
+
+       // Check if email is not verified 
+       if (!data.success && data.message?.includes("verify your email")) {
+        popup.error(data.message);
+        router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
         return;
-      }
-      // 2FA enabled for user
-      if (data.data?.user?.twoFactorEnabled) {
-        router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
+       }
+
+       // CHeck for 2FA requirement
+       if (data.data?.user?.twoFactorEnabled) {
+         router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
         return;
-      }
-      // Set auth cookies
-      Cookies.set("ksb_access_token", data.data.token, { expires: 1 });
-      if (data.data.refresh_token) {
-        Cookies.set("refresh_token", data.data.refresh_token, { expires: 7 });
-      }
-      // Store user state
-      if (data.data.user) {
-        setAuthData(data.data.user, data.data.token, data.data.refresh_token);
-      }
-      popup.success(data.message || "Login successful");
-      queryClient.clear();
-      // Always redirect to dashboard
-      // router.push("/dashboard");
-      window.location.href = "/dashboard";
+       }
+
+       // Set auth cookies 
+       Cookies.set("ksb_access_token", data.data.accessToken, { expires: 1 });
+       Cookies.set("refresh_token", data.data.refreshToken, { expires: 7 });
+
+       // Store user state 
+       setAuthData(
+        data.data.user,
+        data.data.accessToken,
+        data.data.refreshToken
+       );
+
+       popup.success(data.message || "Login successful");
+       queryClient.clear();
+
+       // Redirect to dashboard 
+       window.location.href = "/dashboard";
     },
     onError: (error: any) => {
-      popup.error(
-        error?.response?.data?.message || error?.message || "Login failed"
-      );
+      const errorMessage = error?.response?.data?.message || 
+                           error?.message || 
+                           "Login failed";
+      // Handle email not verified error 
+      if (error?.response?.data?.error === "EMAIL_NOT_VERIFIED") {
+        popup.error(errorMessage);
+        // You can optionally redirect to verify email page 
+        return;
+      }
+      popup.error(errorMessage);
     },
   });
 }
 
 // Logout
-
 export function useLogout() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { logout } = useAuthStore();
 
-  return useMutation({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.logout),
-    onSuccess: () => {
-      popup.success("Log out successful");
+  return useMutation<LogoutResponse, unknown, void>({
+     mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.logout),
+     onSuccess: (data) => {
+      popup.success(data.message || "Logged out successfully");
+      Cookies.remove("ksb_access_token");
+      Cookies.remove("refresh_token");
+      logout();
+      queryClient.clear();
+      router.push("/auth/signup");
+     },
+     onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message || 
+        error?.message || 
+        "Error loggin out"
+      );
       Cookies.remove("ksb_access_token");
       Cookies.remove("refresh_token");
       logout();
       queryClient.clear();
       router.push("/auth/signin");
-    },
-    onError: () => {
-      popup.error("Error logging out");
-      Cookies.remove("ksb_access_token");
-      Cookies.remove("refresh_token");
-      logout();
-      queryClient.clear();
-      router.push("/");
-    },
+     },
   });
 }
 
-// Email Verification
-export const useResendEmailOtp = () =>
-  useMutation<ResendOTPResponse, unknown, void>({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.email.resendOtp),
-  });
 
-export const useVerifyEmail = () =>
-  useMutation<OTPResponse, unknown, OTPRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.email.verify, payload),
-  });
+// Email Verification 
+export const useVerifyEmail = () => 
+   useMutation<VerifyEmailResponse, unknown, VerifyEmailRequest>({
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.auth.email.verify, payload)
+   });
+
+// Resend Email OTP 
+export const useResendEmailOtp = () => 
+    useMutation<ResendEmailOTPResponse, unknown, ResendEmailOTPRequest>({
+      mutationFn: (payload) => 
+        apiUtils.post(API_ENDPOINTS.auth.email.resendOtp, payload),
+    });
+
 
 // Phone Verification
-export const useResendPhoneOtp = () =>
-  useMutation({
-    mutationFn: (data: { phone: string; phone_code: string }) =>
-      apiUtils.post(API_ENDPOINTS.auth.phone.resendOtp, data),
-  });
+export const useResendPhoneOtp = () => 
+    useMutation<ResendPhoneOTPResponse, unknown, ResendPhoneOTPRequest>({
+      mutationFn: (payload) => 
+        apiUtils.post(API_ENDPOINTS.auth.phone.resendOtp, payload),
+    });
 
-export const useVerifyPhone = () =>
-  useMutation({
-    mutationFn: (payload: {
-      token: string;
-      phone_code: string;
-      phone: string;
-    }) => apiUtils.post(API_ENDPOINTS.auth.phone.verify, payload),
-  });
+
+export const useVerifyPhone = () => 
+   useMutation<VerifyPhoneResponse, unknown, VerifyPhoneRequest>({
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.auth.phone.verify, payload),
+   });
+
 
 // 2FA
-export const useResend2FAOtp = () =>
-  useMutation<ResendOTPResponse, unknown, void>({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.twoFactor.resendOtp),
-  });
-
-export const useVerify2FAOtp = () =>
-  useMutation<OTPResponse, unknown, OTPRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.twoFactor.verifyOtp, payload),
-  });
 
 export const useToggle2FA = () =>
   useMutation<Toggle2FAResponse, unknown, void>({
@@ -165,34 +191,42 @@ export const useVerifyPasswordToken = () =>
       apiUtils.post(API_ENDPOINTS.auth.password.verifyToken, data),
   });
 
-export const useResetPassword = () =>
-  useMutation({
-    mutationFn: (payload: { email: string; password: string; token: string }) =>
-      apiUtils.post(API_ENDPOINTS.auth.password.reset, payload),
+
+  export const useForgotPassword = () => 
+      useMutation<ForgotPasswordResponse, unknown, ForgotPasswordRequest>({
+        mutationFn: (payload) => 
+          apiUtils.post(API_ENDPOINTS.auth.password.forgotPassword, payload),
+      });
+
+export const useResetPassword = () => 
+  useMutation<ResetPasswordResponse, unknown, ResetPasswordRequest>({
+     mutationFn: (payload) => {
+      const backendPayload = {
+        otp: payload.otp,
+        gmail: payload.email,
+        password: payload.password,
+      };
+      return apiUtils.post(
+        API_ENDPOINTS.auth.password.resetPassword,
+        backendPayload
+      );
+     },
   });
 
-export const useChangePassword = () =>
-  useMutation<ChangePasswordResponse, unknown, ChangePasswordRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.password.change, payload),
-  });
+  // Change Password 
+  export const useChangePassword = () => 
+      useMutation<ChangePasswordResponse, unknown, ChangePasswordRequest>({
+        mutationFn: (payload) => 
+          apiUtils.post(API_ENDPOINTS.auth.password.changePassword, payload),
+      });
+
 
 // Pin
-export const useResendPinOtp = () =>
-  useMutation<ResendOTPResponse, unknown, void>({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.pin.resendOtp),
-  });
-
-export const useVerifyPinToken = () =>
-  useMutation<OTPResponse, unknown, OTPRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.auth.pin.verifyToken, payload),
-  });
-
-export const useSetPin = () =>
-  useMutation<PinResponse, unknown, PinRequest>({
-    mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.pin.set, payload),
-  });
+export const useSetPin = () => 
+    useMutation<SetPinResponse, unknown, SetPinRequest>({
+      mutationFn: (payload) => 
+        apiUtils.put(API_ENDPOINTS.auth.pin.set, payload),
+    });
 
 export const useChangePin = () =>
   useMutation({

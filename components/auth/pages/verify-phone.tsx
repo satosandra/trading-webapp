@@ -24,7 +24,7 @@ import { popup } from "@/hooks/custom-toast";
 
 export default function VerifyPhone({
   form,
-  setStep,
+  setStepAction,
   step,
 }: RegisterStepsProp) {
   const { isPending, mutateAsync: verifyPhone } = useVerifyPhone();
@@ -32,35 +32,39 @@ export default function VerifyPhone({
     useResendPhoneOtp();
   const [countDown, setCountDown] = useState(45);
 
-  const handleVerifyPhone = async (e: React.FormEvent) => {
-    e.preventDefault();
+ const handleVerifyPhone = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    const isValid = await form.trigger("phoneOTP");
-    if (!isValid) return;
+  const isValid = await form.trigger("phoneOTP");
+  if (!isValid) return;
 
-    const data = form.getValues();
+  const data = form.getValues();
 
-    await verifyPhone(
-      {
-        phone: data.phoneNumber,
-        phone_code: data.phoneCode,
-        token: data.phoneOTP!,
+  if (!data.phoneNumber || !data.phoneOTP) {
+     popup.error("Phone number and OTP are required");
+    return;
+  }
+
+  await verifyPhone(
+    {
+      phone: data.phoneNumber,
+      otp: data.phoneOTP, 
+    },
+    {
+      onSuccess: (response) => {
+        popup.success(response.message || "Phone number verified");
+        setStepAction("setPIN"); 
       },
-      {
-        onSuccess: () => {
-          popup.success("Phone number verified");
-          setStep("setPIN");
-        },
-        onError: (error: any) => {
-          popup.error(
-            error?.response?.data?.message ||
-              error?.message ||
-              "Error verifying phone number"
-          );
-        },
-      }
-    );
-  };
+      onError: (error: any) => {
+        popup.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Error verifying phone number"
+        );
+      },
+    }
+  );
+};
 
   useEffect(() => {
     if (countDown > 0) {
@@ -71,30 +75,32 @@ export default function VerifyPhone({
     }
   }, [countDown]);
 
-  const handleResendOtp = async () => {
-    const isValid = await form.trigger(["phoneCode", "phoneNumber"]);
+ const handleResendOtp = async () => {
+  const isValid = await form.trigger(["phoneCode", "phoneNumber"]);
+  if (!isValid) return;
 
-    if (!isValid) return;
+  const data = form.getValues();
 
-    const data = form.getValues();
-
-    await resendOtp(
-      { phone: data.phoneNumber, phone_code: data.phoneCode },
-      {
-        onSuccess: () => {
-          setCountDown(45);
-          popup.success("OTP resent successfully");
-        },
-        onError: (error: any) => {
-          popup.error(
-            error?.response?.data?.message ||
-              error?.message ||
-              "Error resending OTP"
-          );
-        },
-      }
-    );
-  };
+  await resendOtp(
+    {
+      phone: data.phoneNumber,
+      phoneCode: data.phoneCode, 
+    },
+    {
+      onSuccess: (data) => {
+        setCountDown(45);
+        popup.success(data.message || "OTP resent successfully");
+      },
+      onError: (error: any) => {
+        popup.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Error resending OTP"
+        );
+      },
+    }
+  );
+};
 
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
@@ -105,7 +111,7 @@ export default function VerifyPhone({
         </h1>
         <p className="text-content text-sm md:text-base">
           Enter the OTP send to your phone number to verify phone (
-          {form.getValues("phoneCode") + form.getValues("phoneNumber")})
+          {`${form.getValues("phoneCode") ?? ""}${form.getValues("phoneNumber") ?? ""}`})
         </p>
       </div>
       <form

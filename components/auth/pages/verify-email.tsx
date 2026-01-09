@@ -1,10 +1,7 @@
 "use client";
 
 import Logo from "@/components/layout/logo";
-import { signUpSchema } from "@/schemas/auth";
 import React, { useState, useEffect } from "react";
-import { UseFormReturn } from "react-hook-form";
-import z from "zod";
 import {
   Form,
   FormControl,
@@ -15,7 +12,10 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import TextInput from "@/components/forms/text-input";
+import { API_ENDPOINTS } from "@/lib/urls";
 import SubmitButton from "@/components/forms/submit-button";
+import { useAuthStore } from "@/context/auth";
+import Cookies from "js-cookie";
 import { RegisterStepsProp } from "./register";
 import { useVerifyEmail, useResendEmailOtp } from "@/hooks/api/auth";
 import { popup } from "@/hooks/custom-toast";
@@ -24,9 +24,10 @@ import { formatTime } from "@/lib/utils";
 
 export default function VerifyEmail({
   form,
-  setStep,
+  setStepAction,
   step,
 }: RegisterStepsProp) {
+  const { setAuthData } = useAuthStore();
   const { isPending, mutateAsync: verifyEmail } = useVerifyEmail();
   const { mutateAsync: resendOtp, isPending: isResending } =
     useResendEmailOtp();
@@ -42,47 +43,62 @@ export default function VerifyEmail({
     }
   }, [countDown]);
 
-  const handleResendOtp = async () => {
-    await resendOtp(undefined, {
-      onSuccess: () => {
+ const handleResendOtp = async () => {
+  const email = form.getValues("email");
+
+  await resendOtp(
+    { email },
+    {
+      onSuccess: (data) => {
         setCountDown(45);
-        popup.success("OTP resent successfully");
+        popup.success(data.message || "OTP resent successfully");
       },
       onError: (error: any) => {
         popup.error(
-          error?.response?.data?.message ||
-            error?.message ||
+          error?.response?.data?.message || 
+           error?.message || 
             "Error resending OTP"
         );
       },
-    });
-  };
+    }
+  );
+ };
 
-  const handleEmailConfirmation = async (e: React.FormEvent) => {
-    e.preventDefault();
+ const handleEmailConfirmation = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-    const isValid = await form.trigger("otp");
+  const isValid = await form.trigger("otp");
+  if (!isValid) return;
 
-    if (!isValid) return;
+   const verificationData = {
+    otp: form.getValues("otp")!,
+    email: form.getValues("email"),
+   };
 
-    const verificationData = {
-      token: form.getValues("otp")!,
-    };
 
-    await verifyEmail(verificationData, {
-      onSuccess: () => {
-        popup.success("Email verified");
-        setStep("inputPhone");
-      },
-      onError: (error: any) => {
-        popup.error(
-          error?.response?.data?.message ||
-            error?.message ||
-            "Error verifying email"
-        );
-      },
-    });
-  };
+   await verifyEmail(verificationData, {
+     onSuccess: (data) => {
+      // Store tokens and user data 
+      Cookies.set("ksb_access_token", data.data.accessToken, { expires : 1 });
+      Cookies.set("refresh_token", data.data.refreshToken, { expires: 7 });
+
+      setAuthData(
+         data.data.user,
+         data.data.accessToken,
+         data.data.refreshToken
+      );
+       popup.success(data.message || "Email verified");
+       setStepAction("inputPhone");
+     },
+     onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message || 
+          error?.message || 
+             "Error verifying email"
+      );
+     },
+   });
+ };
 
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">
@@ -116,6 +132,7 @@ export default function VerifyEmail({
                   type="text"
                   id="otp"
                   placeholder="- - - - - -"
+                  maxLength={6}
                   {...field}
                 />
               </FormControl>

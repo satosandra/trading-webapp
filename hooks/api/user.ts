@@ -16,6 +16,7 @@ import {
 } from "@/types/user";
 import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
+import { popup } from "../custom-toast";
 
 export const useGetUserProfile = () => {
   return useQuery<UserProfileResponse>({
@@ -33,6 +34,14 @@ export const useUpdateProfile = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
       setUser(data.data);
+      popup.success(data.message || "Profile updated successfully");
+    },
+    onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message || 
+        error?.message || 
+        "Failed to update profile"
+      );
     },
   });
 };

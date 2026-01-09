@@ -42,7 +42,7 @@ export default function Page() {
     const data = form.getValues();
 
     await changePassword(
-      { password: data.newPassword, old_password: data.oldPassword },
+      { oldPassword: data.oldPassword, newPassword: data.newPassword },
       {
         onSuccess: () => popup.success("Password updated"),
         onError: (error: any) =>

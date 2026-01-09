@@ -25,33 +25,31 @@ export default function SetPIN({
   const { isPending, mutateAsync: setPIN } = useSetPin();
   const router = useRouter();
 
-  const handleSetPIN = async (e: React.FormEvent) => {
-    e.preventDefault();
+ const handleSetPIN = async (e: React.FormEvent) => {
+   e.preventDefault();
 
-    const isValid = await form.trigger("pin");
+   const isValid = await form.trigger("pin");
+   if (!isValid) return;
 
-    if (!isValid) return;
+   const pin = form.getValues("pin");
 
-    const pin = form.getValues("pin");
-
-    await setPIN(
-      { pin: pin! },
-      {
-        onSuccess: () => {
-          popup.success("Your PIN has been set successfully");
-          window.location.href = "/dashboard";
-          // router.push("/dashboard");
-        },
-        onError: (error: any) => {
-          popup.error(
-            error?.response?.data?.messgae ||
-              error?.message ||
-              "Error setting pin"
-          );
-        },
-      }
-    );
-  };
+   await setPIN(
+     { pin: pin! },
+     { 
+      onSuccess: (data) => {
+        popup.success(data.message || "Your PIN has been set successfully");
+        window.location.href = "/dashboard";
+      },
+      onError: (error: any) => {
+        popup.error(
+          error?.response?.data?.message || 
+            error?.message || 
+            "Error setting pin"
+        );
+      },
+     }
+   );
+ };
 
   return (
     <div className="w-full max-w-[350px] flex flex-col items-center">

@@ -1,11 +1,10 @@
 "use client";
 
 import Logo from "@/components/layout/logo";
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState } from "react";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -18,79 +17,34 @@ import TextInput from "@/components/forms/text-input";
 import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
 import Link from "next/link";
-import UsernameInput from "@/components/forms/username-input";
 import { popup } from "@/hooks/custom-toast";
 import { RegisterRequest } from "@/types/auth";
 import { useRegister } from "@/hooks/api/auth";
-import { useCheckUsernameAvailability } from "@/hooks/api/general";
+
+// export interface RegisterStepsProp {
+//   form: UseFormReturn<z.infer<typeof signUpSchema>>;
+//   step: "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN";
+//   setStep: React.Dispatch<
+//     React.SetStateAction<
+//       "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
+//     >
+//   >;
+// }
 
 export interface RegisterStepsProp {
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
   step: "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN";
-  setStep: React.Dispatch<
+  setStepAction: React.Dispatch<
     React.SetStateAction<
-      "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
+      "register" | "verifyEmail"  | "inputPhone" | "verifyPhone" | "setPIN"
     >
   >;
 }
 
-export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
+export default function SignUp({ step, setStepAction, form }: RegisterStepsProp) {
   const { isPending, mutateAsync: register } = useRegister();
-  const { mutateAsync: checkUsername } = useCheckUsernameAvailability();
-  const [isUsernameValid, setIsUsernameValid] = useState(false);
-  const [usernameValidationState, setUsernameValidationState] = useState<
-    "idle" | "checking" | "valid" | "invalid"
-  >("idle");
 
-  const checkUsernameAvailability = useCallback(
-    async (username: string) => {
-      const isValid = await form.trigger("username");
-
-      if (!isValid) {
-        setUsernameValidationState("invalid");
-        setIsUsernameValid(false);
-        return;
-      }
-
-      setUsernameValidationState("checking");
-
-      await checkUsername(username, {
-        onSuccess: (data) => {
-          setUsernameValidationState("valid");
-          setIsUsernameValid(true);
-        },
-        onError: (error: any) => {
-          console.log(error);
-          setUsernameValidationState("invalid");
-          setIsUsernameValid(false);
-          form.setError("username", {
-            type: "manual",
-            message:
-              error?.response?.data?.message ||
-              error?.message ||
-              "Username is not available",
-          });
-        },
-      });
-    },
-    [form, checkUsername]
-  );
-
-  const usernameValue = form.watch("username");
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (usernameValue) {
-        checkUsernameAvailability(usernameValue);
-      } else {
-        setUsernameValidationState("idle");
-        setIsUsernameValid(false);
-      }
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [usernameValue, checkUsernameAvailability]);
-
+  
   const handleDataSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -98,34 +52,26 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
       "firstName",
       "lastName",
       "email",
-      "username",
       "password",
       "confirmPassword",
     ]);
     if (!isValid) return;
 
-    if (!isUsernameValid) {
-      popup.error("Please choose a valid username");
-      return;
-    }
-
     const formValues = form.getValues();
 
     const registrationData: RegisterRequest = {
-      email: formValues.email,
-      firstname: formValues.firstName,
-      lastname: formValues.lastName,
-      password: formValues.password,
-      username: formValues.username,
-      ref_code: formValues.referralCode!,
-      phone: "",
-      phone_code: "",
-    };
+       firstname: formValues.firstName,
+       lastname: formValues.lastName,
+       email: formValues.email,
+       password: formValues.password,
+       referralCode: formValues.referralCode || undefined, // Optional 
+    }
 
     await register(registrationData, {
       onSuccess: (data) => {
         popup.success(data.message || "Account created successfully");
-        setStep("verifyEmail");
+       form.setValue("email", formValues.email);
+       setStepAction("verifyEmail");
       },
       onError: (error: any) => {
         popup.error(
@@ -209,31 +155,6 @@ export default function SignUp({ step, setStep, form }: RegisterStepsProp) {
               </FormLabel>
               <FormControl>
                 <TextInput type="email" id="email" placeholder="" {...field} />
-              </FormControl>
-
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="username"
-          render={({ field }) => (
-            <FormItem className="-space-y-1 w-full">
-              <FormLabel
-                className="text-content dark:text-white/80 text-sm"
-                htmlFor="username"
-              >
-                Username
-              </FormLabel>
-              <FormControl>
-                <UsernameInput
-                  type="text"
-                  id="username"
-                  placeholder=""
-                  validationState={usernameValidationState}
-                  {...field}
-                />
               </FormControl>
 
               <FormMessage />
