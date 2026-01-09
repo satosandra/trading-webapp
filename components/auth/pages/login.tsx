@@ -33,7 +33,7 @@ export default function LoginComponent() {
       password: "",
       otp: "",
     },
-    mode: "onChange",
+    mode: "onSubmit",
   });
 
   const handleLogin = async (e: React.FormEvent) => {

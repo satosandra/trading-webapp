@@ -38,7 +38,6 @@ export default function Page() {
       email: "",
       firstName: "",
       lastName: "",
-      username: "",
       phoneCode: "+234",
       phoneNumber: "",
     },
@@ -51,95 +50,29 @@ export default function Page() {
         email: userdata?.data?.email || "",
         firstName: userdata?.data?.firstname || "",
         lastName: userdata?.data?.lastname || "",
-        username: userdata?.data?.username || "",
         phoneCode: userdata?.data?.phone_code || "",
         phoneNumber: userdata?.data?.phone || "",
       });
     }
   }, [userdata, form]);
 
-  const checkUsernameAvailability = useCallback(
-    async (username: string) => {
-      // Don't check if username hasn't changed
-      if (username === userdata?.data?.username) {
-        setUsernameValidationState("valid");
-        setIsUsernameValid(true);
-        return;
-      }
+ 
 
-      if (!username || username.trim().length === 0) {
-        setUsernameValidationState("idle");
-        setIsUsernameValid(false);
-        return;
-      }
-
-      // Validate against form schema first
-      const isValid = await form.trigger("username");
-      if (!isValid) {
-        setUsernameValidationState("invalid");
-        setIsUsernameValid(false);
-        return;
-      }
-
-      setUsernameValidationState("checking");
-
-      await checkUsername(username, {
-        onSuccess: (data) => {
-          console.log(data);
-          setUsernameValidationState("valid");
-          setIsUsernameValid(true);
-        },
-        onError: (error: any) => {
-          console.log(error);
-          setUsernameValidationState("invalid");
-          setIsUsernameValid(false);
-          form.setError("username", {
-            type: "manual",
-            message:
-              error?.response?.data?.message ||
-              error?.message ||
-              "Username is not available",
-          });
-        },
-      });
-    },
-    [form, checkUsername, userdata?.data?.username]
-  );
-
-  const usernameValue = form.watch("username");
-
-  useEffect(() => {
-    const timeoutId = setTimeout(() => {
-      if (usernameValue) {
-        checkUsernameAvailability(usernameValue);
-      } else {
-        setUsernameValidationState("idle");
-        setIsUsernameValid(false);
-      }
-    }, 500);
-
-    return () => clearTimeout(timeoutId);
-  }, [usernameValue, checkUsernameAvailability]);
-
+  
   const habdleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const isValid = form.trigger(["firstName", "lastName", "username"]);
+    const isValid = form.trigger(["firstName", "lastName"]);
 
     if (!isValid) return;
 
     const data = form.getValues();
-
-    if (!isUsernameValid && data.username !== userdata?.data?.username) {
-      return;
-    }
 
     console.log({
       firstname: data.firstName,
       lastname: data.lastName,
       phone_code: data.phoneCode,
       phone: data.phoneNumber,
-      username: data.username,
     });
 
     await update(
@@ -148,7 +81,6 @@ export default function Page() {
         lastname: data.lastName,
         phone_code: data.phoneCode,
         phone: data.phoneNumber,
-        username: data.username,
       },
       {
         onSuccess: () => popup.success("Account details updated"),
@@ -291,32 +223,6 @@ export default function Page() {
               )}
             />
           </div>
-
-          <FormField
-            control={form.control}
-            name="username"
-            render={({ field }) => (
-              <FormItem className="-space-y-1 w-full">
-                <FormLabel
-                  className="text-content dark:text-white/80 text-sm"
-                  htmlFor="username"
-                >
-                  Username
-                </FormLabel>
-                <FormControl>
-                  <UsernameInput
-                    type="text"
-                    id="username"
-                    placeholder=""
-                    validationState={usernameValidationState}
-                    {...field}
-                  />
-                </FormControl>
-
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           <SubmitButton
             disabled={

@@ -15,34 +15,41 @@ import { RegisterStepsProp } from "./register";
 import { useResendPhoneOtp } from "@/hooks/api/auth";
 import { popup } from "@/hooks/custom-toast";
 
-export default function InputPhone({ form, setStep, step }: RegisterStepsProp) {
+export default function InputPhone({ form, setStepAction, step }: RegisterStepsProp) {
   const { isPending, mutateAsync: verify } = useResendPhoneOtp();
 
   const handlePhoneInput = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const isValid = await form.trigger(["phoneCode", "phoneNumber"]);
-
     if (!isValid) return;
 
     const data = form.getValues();
 
-    await verify(
-      { phone: data.phoneNumber, phone_code: data.phoneCode },
-      {
-        onError: (error: any) =>
-          popup.error(
-            error?.response?.data?.message ||
-              error?.message ||
-              "Soemthing went wrong"
-          ),
-        onSuccess: () => {
-          popup.success("An OTP has been sent to your phone");
-          setStep("verifyPhone");
-        },
+      if (!data.phoneNumber || !data.phoneCode) {
+       popup.error("Phone number and phone code are required");
+       return;
       }
-    );
-  };
+
+    await verify(
+      {
+       phone: data.phoneNumber,
+       phoneCode: data.phoneCode,
+      },
+      {
+       onError: (error: any) => 
+         popup.error(
+          error?.response?.data?.message || 
+          error?.message || 
+          "Somethinig went wrong" 
+         ),
+         onSuccess: (data) => {
+         popup.success(data.message || "An OTP has been sent to your phone");
+        setStepAction("verifyPhone");
+      },
+      }
+    )
+  }
 
   const skipPhoneVerification = async () => {
     window.location.href = "/dashboard";

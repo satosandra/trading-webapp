@@ -22,6 +22,20 @@ export interface User {
   // other fields as revealed by the API
 }
 
+export interface AuthUser {
+  id: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+  refCode: string;
+  status: string;
+  authType: string;
+  createdAt: string;
+  updatedAt: string;
+  twoFactorEnabled?: boolean;
+  avatar?: string;
+}
+
 export interface UserProfileResponse {
   message: string;
   data: User;

@@ -4,24 +4,22 @@ import { persist } from "zustand/middleware";
 import { isTokenExpired, decodeJWT } from "@/lib/utils";
 import { apiUtils } from "@/lib/api";
 import Cookies from "js-cookie";
+import { AuthUser } from "@/types/user";
 import { API_ENDPOINTS } from "@/lib/urls";
 import { User } from "@/types/user";
 
 interface AuthState {
-  user: User | null;
+  user: User | AuthUser | null;
   accessToken: string | null;
   refreshToken: string | null;
   isInitialized: boolean;
   isRefreshing: boolean;
   // Actions
-  setUser: (user: User | null) => void;
+  setUser: (user: User | AuthUser | null) => void;
   setTokens: (accessToken: string, refreshToken?: string) => void;
-  setAuthData: (user: User, accessToken: string, refreshToken?: string) => void;
+  setAuthData: (user: User | AuthUser, accessToken: string, refreshToken?: string) => void;
   logout: () => void;
   initializeAuth: () => void;
-  // fetchCompleteUserData: () => Promise<boolean>;
-  // refreshAccessToken: () => Promise<boolean>;
-  // refreshUserProfile: () => Promise<boolean>;
 }
 
 // Helper for scheduling auto logout

@@ -21,15 +21,6 @@ export const otpSchema = z
   .length(6, { message: "OTP must be exactly 6 characters" })
   .regex(/^\d+$/, { message: "OTP must contain only digits" });
 
-// Username schema: alphanumeric + underscore, 3–20 chars
-export const usernameSchema = z
-  .string()
-  .min(3, { message: "Username must be at least 3 characters." })
-  .max(20, { message: "Username must not exceed 20 characters." })
-  .regex(/^[a-zA-Z0-9_]+$/, {
-    message: "Username can only contain letters, numbers, and underscores.",
-  });
-
 // PIN schema
 export const pinSchema = z
   .string()
@@ -61,18 +52,12 @@ export const signUpSchema = z
     email: emailSchema,
     password: passwordSchema,
     confirmPassword: z.string(),
-    username: usernameSchema,
     referralCode: z.string().optional(),
-    otp: otpSchema.optional(),
-    phoneOTP: otpSchema.optional(),
-    phoneCode: z.string().min(1, "Phone code is required"),
-    phoneNumber: z
-      .string()
-      .min(1, "Phone number is required")
-      .regex(/^\d{6,14}$/, {
-        message: "Invalid phone number.",
-      }),
-    pin: pinSchema.optional(),
+    otp: z.string().optional(), 
+    phoneOTP: z.string().optional(),
+    phoneCode: z.string().optional(),
+    phoneNumber: z.string().optional(),
+    pin: z.string().optional(), 
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords do not match.",
@@ -131,7 +116,6 @@ export const editProfileSchema = z.object({
     .regex(/^\d{6,14}$/, {
       message: "Invalid phone number.",
     }),
-  username: usernameSchema,
 });
 
 export const changePasswordSchema = z

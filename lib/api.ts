@@ -6,6 +6,7 @@ import axios, {
 } from "axios";
 import Cookies from "js-cookie";
 import { API_ENDPOINTS } from "./urls";
+import { AuthUser } from "@/types/user";
 
 // API Configuration
 export const API_CONFIG = {
@@ -37,7 +38,7 @@ api.interceptors.request.use(
 // Response interceptor
 api.interceptors.response.use(
   (response: AxiosResponse) => {
-    return response;
+     return response;
   },
   async (error) => {
     const originalRequest = error.config;
@@ -46,63 +47,68 @@ api.interceptors.response.use(
       originalRequest._retry = true;
 
       try {
-        // Try to refresh the token
-        const refreshToken = Cookies.get("refresh_token");
+      const refreshToken = Cookies.get("refresh_token");
 
-        if (refreshToken) {
-          const refreshResponse = await apiUtils.post<{
-            success: boolean;
-            data?: {
-              accessToken: string;
-              refreshToken?: string;
-              user?: {
-                id: string;
-                email: string;
-                firstName: string;
-                lastName: string;
-                role: string;
-                isVerified: boolean;
-                twoFactorEnabled?: boolean;
-              };
-            };
-          }>(API_ENDPOINTS.auth.login, {
-            refreshToken,
-          });
+      if (refreshToken) {
+        // Call refresh endpoint 
+        const refreshResponse = await apiUtils.post<{
+          success: boolean;
+          data?: {
+            accessToken: string;
+            refreshToken?: string;
+            user?: AuthUser;
+          };
+        }>(API_ENDPOINTS.auth.refreshToken, {
+          refreshToken,
+        });
 
-          if (refreshResponse.success && refreshResponse.data?.accessToken) {
-            // Update tokens
-            const newAccessToken = refreshResponse.data.accessToken;
-            const newRefreshToken =
-              refreshResponse.data.refreshToken || refreshToken;
+        if (refreshResponse.success && refreshResponse.data?.accessToken) {
+          const newAccessToken = refreshResponse.data.accessToken;
+          const newRefreshToken = 
+            refreshResponse.data.refreshToken || refreshToken;
 
+            // Update cookies 
             Cookies.set("ksb_access_token", newAccessToken, { expires: 1 });
             if (newRefreshToken !== refreshToken) {
               Cookies.set("refresh_token", newRefreshToken, { expires: 7 });
             }
 
-            // Update auth store with new user data if available
+            // Update auth store with new tokens AND user data 
             if (refreshResponse.data.user) {
-              const { useAuthStore } = await import("@/context/auth");
+              const { useAuthStore } = await import('@/context/auth');
               useAuthStore
                 .getState()
-                .setTokens(newAccessToken, newRefreshToken);
+                .setAuthData(
+                  refreshResponse.data.user,
+                  newAccessToken,
+                  newRefreshToken
+                );
+            } else {
+              // If no user in response, just update tokens 
+              const { useAuthStore } = await import("@/context/auth");
+              useAuthStore
+                 .getState()
+                 .setTokens(newAccessToken, newRefreshToken);
             }
 
-            // Update the original request with new token
+            // Update authorization header and retry request 
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-
-            // Retry the original request
             return api(originalRequest);
-          }
         }
+      }
       } catch (refreshError) {
-        // Token refresh failed, redirect to login
+       // Token Refresh failed, clear everything 
+       console.error("Token refresh failed:", refreshError);
       }
 
+      // refresh failed, -logout user 
       Cookies.remove("ksb_access_token");
       Cookies.remove("refresh_token");
 
+      // Clear auth store 
       if (typeof window !== "undefined") {
+        const { useAuthStore }= await import("@/context/auth");
+        useAuthStore.getState().logout();
         window.location.href = "/auth/signin";
       }
     }

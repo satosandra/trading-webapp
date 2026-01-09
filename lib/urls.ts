@@ -3,6 +3,7 @@ export const API_ENDPOINTS = {
     register: "/auth/register",
     login: "/auth/login",
     logout: "/auth/logout",
+    refreshToken: "/auth/refresh-token",
     email: {
       resendOtp: "/auth/email/resend",
       verify: "/auth/email/verify",
@@ -17,6 +18,9 @@ export const API_ENDPOINTS = {
       toggle: "/auth/2fa/toggle",
     },
     password: {
+      forgotPassword: "/auth/forgot-password",
+      resetPassword: "/auth/reset-password",
+      changePassword: "/auth/change-password",
       resendOtp: "/auth/password/resend",
       verifyToken: "/auth/password/verify",
       reset: "/auth/password/reset",
