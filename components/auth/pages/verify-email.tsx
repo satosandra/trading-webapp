@@ -31,7 +31,7 @@ export default function VerifyEmail({
   const { isPending, mutateAsync: verifyEmail } = useVerifyEmail();
   const { mutateAsync: resendOtp, isPending: isResending } =
     useResendEmailOtp();
-  const [countDown, setCountDown] = useState(45);
+  const [countDown, setCountDown] = useState(60);
 
   // Countdown timer effect
   useEffect(() => {
@@ -50,7 +50,7 @@ export default function VerifyEmail({
     { email },
     {
       onSuccess: (data) => {
-        setCountDown(45);
+        setCountDown(60);
         popup.success(data.message || "OTP resent successfully");
       },
       onError: (error: any) => {
@@ -133,6 +133,7 @@ export default function VerifyEmail({
                   id="otp"
                   placeholder="- - - - - -"
                   maxLength={6}
+                  autoFocus
                   {...field}
                 />
               </FormControl>
@@ -166,6 +167,13 @@ export default function VerifyEmail({
             {isResending ? "Resending..." : "Resend OTP"}
           </Button>
         )}
+       <Button
+         type="button"
+         variant={"ghost"}
+         onClick={() => setStepAction("register")}
+       >
+        Change email address
+       </Button>
       </form>
     </div>
   );

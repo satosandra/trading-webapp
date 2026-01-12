@@ -26,6 +26,8 @@ import {
   ResendPhoneOTPResponse,
   ResendPhoneOTPRequest,
   VerifyPhoneResponse,
+  GoogleAuthRequest,
+  GoogleAuthResponse,
   VerifyPhoneRequest,
 } from "@/types/auth";
 import { useAuthStore } from "@/context/auth";
@@ -63,6 +65,7 @@ export function useLogin() {
     mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.login, payload),
     onSuccess: (data, variables) => {
        const email = variables.email;
+       
 
        // Check if email is not verified 
        if (!data.success && data.message?.includes("verify your email")) {
@@ -75,6 +78,13 @@ export function useLogin() {
        if (data.data?.user?.twoFactorEnabled) {
          router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
         return;
+       }
+
+       // CHeck if remeberMe is true 
+       if (variables.rememberMe) {
+        localStorage.setItem("remembered_email", variables.email);
+       } else { 
+        localStorage.removeItem("remembered_email");
        }
 
        // Set auth cookies 
@@ -105,6 +115,45 @@ export function useLogin() {
         return;
       }
       popup.error(errorMessage);
+    },
+  });
+}
+
+// Google Authentication 
+export function useGoogleAuth() {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const { setAuthData } = useAuthStore();
+
+  return useMutation<GoogleAuthResponse, unknown, GoogleAuthRequest>({
+    mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.google, payload),
+    onSuccess: (data) => {
+      // Store tokens 
+      Cookies.set("ksb_access_token", data.data.accessToken, { expires: 1 });
+      Cookies.set("refresh_token", data.data.refreshToken, { expires: 7 });
+
+      setAuthData(
+        data.data.user,
+        data.data.accessToken,
+        data.data.refreshToken
+      );
+
+      // Check if new user needs verification 
+      if (data.data.isNewUser) {
+        popup.success("Google sign-in successful! Please verify your email to continue.");
+        router.push(`/auth/verify-email-google?email=${encodeURIComponent(data.data.user.email)}`);
+      } else {
+        popup.success(data.message || "Login successful");
+        queryClient.clear();
+        window.location.href = "/dashboard";
+      }
+    },
+    onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message ||
+        error?.message || 
+        "Google authentication failed"
+      );
     },
   });
 }

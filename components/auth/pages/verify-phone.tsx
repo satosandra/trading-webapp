@@ -30,7 +30,7 @@ export default function VerifyPhone({
   const { isPending, mutateAsync: verifyPhone } = useVerifyPhone();
   const { mutateAsync: resendOtp, isPending: isResending } =
     useResendPhoneOtp();
-  const [countDown, setCountDown] = useState(45);
+  const [countDown, setCountDown] = useState(60);
 
  const handleVerifyPhone = async (e: React.FormEvent) => {
   e.preventDefault();
@@ -88,7 +88,7 @@ export default function VerifyPhone({
     },
     {
       onSuccess: (data) => {
-        setCountDown(45);
+        setCountDown(60);
         popup.success(data.message || "OTP resent successfully");
       },
       onError: (error: any) => {
@@ -134,6 +134,8 @@ export default function VerifyPhone({
                   type="text"
                   id="phoneOTP"
                   placeholder="- - - - - -"
+                  maxLength={6}
+                  autoFocus
                   {...field}
                 />
               </FormControl>

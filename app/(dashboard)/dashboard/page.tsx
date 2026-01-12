@@ -37,7 +37,7 @@ export default function Page() {
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div className="md:col-span-2 space-y-4 md:space-y-6">
-          <WalletBalance balance={wallet?.data?.balance!} />
+          <WalletBalance balance={wallet?.data?.balance || 0} />
           {/* <TradingVolume
             tradeVolume={leaderboard?.meta.me.total_trade_volume}
             thisMonthIncrease={leaderboard?.meta.me.this_month_trade_amount}

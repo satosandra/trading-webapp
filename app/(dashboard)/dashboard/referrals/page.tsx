@@ -5,11 +5,15 @@ import UserReferrralCode from "@/components/dashboard/referrals/user-code";
 import ReferralsTable from "@/components/dashboard/tables/referral";
 import LoadingComponent from "@/components/loader";
 import { Badge } from "@/components/ui/badge";
+import { useAuthStore } from "@/context/auth";
 import { useGetReferrals } from "@/hooks/api/referrals";
 import React from "react";
 
 export default function Page() {
-  const { isPending: loading, data: referrrals } = useGetReferrals();
+  const { user} = useAuthStore();
+  const loading = false;
+  const referrals = null;
+  //const { isPending: loading, data: referrrals } = useGetReferrals();
 
   return (
     <div className="p-4 md:p-6 lg:p-8 min-h-full">
@@ -20,11 +24,16 @@ export default function Page() {
         </h1>
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
-          <UserReferrralCode referralCode={referrrals?.data.ref_code!} />
+          {/* <UserReferrralCode referralCode={referrrals?.data.ref_code!} /> */}
+          <UserReferrralCode referralCode={user?.refCode || "LOADING..."} />
           <ReferralStats
+  referralsCount={referrals?.data?.count || 0}
+  earnedReferralReward={referrals?.data?.total_earned || 0}
+/>
+          {/* <ReferralStats
             referralsCount={referrrals?.data.total_referrals!}
             earnedReferralReward={referrrals?.data.total_earnings!}
-          />
+          /> */}
         </div>
 
         {/* Referral table */}

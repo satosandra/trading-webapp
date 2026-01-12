@@ -1,5 +1,5 @@
 "use client";
-
+import { useState } from "react";
 import Logo from "@/components/layout/logo";
 import { signUpSchema } from "@/schemas/auth";
 import React from "react";
@@ -24,14 +24,33 @@ export default function SetPIN({
 }) {
   const { isPending, mutateAsync: setPIN } = useSetPin();
   const router = useRouter();
+  const [confirmPin, setConfirmPin] = useState("");
 
  const handleSetPIN = async (e: React.FormEvent) => {
    e.preventDefault();
 
-   const isValid = await form.trigger("pin");
-   if (!isValid) return;
+  //  const isValid = await form.trigger("pin");
+  //  if (!isValid) return;
 
    const pin = form.getValues("pin");
+
+   // Validate PINs match
+  if (pin !== confirmPin) {
+    popup.error("PINs do not match");
+    return;
+  }
+  
+  // Reject simple sequences
+  if (pin === "1234" || pin === "4321" || pin === "0123") {
+    popup.error("PIN cannot be a simple sequence (e.g., 1234)");
+    return;
+  }
+  
+  // Reject repeated numbers
+  if (/^(.)\1{3}$/.test(pin)) {
+    popup.error("PIN cannot be all the same digit (e.g., 1111)");
+    return;
+  }
 
    await setPIN(
      { pin: pin! },
@@ -76,11 +95,27 @@ export default function SetPIN({
             </FormItem>
           )}
         />
+      <div className="-space-y-1 mx-auto w-3/4 md:w-full mt-4">
+      <label className="text-content dark:text-white/80 text-sm text-center block mb-2">
+    Confirm PIN
+  </label>
+  <OTPInput
+    id="confirmPin"
+    value={confirmPin}
+    onChange={setConfirmPin}
+  />
+  {form.watch("pin") && confirmPin && form.watch("pin") !== confirmPin && (
+    <p className="text-xs text-red-500 text-center mt-1">
+      PINs do not match
+    </p>
+  )}
+</div>
 
         <SubmitButton
           loading={isPending || form.formState.isSubmitting}
           loadingText={"Processing..."}
           text="Next"
+          disabled={!form.watch("pin") || !confirmPin || form.watch("pin") !== confirmPin}
         />
       </form>
     </div>

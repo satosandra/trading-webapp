@@ -4,6 +4,7 @@ export const API_ENDPOINTS = {
     login: "/auth/login",
     logout: "/auth/logout",
     refreshToken: "/auth/refresh-token",
+    google: "/auth/social/google/signin",
     email: {
       resendOtp: "/auth/email/resend",
       verify: "/auth/email/verify",

@@ -9,7 +9,7 @@ import { popup } from "@/hooks/custom-toast";
 export default function UserReferrralCode({
   referralCode,
 }: {
-  referralCode: string;
+  referralCode?: string;
 }) {
   return (
     <div className="w-full min-h-[130px] bg-primary dark:bg-foreground space-y-2 md:space-y-3 rounded p-4">

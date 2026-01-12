@@ -22,6 +22,7 @@ export interface RegisterResponse {
 export interface LoginRequest {
   email: string;
   password: string;
+  rememberMe?: boolean;
 }
 export interface LoginResponse {
   success: boolean;
@@ -30,6 +31,26 @@ export interface LoginResponse {
     user: AuthUser;
     accessToken: string;
     refreshToken: string;
+  };
+  timestamp: string;
+  path: string;
+}
+
+// Google Auth 
+export interface GoogleAuthRequest {
+  googleIdToken: string;
+  fcmToken?: string;
+}
+
+
+export interface GoogleAuthResponse {
+  success: boolean;
+  message: string;
+  data: {
+    user: AuthUser;
+    accessToken: string;
+    refreshToken: string;
+    isNewUser?: boolean;
   };
   timestamp: string;
   path: string;

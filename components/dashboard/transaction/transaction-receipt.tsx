@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { currencyFormatter } from "@/lib/utils";
 import Image from "next/image";
 import React from "react";
 import { FaCheck } from "react-icons/fa6";
@@ -7,9 +8,11 @@ import { IoRepeat } from "react-icons/io5";
 export default function TransactionReceipt({
   receipt_header,
   receipt_type,
+  fundingData,
 }: {
   receipt_header: string;
   receipt_type: "deposit" | "withdrawal" | "giftcard" | "crypto" | "funding";
+  fundingData?: any;
 }) {
   return (
     <div className="flex flex-col md:w-[500px] gap-2 md:gap-4 items-center justify-center">
@@ -21,7 +24,7 @@ export default function TransactionReceipt({
           {receipt_header}
         </h1>
         <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
-          ₦338,434.09
+          {currencyFormatter(fundingData?.data?.amount || 0)}
         </p>
       </div>
 
@@ -116,7 +119,9 @@ export default function TransactionReceipt({
           <p className="text-sm text-content dark:text-foreground/70">
             Transaction ID
           </p>
-          <p className="text-sm text-foreground text-right">1011924766493</p>
+          <p className="text-sm text-foreground text-right">
+            {fundingData?.data?.reference || "N/A"}
+          </p>
         </div>
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">

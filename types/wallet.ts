@@ -1,10 +1,12 @@
 export interface WalletBalanceResponse {
+  success: boolean;
   message: string;
   data: {
-    type: string;
     balance: number;
     transactions: any[];
   };
+  timestamp: string;
+  path: string;
 }
 
 export interface WalletTransaction {
@@ -29,16 +31,26 @@ export interface WalletTransactionsResponse {
 }
 
 export interface FundWalletRequest {
-  amount: number;
-  method?: string;
+  amount: string;
+  provider: string;
+  method: "card" | "bank_transfer";
+  pin?: string;
 }
 
 export interface FundWalletResponse {
+  success: boolean;
   message: string;
   data: {
-    transaction_reference: string;
+    reference: string;
+    amount: number;
     status: string;
+    virtualAccount: {
+      accountNumber: string;
+      bankName: string;
+    };
   };
+  timestamp: string;
+  path: string;
 }
 
 export interface WithdrawRequest {

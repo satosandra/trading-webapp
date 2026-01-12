@@ -30,7 +30,7 @@ export default function Page()  {
     "provideEmail"
   );
   const router = useRouter();
-  const [countDown, setCountDown] = useState(0);
+  const [countDown, setCountDown] = useState(60);
 
   const { isPending: sendingOTP, mutateAsync: forgotPassword } = useForgotPassword();
   const { isPending: resetting, mutateAsync: resetPassword } = useResetPassword();
@@ -74,7 +74,7 @@ export default function Page()  {
       onSuccess: (data) => {
         popup.success(data.message || "OTP sent to your email");
         setStep("resetPassword");
-        setCountDown(45);
+        setCountDown(60);
       },
     }
    );
@@ -99,7 +99,7 @@ export default function Page()  {
       },
       onSuccess: (data) => {
         popup.success(data.message || "OTP resent to your email");
-        setCountDown(45);
+        setCountDown(60);
       },
     }
   );

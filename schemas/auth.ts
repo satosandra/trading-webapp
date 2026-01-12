@@ -31,6 +31,7 @@ export const pinSchema = z
 export const loginSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
+  rememberMe: z.boolean().optional(),
   otp: otpSchema.optional(),
 });
 
@@ -53,6 +54,9 @@ export const signUpSchema = z
     password: passwordSchema,
     confirmPassword: z.string(),
     referralCode: z.string().optional(),
+    acceptTerms: z.boolean().refine((val) => val === true, {
+       message: "You must accept to terms and conditions",
+    }),
     otp: z.string().optional(), 
     phoneOTP: z.string().optional(),
     phoneCode: z.string().optional(),

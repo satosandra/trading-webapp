@@ -18,6 +18,7 @@ import z from "zod";
 import { loginSchema } from "@/schemas/auth";
 import Link from "next/link";
 import TextInput from "@/components/forms/text-input";
+import GoogleSignInButton from "./google-signin-button";
 import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
 import { useRouter } from "next/navigation";
@@ -104,6 +105,26 @@ export default function LoginComponent() {
               </FormItem>
             )}
           />
+          {/* <FormField
+             control={form.control}
+             name="rememberMe"
+             render={({ field }) => (
+              <FormItem className="flex items-center space-x-2">
+                <FormControl>
+                  <input
+                   type="checkbox"
+                   id="rememberMe" 
+                   checked={field.value}
+                   onChange={field.onChange}
+                   className="h-4 w-4"
+                  />
+                </FormControl>
+                <FormLabel htmlFor="remeberMe" className="text-sm cursor-pointer">
+                  Remeber me
+                </FormLabel>
+              </FormItem>
+             )}
+          /> */}
           <p className="text-right">
             <Link
               href="/auth/reset-password"
@@ -122,6 +143,9 @@ export default function LoginComponent() {
             Or
             <hr className="border flex-1" />
           </div>
+
+          <GoogleSignInButton />
+          
           <Link
             href="/auth/signup"
             className="bg-[#FFFBED] dark:bg-white/10 border w-full flex justify-center items-center text-sm rounded-full text-center h-[45px] py-3 text-primary border-[#D0D5DD] dark:border-white/5"
