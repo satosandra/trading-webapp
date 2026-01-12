@@ -25,11 +25,8 @@ export default function Page() {
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
           {/* <UserReferrralCode referralCode={referrrals?.data.ref_code!} /> */}
-          <UserReferrralCode referralCode={user?.refCode || "LOADING..."} />
-          <ReferralStats
-  referralsCount={referrals?.data?.count || 0}
-  earnedReferralReward={referrals?.data?.total_earned || 0}
-/>
+          <UserReferrralCode  />
+          <ReferralStats />
           {/* <ReferralStats
             referralsCount={referrrals?.data.total_referrals!}
             earnedReferralReward={referrrals?.data.total_earnings!}
@@ -42,15 +39,19 @@ export default function Page() {
             <h2 className="text-primary font-medium text-xl md:text-2xl">
               Users
             </h2>
-            <Badge className="bg-foreground">
-              {referrrals?.data.total_referrals} users
+              <Badge className="bg-foreground">
+              Total Reffered users
             </Badge>
+            {/* <Badge className="bg-foreground">
+              {referrrals?.data.total_referrals} users
+            </Badge> */}
           </div>
           <div className="w-full max-w-[92vw] overflow-x-auto">
             {loading ? (
               <LoadingComponent />
             ) : (
-              <ReferralsTable referrals={referrrals?.data.referrals!} />
+              <ReferralsTable referrals={[]} />
+              // <ReferralsTable referrals={referrrals?.data.referrals!} />
             )}
           </div>
         </div>
