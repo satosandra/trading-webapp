@@ -96,9 +96,14 @@ export const useGenerateVirtualAccount = () => {
   });
 };
 
-export const useFundWallet = () => {
+export const useFundWallet = ()  => {
+  const queryClient = useQueryClient();
+
   return useMutation<FundWalletResponse, unknown, FundWalletRequest>({
     mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.wallet.fund, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
+    },
   });
 };
 

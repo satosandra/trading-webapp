@@ -8,7 +8,9 @@ import { useGetLeaderboard } from "@/hooks/api/leaderboard";
 import React from "react";
 
 export default function Page() {
-  const { isPending: loading, data: leaderboard } = useGetLeaderboard();
+  const loading = false;
+  const leaderboard = null;
+  //const { isPending: loading, data: leaderboard } = useGetLeaderboard();
   // console.log(leaderboard);
 
   return (
@@ -20,10 +22,10 @@ export default function Page() {
         </h1>
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
-          <UserRank rank={leaderboard?.meta?.me.rank} />
+          <UserRank rank={leaderboard?.meta?.me?.rank || 0} />
           <UserStats
-            tradeCount={leaderboard?.meta.me.trade_count}
-            tradedAmount={leaderboard?.meta.me.total_trade_volume}
+            tradeCount={leaderboard?.meta.me?.trade_count || 0}
+            tradedAmount={leaderboard?.meta.me?.total_trade_volume || 0}
           />
         </div>
 
@@ -38,7 +40,7 @@ export default function Page() {
             <LoadingComponent />
           ) : (
             <div className="w-full max-w-[92vw] overflow-x-auto">
-              <LeaderboardTable leaderboard={leaderboard?.data!} />
+              <LeaderboardTable leaderboard={leaderboard?.data || []} />
             </div>
           )}
         </div>

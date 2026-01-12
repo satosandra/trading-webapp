@@ -5,8 +5,8 @@ export default function ReferralStats({
   referralsCount,
   earnedReferralReward,
 }: {
-  referralsCount: number;
-  earnedReferralReward: number;
+  referralsCount?: number;
+  earnedReferralReward?: number;
 }) {
   return (
     <div className="w-full min-h-[130px] bg-card dark:bg-foreground/10 space-y-2 md:space-y-3 rounded p-4 flex justify-between items-center">

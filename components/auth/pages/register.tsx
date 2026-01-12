@@ -14,6 +14,7 @@ import { UseFormReturn } from "react-hook-form";
 import z from "zod";
 import { signUpSchema } from "@/schemas/auth";
 import TextInput from "@/components/forms/text-input";
+import GoogleSignInButton from "./google-signin-button";
 import PasswordInput from "@/components/forms/password-input";
 import SubmitButton from "@/components/forms/submit-button";
 import Link from "next/link";
@@ -69,7 +70,7 @@ export default function SignUp({ step, setStepAction, form }: RegisterStepsProp)
 
     await register(registrationData, {
       onSuccess: (data) => {
-        popup.success(data.message || "Account created successfully");
+        popup.success(data.message || "Account created successfully! A Verification code has been sent to your email");
        form.setValue("email", formValues.email);
        setStepAction("verifyEmail");
       },
@@ -223,6 +224,40 @@ export default function SignUp({ step, setStepAction, form }: RegisterStepsProp)
             </FormItem>
           )}
         />
+
+        {/* As Terms & Conditions here */}
+        <FormField
+           control={form.control}
+           name="acceptTerms"
+           render={({ field }) => (
+            <FormItem className="flex items-start space-x-2 space-y-0">
+              <FormControl>
+                <input 
+                  type="checkbox"
+                  id="acceptTerms"
+                  checked={field.value}
+                  onChange={field.onChange}
+                  className="mt-1 h-4 w-4 rounded border-gray-300"
+                />
+              </FormControl>
+              <div className="leading-none">
+                <FormLabel
+                 htmlFor="acceptTerms"
+                 className="text-xs text-content dark:text-white/70 font-normal cursor-pointer"
+                >
+                I agree to the {" "}
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  className="text-primary underline"
+                >
+                 Terms & Conditions 
+                </Link> 
+                </FormLabel>
+              </div>
+            </FormItem>
+           )}
+        />
         <SubmitButton
           loading={isPending || form.formState.isSubmitting}
           loadingText={isPending ? "Please wait..." : "Signing in..."}
@@ -233,6 +268,8 @@ export default function SignUp({ step, setStepAction, form }: RegisterStepsProp)
           Or
           <hr className="border flex-1" />
         </div>
+
+        <GoogleSignInButton />
         <Link
           href="/auth/signin"
           className="bg-[#FFFBED] dark:bg-white/10 border w-full flex justify-center items-center text-sm rounded-full text-center h-[45px] py-3 text-primary border-[#D0D5DD] dark:border-white/5"
