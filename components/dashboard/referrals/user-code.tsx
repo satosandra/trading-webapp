@@ -23,7 +23,18 @@ export default function UserReferrralCode({
             Earn ₦ 5,000 for every friend you refer and makes a deposit.
           </p>
         </div>
-        <Button
+         <Button
+          variant={"secondary"}
+          onClick={() => {
+           // navigator.clipboard.writeText(referralCode);
+            popup.success("Referral code copied to clipboard");
+          }}
+          className="rounded bg-white dark:bg-background"
+        >
+          <MdOutlineContentCopy />
+          Referral Code 
+        </Button>
+        {/* <Button
           variant={"secondary"}
           onClick={() => {
             navigator.clipboard.writeText(referralCode);
@@ -33,7 +44,7 @@ export default function UserReferrralCode({
         >
           <MdOutlineContentCopy />
           {referralCode}
-        </Button>
+        </Button> */}
       </div>
     </div>
   );

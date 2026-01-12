@@ -22,11 +22,14 @@ export default function Page() {
         </h1>
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
-          <UserRank rank={leaderboard?.meta?.me?.rank || 0} />
-          <UserStats
+          <UserRank  />
+          {/* <UserRank rank={leaderboard?.meta?.me?.rank || 0} /> */}
+           <UserStats
+          />
+          {/* <UserStats
             tradeCount={leaderboard?.meta.me?.trade_count || 0}
             tradedAmount={leaderboard?.meta.me?.total_trade_volume || 0}
-          />
+          /> */}
         </div>
 
         {/* Leaderboard table */}
@@ -40,7 +43,8 @@ export default function Page() {
             <LoadingComponent />
           ) : (
             <div className="w-full max-w-[92vw] overflow-x-auto">
-              <LeaderboardTable leaderboard={leaderboard?.data || []} />
+               <LeaderboardTable leaderboard={[]} />
+              {/* <LeaderboardTable leaderboard={leaderboard?.data || []} /> */}
             </div>
           )}
         </div>

@@ -17,7 +17,7 @@ import { bankAccountRecord } from "./bank";
 export const fundWalletSchema = z.object({
     amount: z.string().min(1, "Amount is required"),
   method: z.enum(["card", "bank_transfer"], {
-    required_error: "Please select a payment method",
+    message: "Please select a payment method",
   }),
   provider: z.string().optional(),
   pin: z.string().optional(),
