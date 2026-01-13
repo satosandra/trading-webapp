@@ -121,7 +121,8 @@ export default function Page() {
           {loading ? (
             <LoadingComponent />
           ) : (
-            <TransactionTable transactions={wallet?.data.transactions! || []} />
+            <TransactionTable transactions={[]} />
+            // <TransactionTable transactions={wallet?.data.transactions! || []} />
           )}
           {/* <PaginationComponent currentPage={} itemPerPage={} paginate={} totalItems={}/> */}
         </div>
