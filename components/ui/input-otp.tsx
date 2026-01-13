@@ -56,7 +56,7 @@ function InputOTPSlot({
       )}
       {...props}
     >
-      {char}
+      {char ? "*" : null}
       {hasFakeCaret && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="animate-caret-blink bg-foreground h-4 w-px duration-1000" />
@@ -65,7 +65,6 @@ function InputOTPSlot({
     </div>
   )
 }
-
 function InputOTPSeparator({ ...props }: React.ComponentProps<"div">) {
   return (
     <div data-slot="input-otp-separator" role="separator" {...props}>
