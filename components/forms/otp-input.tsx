@@ -12,7 +12,7 @@ interface OTPInputProps {
 export default function OTPInput({ id, value, onChange }: OTPInputProps) {
   return (
     <div className="w-full max-w-md">
-      <InputOTP maxLength={4} value={value || ""} onChange={onChange}>
+      <InputOTP maxLength={4} value={value || ""} onChange={onChange} pattern="[0-9]*">
         <InputOTPGroup className="grid grid-cols-4 w-full gap-2 sm:gap-3">
           {Array.from({ length: 4 }).map((_, index) => (
             <InputOTPSlot
