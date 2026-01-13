@@ -37,13 +37,16 @@ export default function Page() {
   const { mutateAsync: fundWallet, isPending: isFunding } = useFundWallet();
   const { isFetching: fetching, data: balance } = useGetWalletBalance();
   const [showInstruction, setShowInstruction] = useState(false);
+  const [pinAttempts, setPinAttempts] = useState(0);
+  const [isPinBlocked, setIsPinBlocked] = useState(false);
+  const [serviceCharge, setServiceCharge] = useState(0);
 
   const form = useForm<z.infer<typeof fundWalletSchema>>({
     resolver: zodResolver(fundWalletSchema),
     defaultValues: {
       amount: "",
       method: "bank_transfer",
-      provider: "flutterwave",
+      provider: "saveHaven",
       pin: "",
     },
     mode: "onChange",
@@ -56,34 +59,58 @@ export default function Page() {
 
   const handleMethodSubmission = async (e: React.FormEvent) => {
      e.preventDefault();
-     setStep("pin");
 
+     // Validate method selection 
+     const isValid = await form.trigger("method");
+     if (!isValid) return;
+
+     // CHeck if PIN is blocked 
      const formData = form.getValues();
 
-     await fundWallet(
-      {
-       amount: formData.amount,
-       method: formData.method,
-       provider: formData.provider || "flutterwave",
-      },
-      {
-       onSuccess: (data) => {
-        setFundingData(data);
-        setShowInstruction(true);
-       },
-       onError: (error: any) => {
-        popup.error(
-          error?.response?.data?.message || 
-          error?.message ||
-          "Failed to initialize payment"
-        );
-       },
-      }
-     );
+     const method = form.getValues("method");
+
+     if (method === "card") {
+       popup.info("Card payment coming soon!");
+       return;
+     }
+
+      if (isPinBlocked) {
+      popup.error("Too many incorrect PIN attempts. Please verify your email to continue.");
+      return;
+     }
+
+     setStep("pin");
+
+    //  await fundWallet(
+    //   {
+    //    amount: formData.amount,
+    //    method: formData.method,
+    //    provider: formData.provider || "safeHaven",
+    //    pin: formData.pin
+    //   },
+    //   {
+    //    onSuccess: (data) => {
+    //     setFundingData(data);
+    //     setShowInstruction(true);
+    //    },
+    //    onError: (error: any) => {
+    //     popup.error(
+    //       error?.response?.data?.message || 
+    //       error?.message ||
+    //       "Failed to initialize payment"
+    //     );
+    //    },
+    //   }
+    //  );
   };
 
   const handlePinSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (isPinBlocked) {
+      popup.error("Too many incorrect Pin attempts. Please verify your email to continue.");
+      return;
+    }
 
     const isValid = await form.trigger("pin");
     if (!isValid) return;
@@ -94,19 +121,21 @@ export default function Page() {
       {
         amount: formData.amount,
         method: formData.method,
-        provider: formData.provider || "flutterwave",
+        provider: formData.provider || "saveHaven",
         pin: formData.pin,
       },
       {
         onSuccess: (data) => {
         setFundingData(data);
+        setServiceCharge(data.data.serviceCharge);
+        setPinAttempts(0);
         setShowInstruction(true);
       },
       onError: (error: any) => {
         popup.error(
-          error?.response?.data?.message ||
+          error?.response?.data?.message || 
           error?.message || 
-          "Failed to initialize payment. Please check your PIN."
+          "Failed to initialize payment"
         );
       },
       }
@@ -207,9 +236,9 @@ export default function Page() {
                   <FormItem className="w-full">
                     <FormControl>
                       <RadioGroup
-                        defaultValue="bank_transfer"
+                        value={field.value}
+                        onValueChange={field.onChange}
                         className="w-full bg-card rounded-md dark:bg-foreground/10 p-4 divide-y-2 divide-foreground/10 space-y-2"
-                        {...field}
                       >
                         <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
                           <RadioGroupItem
@@ -301,14 +330,16 @@ export default function Page() {
                   </p>
                 </div>
                 <div className="flex justify-between">
-                  <p className="text-content dark:text-white/70 text-sm">Fee</p>
-                  <p className="text-foreground font-semibold">₦0.00</p>
+                  <p className="text-content dark:text-white/70 text-sm">Service Charge</p>
+                  <p className="text-foreground font-semibold">
+                      ₦{serviceCharge.toFixed(2)}
+                  </p>
                 </div>
                 <hr className="border-foreground/10" />
                 <div className="flex justify-between">
-                  <p className="text-content dark:text-white/70 text-sm font-semibold">Total</p>
+                  <p className="text-content dark:text-white/70 text-sm font-semibold">Total You'll Receive</p>
                   <p className="text-primary font-bold text-lg">
-                    {currencyFormatter(parseFloat(form.getValues("amount")) || 0)}
+                    {currencyFormatter(parseFloat(form.getValues("amount")) - serviceCharge)}
                   </p>
                 </div>
               </div>

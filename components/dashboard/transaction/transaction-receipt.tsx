@@ -24,7 +24,7 @@ export default function TransactionReceipt({
           {receipt_header}
         </h1>
         <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
-          {currencyFormatter(fundingData?.data?.amount || 0)}
+          {currencyFormatter(parseFloat(fundingData?.data?.amount || "0"))}
         </p>
       </div>
 
@@ -68,18 +68,24 @@ export default function TransactionReceipt({
         </div>
       )}
 
-      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Fee</p>
-          <p className="text-sm text-foreground text-right">$0.4 (600.00)</p>
-        </div>
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">
-            Amount in ₦
+      {receipt_type === "funding" && (
+        <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">3
+         <div className="grid grid-cols-2">
+           <p className="text-sm text-content dark:text-foreground/70">Service Charge</p>
+           <p className="text-sm text-foreground text-right">
+             ₦{fundingData?.data?.serviceCharge || 0}
+           </p>
+         </div>
+         <div className="grid grid-cols-2">
+          <p className="text-sm text-context dark:text-foreground/70">
+          Amount You'll Receive 
           </p>
-          <p className="text-sm text-foreground text-right">₦22,338,434.09</p>
+          <p className="text-sm text-foreground text-right">
+            {currencyFormatter(fundingData?.data?.amountYouWillReceive || 0)}
+          </p>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
         <div className="grid grid-cols-2">
@@ -91,15 +97,17 @@ export default function TransactionReceipt({
           </p>
         </div>
         <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Sender</p>
-          <p className="text-sm text-foreground text-right">King Daniel</p>
+          <p className="text-sm text-content dark:text-foreground/70">Payment Method</p>
+          <p className="text-sm text-foreground text-right capitalize">
+           {fundingData?.data?.paymentDetails?.method?.replace("-", " ") || "N/A"}
+          </p>
         </div>
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
-            Sender bank
+            Provider
           </p>
           <p className="text-sm text-foreground text-right">
-            0092210946 (Wema bank)
+            {fundingData?.data?.provider || "N/A"}
           </p>
         </div>
       </div>
@@ -109,18 +117,18 @@ export default function TransactionReceipt({
           <p className="text-sm text-content dark:text-foreground/70">Status</p>
           <p className="text-sm text-green-600 text-right">Successful</p>
         </div>
-        <div className="grid grid-cols-2">
+        {/* <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
             Discount
           </p>
           <p className="text-sm text-foreground text-right">0.00</p>
-        </div>
+        </div> */}
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
             Transaction ID
           </p>
           <p className="text-sm text-foreground text-right">
-            {fundingData?.data?.reference || "N/A"}
+           {fundingData?.data?.reference || fundingData?.data?.paymentDetails?.reference || "N/A"}
           </p>
         </div>
         <div className="grid grid-cols-2">
@@ -128,7 +136,7 @@ export default function TransactionReceipt({
             Date & Time
           </p>
           <p className="text-sm text-foreground text-right">
-            24/08/25 | 15:12:48 PM
+           {new Date(fundingData.data.paymentDetails.expiresAt).toLocaleString()}
           </p>
         </div>
       </div>

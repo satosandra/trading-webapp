@@ -45,26 +45,20 @@ export default function PaymentInstruction({
                 Bank name
               </p>
               <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-                {fundingData?.data.virtualAccount.bankName || "N/A"}
+                {fundingData?.data.paymentDetails.bankName|| "N/A"}
               </h2>
             </div>
-
-            {/* <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
-              <p className="text-content dark:text-white/70 text-sm">
-                Bank name
-              </p>
-              <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-                Paystack Titan
-              </h2>
-            </div> */}
 
             <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
               <p className="text-content dark:text-white/70 text-sm">
                 Account name
               </p>
               <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-                KSBTech deposit
+                {fundingData?.data.paymentDetails.accountName || "N/A"}
               </h2>
+              {/* <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
+                KSBTech deposit
+              </h2> */}
             </div>
 
              <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
@@ -72,18 +66,9 @@ export default function PaymentInstruction({
                 Account number
               </p>
               <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-               {fundingData?.data.virtualAccount.accountNumber || "N/A"}
+               {fundingData?.data.paymentDetails.accountNumber || "N/A"}
               </h2>
             </div>
-
-            {/* <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center text-center">
-              <p className="text-content dark:text-white/70 text-sm">
-                Account number
-              </p>
-              <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-                0091238560
-              </h2>
-            </div> */}
             <Button
               type="submit"
               onClick={assetTransferred}

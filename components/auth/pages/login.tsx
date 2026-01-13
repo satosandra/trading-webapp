@@ -1,7 +1,7 @@
 "use client";
 
 import Logo from "@/components/layout/logo";
-import React from "react";
+import React, { useEffect } from "react";
 
 import {
   Form,
@@ -32,10 +32,19 @@ export default function LoginComponent() {
     defaultValues: {
       email: "",
       password: "",
+      rememberMe: false,
       otp: "",
     },
     mode: "onSubmit",
   });
+
+  useEffect(() => {
+    const rememberedEmail = localStorage.getItem("remembered_email");
+    if (rememberedEmail) {
+      form.setValue("email", rememberedEmail);
+      form.setValue("rememberMe", true);
+    }
+  }, [form]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,6 +58,7 @@ export default function LoginComponent() {
     const credentials = {
       email: formValue.email,
       password: formValue.password,
+      rememberMe: formValue.rememberMe,
     };
 
     await signIn(credentials);
@@ -105,26 +115,27 @@ export default function LoginComponent() {
               </FormItem>
             )}
           />
-          {/* <FormField
-             control={form.control}
-             name="rememberMe"
-             render={({ field }) => (
+          <FormField
+            control={form.control}
+            name="rememberMe"
+            render={({ field }) => (
               <FormItem className="flex items-center space-x-2">
                 <FormControl>
-                  <input
-                   type="checkbox"
-                   id="rememberMe" 
-                   checked={field.value}
-                   onChange={field.onChange}
-                   className="h-4 w-4"
+                  <input 
+                    type="checkbox"
+                    checked={field.value}
+                    onChange={field.onChange}
+                    className="h-4 w-4"
                   />
                 </FormControl>
                 <FormLabel htmlFor="remeberMe" className="text-sm cursor-pointer">
                   Remeber me
                 </FormLabel>
               </FormItem>
-             )}
-          /> */}
+            )}
+          >
+
+          </FormField>
           <p className="text-right">
             <Link
               href="/auth/reset-password"

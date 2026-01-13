@@ -15,12 +15,15 @@ import { bankAccountRecord } from "./bank";
 // });
 
 export const fundWalletSchema = z.object({
-    amount: z.string().min(1, "Amount is required"),
-  method: z.enum(["card", "bank_transfer"], {
+  amount: z.string().min(1, "Amount is required")
+    .refine((val) => !isNaN(parseFloat(val)) && parseFloat(val) >= 100, {
+      message: "Minimum deposit is ₦100",
+    }),
+  method: z.enum(["card", "bank_transfer", "virtual"], {
     message: "Please select a payment method",
   }),
   provider: z.string().optional(),
-  pin: z.string().optional(),
+  pin: z.string().length(4, "PIN must be 4 digits").regex(/^\d+$/, "PIN must contain only digits"),
 })
 
 export const withdrawFundsSchema = z.object({

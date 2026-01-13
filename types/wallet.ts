@@ -1,12 +1,15 @@
 export interface WalletBalanceResponse {
-  success: boolean;
-  message: string;
-  data: {
+   success: boolean;
+   message: string;
+   data: {
+    id: string;
+    userId: string;
+    type: string;
     balance: number;
-    transactions: any[];
-  };
-  timestamp: string;
-  path: string;
+    createdAt: string;
+   };
+   timestamp: string;
+   path: string;
 }
 
 export interface WalletTransaction {
@@ -32,9 +35,9 @@ export interface WalletTransactionsResponse {
 
 export interface FundWalletRequest {
   amount: string;
+  pin: string;
   provider: string;
-  method: "card" | "bank_transfer";
-  pin?: string;
+  method: "card" | "bank_transfer" | "virtual";
 }
 
 export interface FundWalletResponse {
@@ -42,11 +45,23 @@ export interface FundWalletResponse {
   message: string;
   data: {
     reference: string;
-    amount: number;
-    status: string;
-    virtualAccount: {
+    amount: string;
+    serviceCharge: number;
+    amountYouWillReceive: number;
+    provider: string;
+    paymentDetails: {
+      method: string;
       accountNumber: string;
+      accountName: string;
       bankName: string;
+      bankCode: string;
+      expiresAt: string;
+      reference: string;
+    };
+    chargeInfo: {
+      serviceCharge: number;
+      chargeType: string;
+      chargeValue: number;
     };
   };
   timestamp: string;
