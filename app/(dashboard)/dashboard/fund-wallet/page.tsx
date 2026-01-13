@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Form,
   FormControl,
@@ -51,6 +51,29 @@ export default function Page() {
     },
     mode: "onChange",
   });
+
+  useEffect(() => {
+    const checkPendingTransaction = () => {
+      const pendingRef = localStorage.getItem("pending_wallet_funding");
+      const pendingData = localStorage.getItem("pending_wallet_data");
+
+      if (pendingRef && pendingData) {
+        try {
+          const data = JSON.parse(pendingData);
+          setFundingData(data);
+          setServiceCharge(data.data.serviceCharge);
+          setShowInstruction(true);
+          popup.info("You have a pending transaction. Please complete the payment.");
+        } catch (error) {
+         // Clear invalid data 
+         localStorage.removeItem('pending_wallet_funding');
+         localStorage.removeItem('pending_wallet_data');
+        }
+      }
+    };
+
+    checkPendingTransaction();
+  }, []);
 
   const handleAmountSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -129,6 +152,11 @@ export default function Page() {
         setFundingData(data);
         setServiceCharge(data.data.serviceCharge);
         setPinAttempts(0);
+
+        // Store for recovery if app closes 
+        localStorage.setItem('pending_wallet_funding', data.data.reference);
+        localStorage.setItem('pending_wallet_data', JSON.stringify(data));
+
         setShowInstruction(true);
       },
       onError: (error: any) => {
@@ -143,11 +171,21 @@ export default function Page() {
   };
 
   const handlePaymentMade = async () => {
+    // Clear pending transaction when payment is confirmed 
+    localStorage.removeItem('pending_wallet_funding');
+    localStorage.removeItem('pending_wallet_data');
+
+
     setShowInstruction(false);
     setStep("status");
   };
 
   const handleViewReceipt = async () => {
+    // clear on receipt view as transaction is complete 
+    localStorage.removeItem('pending_wallet_funding');
+    localStorage.removeItem('pending_wallet_data');
+
+    
     setStep("receipt");
   };
 
