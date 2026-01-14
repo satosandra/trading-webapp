@@ -23,7 +23,7 @@ export const fundWalletSchema = z.object({
     message: "Please select a payment method",
   }),
   provider: z.string().optional(),
-  pin: z.string().length(4, "PIN must be 4 digits").regex(/^\d+$/, "PIN must contain only digits"),
+  // pin: z.string().length(4, "PIN must be 4 digits").regex(/^\d+$/, "PIN must contain only digits"),
 })
 
 export const withdrawFundsSchema = z.object({

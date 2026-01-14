@@ -35,7 +35,6 @@ export interface WalletTransactionsResponse {
 
 export interface FundWalletRequest {
   amount: string;
-  pin: string;
   provider: string;
   method: "card" | "bank_transfer" | "virtual";
 }
@@ -51,10 +50,11 @@ export interface FundWalletResponse {
     provider: string;
     paymentDetails: {
       method: string;
-      accountNumber: string;
-      accountName: string;
-      bankName: string;
-      bankCode: string;
+      paymentUrl?: string;
+      accountNumber?: string;
+      accountName?: string;
+      bankName?: string;
+      bankCode?: string;
       expiresAt: string;
       reference: string;
     };
