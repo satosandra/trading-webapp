@@ -31,11 +31,22 @@ export default function Page() {
   const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
   const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
 
-  const allBanks = banks?.data?.map((bank) => ({
+ const allBanks = React.useMemo(() => {
+  if (!banks?.data) return [];
+  
+  const uniqueBanks = banks.data.reduce((acc, bank) => {
+    if (!acc.find(b => b.bankCode === bank.bankCode)) {
+      acc.push(bank);
+    }
+    return acc;
+  }, [] as typeof banks.data);
+  
+  return uniqueBanks.map((bank, index) => ({
     label: bank.name,
-    value: bank.id.toString(),
-    id: bank.code,
+    value: bank.bankCode,
+    id: `${bank.bankCode}-${index}`
   }));
+}, [banks]);
 
   const form = useForm<z.infer<typeof bankAccountRecord>>({
     resolver: zodResolver(bankAccountRecord),
