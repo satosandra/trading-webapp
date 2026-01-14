@@ -170,6 +170,6 @@ export const API_ENDPOINTS = {
   general: {
     checkUsernameAvailability: "/username-check",
     getVirtualAccountProviders: "/virtual-account-providers",
-    allBanks: "/banks",
+    allBanks: "/reference/banks",
   },
 };

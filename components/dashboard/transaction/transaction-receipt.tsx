@@ -9,10 +9,12 @@ export default function TransactionReceipt({
   receipt_header,
   receipt_type,
   fundingData,
+  withdrawData,
 }: {
   receipt_header: string;
   receipt_type: "deposit" | "withdrawal" | "giftcard" | "crypto" | "funding";
   fundingData?: any;
+  withdrawData?: any;
 }) {
   return (
     <div className="flex flex-col md:w-[500px] gap-2 md:gap-4 items-center justify-center">
@@ -24,7 +26,9 @@ export default function TransactionReceipt({
           {receipt_header}
         </h1>
         <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
-          {currencyFormatter(parseFloat(fundingData?.data?.amount || "0"))}
+           {currencyFormatter(
+            parseFloat(fundingData?.data?.amount || withdrawData?.data?.amount || "0")
+          )}
         </p>
       </div>
 
@@ -87,6 +91,29 @@ export default function TransactionReceipt({
         </div>
       )}
 
+      {receipt_type === "withdrawal" && withdrawData && (
+  <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+    <div className="grid grid-cols-2">
+      <p className="text-sm text-content dark:text-foreground/70">Destination Account</p>
+      <p className="text-sm text-foreground text-right">
+        {withdrawData.data.meta.accountName}
+      </p>
+    </div>
+    <div className="grid grid-cols-2">
+      <p className="text-sm text-content dark:text-foreground/70">Bank</p>
+      <p className="text-sm text-foreground text-right">
+        {withdrawData.data.meta.bankName}
+      </p>
+    </div>
+    <div className="grid grid-cols-2">
+      <p className="text-sm text-content dark:text-foreground/70">Account Number</p>
+      <p className="text-sm text-foreground text-right">
+        {withdrawData.data.meta.accountNumber}
+      </p>
+    </div>
+  </div>
+)}
+
       <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
@@ -127,9 +154,14 @@ export default function TransactionReceipt({
           <p className="text-sm text-content dark:text-foreground/70">
             Transaction ID
           </p>
-          <p className="text-sm text-foreground text-right">
+          <p className="text-sm text-foreground text-right break-all">
+            {fundingData?.data?.reference || 
+              withdrawData?.data?.reference || 
+              "N/A"}
+            </p>
+          {/* <p className="text-sm text-foreground text-right">
            {fundingData?.data?.reference || fundingData?.data?.paymentDetails?.reference || "N/A"}
-          </p>
+          </p> */}
         </div>
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
