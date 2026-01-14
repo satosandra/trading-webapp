@@ -16,7 +16,6 @@ import { fundWalletSchema } from "@/schemas/wallet";
 import { FaNairaSign } from "react-icons/fa6";
 import SubmitButton from "@/components/forms/submit-button";
 import { Label } from "@/components/ui/label";
-import TextInput from "@/components/forms/text-input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { MdAccountBalance } from "react-icons/md";
 import PaymentInstruction from "@/components/dashboard/transaction/payment-instruction";
@@ -30,15 +29,18 @@ import { popup } from "@/hooks/custom-toast";
 import OTPInput from "@/components/forms/otp-input";
 
 export default function Page() {
-  const [step, setStep] = useState<"amount" | "method" | "pin" | "status" | "receipt">(
+  // const [step, setStep] = useState<"amount" | "method" | "pin" | "status" | "receipt">(
+  //   "amount"
+  // );
+   const [step, setStep] = useState<"amount" | "method"  | "status" | "receipt">(
     "amount"
   );
   const [fundingData, setFundingData] = useState<FundWalletResponse | null>(null);
   const { mutateAsync: fundWallet, isPending: isFunding } = useFundWallet();
   const { isFetching: fetching, data: balance } = useGetWalletBalance();
   const [showInstruction, setShowInstruction] = useState(false);
-  const [pinAttempts, setPinAttempts] = useState(0);
-  const [isPinBlocked, setIsPinBlocked] = useState(false);
+ // const [pinAttempts, setPinAttempts] = useState(0);
+  //const [isPinBlocked, setIsPinBlocked] = useState(false);
   const [serviceCharge, setServiceCharge] = useState(0);
 
   const form = useForm<z.infer<typeof fundWalletSchema>>({
@@ -47,7 +49,7 @@ export default function Page() {
       amount: "",
       method: "bank_transfer",
       provider: "saveHaven",
-      pin: "",
+      //pin: "",
     },
     mode: "onChange",
   });
@@ -62,8 +64,15 @@ export default function Page() {
           const data = JSON.parse(pendingData);
           setFundingData(data);
           setServiceCharge(data.data.serviceCharge);
+
+          //Check if card payment or bank transfer 
+          if (data.data.paymentDetails.method === "card") {
+            setStep("status");
+            popup.info("Checking your payment status...");
+          } else {
           setShowInstruction(true);
           popup.info("You have a pending transaction. Please complete the payment.");
+          }
         } catch (error) {
          // Clear invalid data 
          localStorage.removeItem('pending_wallet_funding');
@@ -92,83 +101,85 @@ export default function Page() {
 
      const method = form.getValues("method");
 
-     if (method === "card") {
-       popup.info("Card payment coming soon!");
-       return;
-     }
+     const provider = method === "card" ? "flutterwave" : "saveHaven";
 
-      if (isPinBlocked) {
-      popup.error("Too many incorrect PIN attempts. Please verify your email to continue.");
-      return;
-     }
-
-     setStep("pin");
-
-    //  await fundWallet(
-    //   {
-    //    amount: formData.amount,
-    //    method: formData.method,
-    //    provider: formData.provider || "safeHaven",
-    //    pin: formData.pin
-    //   },
-    //   {
-    //    onSuccess: (data) => {
-    //     setFundingData(data);
-    //     setShowInstruction(true);
-    //    },
-    //    onError: (error: any) => {
-    //     popup.error(
-    //       error?.response?.data?.message || 
-    //       error?.message ||
-    //       "Failed to initialize payment"
-    //     );
-    //    },
-    //   }
-    //  );
-  };
-
-  const handlePinSubmission = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (isPinBlocked) {
-      popup.error("Too many incorrect Pin attempts. Please verify your email to continue.");
-      return;
-    }
-
-    const isValid = await form.trigger("pin");
-    if (!isValid) return;
-
-    const formData = form.getValues();
-
-    await fundWallet(
+     await fundWallet(
       {
         amount: formData.amount,
-        method: formData.method,
-        provider: formData.provider || "saveHaven",
-        pin: formData.pin,
+        method: method,
+        provider: provider,
       },
       {
         onSuccess: (data) => {
-        setFundingData(data);
-        setServiceCharge(data.data.serviceCharge);
-        setPinAttempts(0);
+          setFundingData(data);
+          setServiceCharge(data.data.serviceCharge);
 
-        // Store for recovery if app closes 
-        localStorage.setItem('pending_wallet_funding', data.data.reference);
-        localStorage.setItem('pending_wallet_data', JSON.stringify(data));
+          // recovery of app if app close 
+          localStorage.setItem('pending_wallet_funding', data.data.reference);
+          localStorage.setItem('pending_wallet_data', JSON.stringify(data));
 
-        setShowInstruction(true);
-      },
-      onError: (error: any) => {
-        popup.error(
-          error?.response?.data?.message || 
-          error?.message || 
-          "Failed to initialize payment"
-        );
-      },
+          // If card payment, open payment URL 
+          if (method === "card" && data.data.paymentDetails.paymentUrl) {
+            window.open(data.data.paymentDetails.paymentUrl, '_blank');
+            popup.success("Complete payment in the new window");
+            setStep("status");
+          } else {
+            setShowInstruction(true);
+          }
+        },
+        onError: (error: any) => {
+          popup.error(
+            error?.response?.data?.message ||
+            error?.response || 
+            "Failed to initialize payment"
+          );
+        },
       }
-    );
+     );
   };
+
+  // const handlePinSubmission = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+
+  //   if (isPinBlocked) {
+  //     popup.error("Too many incorrect Pin attempts. Please verify your email to continue.");
+  //     return;
+  //   }
+
+  //   const isValid = await form.trigger("pin");
+  //   if (!isValid) return;
+
+  //   const formData = form.getValues();
+
+  //   await fundWallet(
+  //     {
+  //       amount: formData.amount,
+  //       method: formData.method,
+  //       provider: formData.provider || "saveHaven",
+  //       pin: formData.pin,
+  //     },
+  //     {
+  //       onSuccess: (data) => {
+  //       setFundingData(data);
+  //       setServiceCharge(data.data.serviceCharge);
+  //       setPinAttempts(0);
+
+  //       // Store for recovery if app closes 
+  //       localStorage.setItem('pending_wallet_funding', data.data.reference);
+  //       localStorage.setItem('pending_wallet_data', JSON.stringify(data));
+
+  //       setShowInstruction(true);
+  //     },
+  //     onError: (error: any) => {
+  //       popup.error(
+  //         error?.response?.data?.message || 
+  //         error?.message || 
+  //         "Failed to initialize payment"
+  //       );
+  //     },
+  //     }
+  //   );
+  // };
 
   const handlePaymentMade = async () => {
     // Clear pending transaction when payment is confirmed 
@@ -339,81 +350,7 @@ export default function Page() {
             </form>
           )}
 
-          {step === "pin" && (  
-            <form
-              onSubmit={handlePinSubmission}
-              className="space-y-3 md:space-y-6 w-full"
-            >
-              <div>
-                <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
-                  Transaction Review
-                </h1>
-                <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
-                  Confirm your transaction
-                </p>
-              </div>
-
-              {/* Transaction Summary */}
-              <div className="w-full bg-card dark:bg-foreground/10 rounded-md p-4 space-y-2">
-                <div className="flex justify-between">
-                  <p className="text-content dark:text-white/70 text-sm">Amount</p>
-                  <p className="text-foreground font-semibold">
-                    {currencyFormatter(parseFloat(form.getValues("amount")) || 0)}
-                  </p>
-                </div>
-                <div className="flex justify-between">
-                  <p className="text-content dark:text-white/70 text-sm">Method</p>
-                  <p className="text-foreground font-semibold capitalize">
-                    {form.getValues("method").replace("_", " ")}
-                  </p>
-                </div>
-                <div className="flex justify-between">
-                  <p className="text-content dark:text-white/70 text-sm">Service Charge</p>
-                  <p className="text-foreground font-semibold">
-                      ₦{serviceCharge.toFixed(2)}
-                  </p>
-                </div>
-                <hr className="border-foreground/10" />
-                <div className="flex justify-between">
-                  <p className="text-content dark:text-white/70 text-sm font-semibold">Total You'll Receive</p>
-                  <p className="text-primary font-bold text-lg">
-                    {currencyFormatter(parseFloat(form.getValues("amount")) - serviceCharge)}
-                  </p>
-                </div>
-              </div>
-
-              {/* PIN Input */}
-              <FormField
-                control={form.control}
-                name="pin"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="pin"
-                    >
-                      Enter Your Transaction PIN
-                    </FormLabel>
-                    <FormControl>
-                      <OTPInput id="pin" {...field} />
-                    </FormControl>
-                    <p className="text-xs text-content dark:text-white/60 mt-1">
-                      Enter the 4-digit PIN you created during signup
-                    </p>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <SubmitButton
-                loading={isFunding || form.formState.isSubmitting}
-                loadingText={"Processing..."}
-                text="Confirm Payment"
-                disabled={(form.watch("pin") || "").length !== 4}
-              />
-            </form>
-          )}
-
+      
           {step === "status" && (
             <TransactionStatus
               text="Deposit received!"
