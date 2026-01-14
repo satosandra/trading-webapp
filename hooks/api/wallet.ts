@@ -10,6 +10,8 @@ import {
   WithdrawResponse,
   BeneficiariesResponse,
   Beneficiary,
+  WithdrawToBankResponse,
+  withdrawToBankRequest,
 } from "@/types/wallet";
 
 export const useGetWalletBalance = () => {
@@ -59,28 +61,25 @@ export const useWalletTransfer = () => {
 export const useWalletWithdraw = () => {
   const queryClient = useQueryClient();
   return useMutation<WithdrawResponse, unknown, WithdrawRequest>({
-    mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.wallet.withdraw, payload),
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.wallet.withdraw, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
+       queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
     },
   });
 };
 
 export const useWithdrawToBank = () => {
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (payload: {
-      bank_id: string;
-      account_number: string;
-      amount: string;
-      pin: string;
-    }) => apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
-    },
+  return useMutation<WithdrawToBankResponse, unknown, withdrawToBankRequest>({
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.wallet.withdrawToBank, payload),
+     onSuccess: () => {
+       queryClient.invalidateQueries({ queryKey: ["wallet-balance"] });
+     },
   });
 };
+
 
 export const useGetVirtualAccounts = () => {
   return useQuery<any>({

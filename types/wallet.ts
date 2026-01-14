@@ -70,17 +70,70 @@ export interface FundWalletResponse {
 
 export interface WithdrawRequest {
   amount: number;
-  bank_account_id: number;
+  bankAccountId: string;
+  provider?: string;
   pin: string;
-  narration?: string;
 }
 
 export interface WithdrawResponse {
+  success: boolean;
   message: string;
   data: {
-    transaction_reference: string;
+    sourceId: string;
+    reference: string;
+    amount: number;
+    direction: string;
+    type: string;
+    provider: string;
+    purpose: string;
     status: string;
+    meta: {
+      accountNumber: string;
+      accountName: string;
+      bankName: string;
+      bankCode: string;
+    };
+    _id: string;
+    createdAt: string;
+    updatedAt: string;
   };
+  timestamp: string;
+  path: string;
+}
+
+export interface withdrawToBankRequest {
+  amount: number;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+  pin: string;
+}
+
+
+export interface WithdrawToBankResponse {
+  success: boolean;
+  message: string;
+  data: {
+    sourceId: string;
+    reference: string;
+    amount: number;
+    direction: string;
+    type: string;
+    provider: string;
+    purpose: string;
+    status: string;
+    meta: {
+      accountName: string;
+      accountNumber: string;
+      bankName: string;
+      bankCode: string;
+    };
+    _id: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  timestamp: string;
+  path: string;
 }
 
 export interface Beneficiary {

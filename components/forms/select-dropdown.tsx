@@ -25,7 +25,7 @@ export default function SelectDropdown({
   id?: string;
   placeholder?: string;
   className?: string;
-  data: { id?: string | number; value: string; label: string }[];
+  data?: { id?: string | number; value: string; label: string }[]; // ← Make optional
   disabled?: boolean;
   value?: string;
   onChange?: (value: string) => void;
@@ -34,13 +34,22 @@ export default function SelectDropdown({
 }) {
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredData = React.useMemo(() => {
-    if (!allowSearch || !searchQuery) return data;
+  // const filteredData = React.useMemo(() => {
+  //   if (!allowSearch || !searchQuery) return data;
 
-    return data.filter((option) =>
-      option.label.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [data, searchQuery, allowSearch]);
+  //   return data.filter((option) =>
+  //     option.label.toLowerCase().includes(searchQuery.toLowerCase())
+  //   );
+  // }, [data, searchQuery, allowSearch]);
+
+  const filteredData = React.useMemo(() => {
+  if (!data) return []; 
+  if (!allowSearch || !searchQuery) return data;
+  return data.filter((option) =>
+    option.label.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+}, [data, searchQuery, allowSearch]);
+
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
@@ -85,8 +94,8 @@ export default function SelectDropdown({
               No results found.
             </div>
           ) : (
-            filteredData.map((option, index) => (
-              <SelectItem key={option.id || index} value={option.value}>
+             filteredData.map((option, index) => (
+              <SelectItem key={`${option.value}-${index}`} value={option.value}>
                 {option.label}
               </SelectItem>
             ))

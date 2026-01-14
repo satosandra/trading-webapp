@@ -24,14 +24,20 @@ export interface UsernameCheckResponse {
   };
 }
 
-export interface AllBanksResponse {
-  message: string;
-  data: Bank[];
+export interface Bank {
+  name: string;
+  alias: string[];
+  routingKey: string;
+  logoImage: string | null;
+  bankCode: string;
+  categoryId: string;
+  nubanCode: string;
 }
 
-export interface Bank {
-  id: string;
-  name: string;
-  code: string;
-  icon: string;
+export interface AllBanksResponse {
+  success: boolean;
+  message: string;
+  data: Bank[];
+  timestamp: string;
+  path: string;
 }
