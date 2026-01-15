@@ -22,8 +22,9 @@ export default function ReferralTable({
 }: {
   referrals: Referral[];
 }) {
-  if (referrals.length < 1)
-    return <EmptyTable message="No referrals to show" />;
+  if (!referrals || referrals.length === 0) {
+    return <EmptyTable message="No referrals yet. Share your referral code to start earning!" />;
+  }
 
   return (
     <div className="w-full overflow-x-auto">
@@ -39,30 +40,43 @@ export default function ReferralTable({
         </TableHeader>
         <TableBody>
           {referrals.map((referral) => (
-            <TableRow>
+            <TableRow key={referral._id}>
               <TableCell className="min-w-[200px] md:w-auto">
                 <div className="flex items-center gap-2">
                   <Image src="/rachel.png" height={50} width={50} alt="" />
                   <div>
                     <p className="text-sm text-foreground">
-                      {referral.referred.firstname} {referral.referred.lastname}
+                      {referral.refereeId.firstname.charAt(0)} {referral.refereeId.lastname.charAt(0)}
                     </p>
-                    <p className="text-xs text-content dark:text-white/70">
-                      @{referral.referred.username}
-                    </p>
+                    {referral.refereeId.username && (
+                      <p className="text-xs text-content dark:text-white/70">
+                        @{referral.refereeId.username}
+                      </p>
+                    )}
                   </div>
                 </div>
               </TableCell>
               <TableCell>
-                <Badge variant="default" className="bg-green-600">
-                  {referral.paid}
+                <Badge 
+                 variant="default" 
+                 className={
+                  referral.status === "paid"
+                  ? "bg-green-600"
+                  : "bg-yellow-600"
+                 }
+                 >
+                  {referral.status === "paid" ? "Paid" : "Pending"}
                 </Badge>
               </TableCell>
-              <TableCell>{referral.referred.email}</TableCell>
+              <TableCell>{referral.refereeId.email}</TableCell>
               <TableCell>
-                {new Date().toLocaleDateString(referral.referred.created_at)}
+                {new Date(referral.refereeId.createdAt).toLocaleDateString()}
               </TableCell>
-              <TableCell>{currencyFormatter(referral.amount)}</TableCell>
+              <TableCell>
+                {referral.status === "paid" 
+                  ? currencyFormatter(referral.bonusAmount || 5000)
+                  : "Pending"}
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>

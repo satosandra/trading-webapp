@@ -162,7 +162,8 @@ export const API_ENDPOINTS = {
   },
   referrals: {
     get: "/referrals",
-    getTerms: "/referral-terms",
+    getTerms: "/referrals/terms",
+    getUpline: "/referrals/upline",
   },
   leaderboard: {
     get: "/leaderboard",

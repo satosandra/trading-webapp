@@ -2,16 +2,35 @@
 
 import { Button } from "@/components/ui/button";
 import { MdOutlineContentCopy } from "react-icons/md";
-import React from "react";
+import React, { useState} from "react";
 import { FiUserPlus } from "react-icons/fi";
 import { popup } from "@/hooks/custom-toast";
+import { useAuthStore } from "@/context/auth";
+import { IoMdCheckmark } from "react-icons/io";
 
-export default function UserReferrralCode({
-  referralCode,
-}: {
-  referralCode?: string;
-}) {
-  return (
+export default function UserReferralCode() {
+  const { user } = useAuthStore();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+     if (!user?.refCode) {
+      popup.error("Referral code not available");
+      return;
+     }
+
+     try {
+      await navigator.clipboard.writeText(user.refCode);
+      setCopied(true);
+      popup.success("Referral code copied to clipboard!");
+
+      // Reset copied state after 2 seconds 
+      setTimeout(() => setCopied(false), 2000);
+     } catch (error) {
+      popup.error("Failed to copy referral code");
+     }
+  };
+
+   return (
     <div className="w-full min-h-[130px] bg-primary dark:bg-foreground space-y-2 md:space-y-3 rounded p-4">
       <FiUserPlus className="text-background font-semibold text-2xl md:text-3xl" />
       <div className="flex items-center justify-between gap-4">
@@ -23,28 +42,23 @@ export default function UserReferrralCode({
             Earn ₦ 5,000 for every friend you refer and makes a deposit.
           </p>
         </div>
-         <Button
+        <Button
           variant={"secondary"}
-          onClick={() => {
-           // navigator.clipboard.writeText(referralCode);
-            popup.success("Referral code copied to clipboard");
-          }}
-          className="rounded bg-white dark:bg-background"
+          onClick={handleCopy}
+          disabled={!user?.refCode}
+          className="rounded bg-white dark:bg-background min-w-[100px] transition-all"
         >
-          <MdOutlineContentCopy />
-          Referral Code 
+         {copied ? (
+          <>
+            <IoMdCheckmark className="text-green-600" />
+          </>
+         ): (
+          <>
+           <MdOutlineContentCopy />
+           {user?.refCode || "Loading..."}
+          </>
+         )}
         </Button>
-        {/* <Button
-          variant={"secondary"}
-          onClick={() => {
-            navigator.clipboard.writeText(referralCode);
-            popup.success("Referral code copied to clipboard");
-          }}
-          className="rounded bg-white dark:bg-background"
-        >
-          <MdOutlineContentCopy />
-          {referralCode}
-        </Button> */}
       </div>
     </div>
   );

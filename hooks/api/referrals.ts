@@ -1,21 +1,28 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiUtils } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/urls";
-import { ReferralsResponse, ReferralTermsResponse } from "@/types/referrals";
+import { 
+   ReferralsResponse, 
+   ReferralTermsResponse,
+   ReferralUplineResponse
+  } from "@/types/referrals";
 
-export const useGetReferrals = () =>
-  useQuery<ReferralsResponse>({
-    queryKey: ["referrals"],
-    queryFn: () => apiUtils.get(API_ENDPOINTS.referrals.get),
-  });
+export const useGetReferrals = () => 
+   useQuery<ReferralsResponse>({
+     queryKey: ["referrals"],
+     queryFn: () => apiUtils.get(API_ENDPOINTS.referrals.get),
+     refetchInterval: 30000, // Auth-refetch every 30 seconds for real-time updates 
+});
 
-export const useGetReferralTerms = (params?: Record<string, any>) => {
-  const queryString = params
-    ? `?${new URLSearchParams(params).toString()}`
-    : "";
-  return useQuery<ReferralTermsResponse>({
-    queryKey: ["referral-terms", params],
-    queryFn: () =>
-      apiUtils.get(`${API_ENDPOINTS.referrals.getTerms}${queryString}`),
-  });
-};
+
+export const useGetReferralTerms = () => 
+   useQuery<ReferralTermsResponse>({
+      queryKey: ["referral-terms"],
+      queryFn: () => apiUtils.get(API_ENDPOINTS.referrals.getTerms),
+});
+
+export const useGetReferralUpline = () => 
+  useQuery<ReferralUplineResponse>({
+    queryKey: ["referral-upline"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.referrals.getUpline),
+});
