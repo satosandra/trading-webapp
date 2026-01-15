@@ -3,21 +3,32 @@
 export interface TransactionItem {
   id: string | number;
   reference: string;
-  type: string;
   amount: number;
-  status: string;
-  created_at: string;
-  updated_at: string;
+  direction: "DEBIT" | "CREDIT";
+  type: string;
+  status: "success" | "processing" | "failed" | "pending";
+  purpose: string;
+  provider: string;
+  description: string;
+  balanceBefore: number;
+  balanceAfter: number;
+  createdAt: string;
+  updatedAt: string;
+  metadata?: Record<string, any>;
 }
 
 export interface TransactionListResponse {
+  success: boolean;
   message: string;
-  data: TransactionItem[];
-  meta: {
-    page: number;
-    per_page: number;
+  data: {
+    data: TransactionItem[];
     total: number;
+    page: number;
+    limit: number;
+    totalPage: number;
   };
+  timestamp: string;
+  path: string;
 }
 
 export interface TransactionDetailResponse {

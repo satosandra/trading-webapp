@@ -1,3 +1,5 @@
+import { TransactionItem } from "./transactions";
+
 export interface WalletBalanceResponse {
    success: boolean;
    message: string;
@@ -24,13 +26,17 @@ export interface WalletTransaction {
 }
 
 export interface WalletTransactionsResponse {
+  success: boolean;
   message: string;
-  data: WalletTransaction[];
-  meta: {
-    page: number;
-    per_page: number;
+  data: {
+    data: TransactionItem[];
     total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
   };
+  timestamp: string;
+  path: string;
 }
 
 export interface FundWalletRequest {

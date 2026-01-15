@@ -11,6 +11,7 @@ export interface User {
   gender: string;
   avatar?: string;
   country?: string;
+  refCode?: string;
   state?: string;
   status: string;
   email_verified: boolean;

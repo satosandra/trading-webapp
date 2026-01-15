@@ -37,7 +37,8 @@ export default function Page() {
         <LoadingComponent />
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
-          <TransactionTable transactions={transactions?.data!} />
+            <TransactionTable transactions={[]} />
+          {/* <TransactionTable transactions={transactions?.data!} /> */}
         </div>
       )}
 

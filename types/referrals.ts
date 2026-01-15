@@ -1,46 +1,78 @@
-// Types for referrals endpoints
-
 export interface Referral {
-  id: number;
-  amount: number;
-  paid: boolean;
-  created_at: string;
-  referred: {
-    id: number;
+  _id: string;
+  refereeId: {
+    _id: string;
     firstname: string;
     lastname: string;
     email: string;
-    created_at: string;
-    username: string;
+    username?: string;
+    status: string;
+    createdAt: string;
   };
-}
-
-{
+  referredId: string;
+  userType: string;
+  bonusAmount?: string;
+  status: "pending" | "paid";
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ReferralsResponse {
+  success: boolean;
   message: string;
   data: {
-    ref_code: string;
-    total_earnings: number;
-    total_referrals: number;
     referrals: Referral[];
+    totalReferralBonusEarned: number;
+  }[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
   };
+  timestamp: string;
+  path: string;
 }
 
+
 export interface ReferralTerm {
-  id: number;
+  _id: string;
   title: string;
   slug: string;
   body: string;
-  created_at: string;
+  createdAt: string;
+  updatedAt: string;
 }
+
 export interface ReferralTermsResponse {
+  success: boolean;
   message: string;
   data: ReferralTerm[];
-  meta: {
-    page: number;
-    per_page: number;
-    total: number;
+  timestamp: string;
+  path: string;
+}
+
+export interface ReferralUplineResponse {
+  success: boolean;
+  message: string;
+  data: {
+    _id: string;
+    refereeId: {
+      _id: string;
+      firstname: string;
+      lastname: string;
+      email: string;
+      status: string;
+      createdAt: string;
+    };
+    referredId: string;
+    userType: string;
+    bonusMilestones: any[];
+    createdAt: string;
+    updatedAt: string;
   };
+  timestamp: string;
+  path: string;
 }

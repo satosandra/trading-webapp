@@ -6,7 +6,7 @@ import PaginationComponent from "@/components/dashboard/tables/pagination";
 import TransactionTable from "@/components/dashboard/tables/transactions";
 import LoadingComponent from "@/components/loader";
 import { useGetLeaderboard } from "@/hooks/api/leaderboard";
-import { useGetWalletBalance } from "@/hooks/api/wallet";
+import { useGetWalletBalance, useGetWalletTransactions } from "@/hooks/api/wallet";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
@@ -14,6 +14,7 @@ import { FiArrowRightCircle } from "react-icons/fi";
 
 export default function Page() {
   const { isPending: loading, data: wallet } = useGetWalletBalance();
+  const { isPending: loadingTransactions, data: transactionsData } = useGetWalletTransactions({ limit: 5 });
   const { data: leaderboard } = useGetLeaderboard();
 
   const actions = [
@@ -118,11 +119,10 @@ export default function Page() {
           </Link>
         </div>
         <div className="w-full max-w-[92vw] overflow-x-auto">
-          {loading ? (
+          {loadingTransactions ? (
             <LoadingComponent />
           ) : (
-            <TransactionTable transactions={[]} />
-            // <TransactionTable transactions={wallet?.data.transactions! || []} />
+           <TransactionTable transactions={transactionsData?.data?.data || []} />
           )}
           {/* <PaginationComponent currentPage={} itemPerPage={} paginate={} totalItems={}/> */}
         </div>
