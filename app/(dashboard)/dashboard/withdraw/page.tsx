@@ -72,7 +72,8 @@ export default function Page() {
       amount: undefined,
       withdrawalType: "wallet",
       accountDetails: {
-        accountName: "ACCOUNT NAME",
+       // accountName: "ACCOUNT NAME",
+       accountName: "",
         accountNumber: "",
         bank: "",
       },
@@ -90,7 +91,7 @@ export default function Page() {
   const allBanks = React.useMemo(() => {
   if (!banksList?.data) return [];
   
-  // Remove duplicates by bankCode, keeping first occurrence
+
   const uniqueBanks = banksList.data.reduce((acc, bank) => {
     if (!acc.find(b => b.bankCode === bank.bankCode)) {
       acc.push(bank);
