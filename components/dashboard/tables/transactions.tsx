@@ -42,6 +42,7 @@ export default function TransactionTable({
   };
 
   return (
+    <>
     <div className="w-full overflow-x-auto">
       <Table className="min-w-[350px] rounded-md overflow-hidden">
         <TableHeader>
@@ -162,5 +163,7 @@ export default function TransactionTable({
         </TableBody>
       </Table>
     </div>
+    
+    </>
   );
 }
