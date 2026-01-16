@@ -19,8 +19,10 @@ import EmptyTable from "./empty-table";
 
 export default function ReferralTable({
   referrals,
+  totalReferralBonusEarned,
 }: {
   referrals: Referral[];
+  totalReferralBonusEarned: number;
 }) {
   if (!referrals || referrals.length === 0) {
     return <EmptyTable message="No referrals yet. Share your referral code to start earning!" />;
@@ -46,13 +48,8 @@ export default function ReferralTable({
                   <Image src="/rachel.png" height={50} width={50} alt="" />
                   <div>
                     <p className="text-sm text-foreground">
-                      {referral.refereeId.firstname.charAt(0)} {referral.refereeId.lastname.charAt(0)}
-                    </p>
-                    {referral.refereeId.username && (
-                      <p className="text-xs text-content dark:text-white/70">
-                        @{referral.refereeId.username}
-                      </p>
-                    )}
+                      {referral.referredId.firstname} {referral.referredId.lastname}
+                   </p>
                   </div>
                 </div>
               </TableCell>
@@ -65,17 +62,15 @@ export default function ReferralTable({
                   : "bg-yellow-600"
                  }
                  >
-                  {referral.status === "paid" ? "Paid" : "Pending"}
+                  {referral.referredId.status}
                 </Badge>
               </TableCell>
-              <TableCell>{referral.refereeId.email}</TableCell>
+              <TableCell>{referral.referredId.email}</TableCell>
               <TableCell>
-                {new Date(referral.refereeId.createdAt).toLocaleDateString()}
-              </TableCell>
+                 {new Date(referral.referredId.createdAt).toLocaleDateString()}
+               </TableCell>
               <TableCell>
-                {referral.status === "paid" 
-                  ? currencyFormatter(referral.bonusAmount || 5000)
-                  : "Pending"}
+                {currencyFormatter(referral.totalAmount)}
               </TableCell>
             </TableRow>
           ))}

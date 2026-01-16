@@ -1,18 +1,19 @@
 export interface Referral {
   _id: string;
-  refereeId: {
-    _id: string;
-    firstname: string;
-    lastname: string;
-    email: string;
-    username?: string;
-    status: string;
-    createdAt: string;
-  };
-  referredId: string;
+  referredId: {
+  _id: string;
+  firstname: string;
+  lastname: string;
+  email: string;
+  username?: string;
+  status: string;
+  createdAt: string;
+};
+refereeId: string;
   userType: string;
-  bonusAmount?: string;
-  status: "pending" | "paid";
+  bonusMilestones?: string;
+  totalAmount: number;
+  status: string;
   createdAt: string;
   updatedAt: string;
 }

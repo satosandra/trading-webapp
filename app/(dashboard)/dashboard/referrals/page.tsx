@@ -62,7 +62,10 @@ export default function Page() {
             {loading ? (
               <LoadingComponent />
             ) : (
-              <ReferralsTable referrals={referrals} />
+              <ReferralsTable 
+               referrals={referrals}
+               totalReferralBonusEarned={totalEarned}
+               />
             )}
           </div>
         </div>
