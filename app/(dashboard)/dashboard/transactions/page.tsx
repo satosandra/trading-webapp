@@ -11,9 +11,9 @@ import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
   const [showFilter, setShowFilter] = useState(false);
-  const { isPending: loading, data: transactions } = useGetWalletTransactions();
-
-  console.log(transactions);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+  const { isPending: loading, data: transactions } = useGetWalletTransactions({ page, limit });
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
@@ -37,7 +37,7 @@ export default function Page() {
         <LoadingComponent />
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
-            <TransactionTable transactions={[]} />
+            <TransactionTable transactions={transactions?.data?.data || []} />
           {/* <TransactionTable transactions={transactions?.data!} /> */}
         </div>
       )}

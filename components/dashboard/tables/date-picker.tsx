@@ -13,11 +13,15 @@ import {
 } from "@/components/ui/popover";
 import { CiCalendar } from "react-icons/ci";
 
-export function DatePicker() {
+export function DatePicker({
+  date, 
+  onDateChangeAction,
+}: {
+  date: Date | undefined;
+  onDateChangeAction: (date: Date | undefined) => void;
+}) {
   const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>(undefined);
-
-  return (
+   return (
     <div className="flex flex-col gap-3 w-full">
       {/* <Label htmlFor="date" className="px-1">
         Date of birth
@@ -38,8 +42,8 @@ export function DatePicker() {
             mode="single"
             selected={date}
             captionLayout="dropdown"
-            onSelect={(date) => {
-              setDate(date);
+            onSelect={(selectedDate) => {
+              onDateChangeAction(selectedDate);
               setOpen(false);
             }}
           />
@@ -48,3 +52,4 @@ export function DatePicker() {
     </div>
   );
 }
+
