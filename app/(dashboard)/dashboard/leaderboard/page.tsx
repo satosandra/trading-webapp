@@ -1,5 +1,6 @@
 "use client";
-
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import UserRank from "@/components/dashboard/leaderboard/user-rank";
 import UserStats from "@/components/dashboard/leaderboard/user-stats";
 import LeaderboardTable from "@/components/dashboard/tables/leaderboard";
@@ -7,8 +8,11 @@ import LoadingComponent from "@/components/loader";
 import { useGetLeaderboard, useGetUserRank } from "@/hooks/api/leaderboard";
 
 export default function Page() {
-  const { isPending: loading, data: leaderboard  } = useGetLeaderboard(50);
+  const [limit, setLimit] = useState(20);
+  const { isPending: loading, data: leaderboard  } = useGetLeaderboard(limit);
   const { data: userRank  } = useGetUserRank();
+
+  const hasMore = (leaderboard?.data?.entries?.length ?? 0) >= limit;
  
   return (
     <div className="p-4 md:p-6 lg:p-8 min-h-full">
@@ -40,6 +44,17 @@ export default function Page() {
             <div className="w-full max-w-[92vw] overflow-x-auto">
                <LeaderboardTable leaderboard={leaderboard?.data?.entries || []} />
             </div>
+          )}
+          {!loading && hasMore && (
+             <div className="p-4 flex justify-center border-t border-foreground/10">
+              <Button
+                onClick={() => setLimit(prev => prev + 20)}
+                variant="outline"
+                className="rounded-full"
+              >
+                Load More 
+              </Button>
+             </div>
           )}
         </div>
       </div>
