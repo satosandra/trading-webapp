@@ -4,15 +4,12 @@ import UserRank from "@/components/dashboard/leaderboard/user-rank";
 import UserStats from "@/components/dashboard/leaderboard/user-stats";
 import LeaderboardTable from "@/components/dashboard/tables/leaderboard";
 import LoadingComponent from "@/components/loader";
-import { useGetLeaderboard } from "@/hooks/api/leaderboard";
-import React from "react";
+import { useGetLeaderboard, useGetUserRank } from "@/hooks/api/leaderboard";
 
 export default function Page() {
-  const loading = false;
-  const leaderboard = null;
-  //const { isPending: loading, data: leaderboard } = useGetLeaderboard();
-  // console.log(leaderboard);
-
+  const { isPending: loading, data: leaderboard  } = useGetLeaderboard(50);
+  const { data: userRank  } = useGetUserRank();
+ 
   return (
     <div className="p-4 md:p-6 lg:p-8 min-h-full">
       {/* Leaderboard component */}
@@ -22,14 +19,12 @@ export default function Page() {
         </h1>
 
         <div className="max-w-[770px] w-full grid md:grid-cols-2 gap-4 md:gap-6 lg:gap-8">
-          <UserRank  />
-          {/* <UserRank rank={leaderboard?.meta?.me?.rank || 0} /> */}
+          <UserRank  rank={userRank?.data?.rank} />
            <UserStats
-          />
-          {/* <UserStats
-            tradeCount={leaderboard?.meta.me?.trade_count || 0}
-            tradedAmount={leaderboard?.meta.me?.total_trade_volume || 0}
-          /> */}
+             tradeCount={userRank?.data?.transactionCount || 0} 
+             tradedAmount={userRank?.data?.totalAmount || 0}
+             isRanked={userRank?.data?.ranked ?? false}
+            />
         </div>
 
         {/* Leaderboard table */}
@@ -43,8 +38,7 @@ export default function Page() {
             <LoadingComponent />
           ) : (
             <div className="w-full max-w-[92vw] overflow-x-auto">
-               <LeaderboardTable leaderboard={[]} />
-              {/* <LeaderboardTable leaderboard={leaderboard?.data || []} /> */}
+               <LeaderboardTable leaderboard={leaderboard?.data?.entries || []} />
             </div>
           )}
         </div>

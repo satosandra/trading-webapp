@@ -25,12 +25,15 @@ import {
 import SelectDropdown from "@/components/forms/select-dropdown";
 import Image from "next/image";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
+import { useGetGiftcardCategories, useGiftcardBreakdown, useGiftcardTrade } from "@/hooks/api/trades";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import { Button } from "@/components/ui/button";
 import { RiFolderUploadFill } from "react-icons/ri";
 import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
+import { popup } from "@/hooks/custom-toast";
+import { useUploadImages } from "@/hooks/api/upload";
 
 export default function Page() {
   const [step, setStep] = useState<
@@ -43,6 +46,11 @@ export default function Page() {
     | "receipt"
   >("details");
   const [showSummary, setShowSummary] = useState(false);
+  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("sell");
+  const [breakdown, setBreakdown] = useState<any>(null);
+  const [loadingBreakdown, setLoadingBreakdown] = useState(false);
+  const breakdownMutation = useGiftcardBreakdown();
+  const tradeMutation = useGiftcardTrade();
 
   const form = useForm<z.infer<typeof sellGiftcardSchema>>({
     resolver: zodResolver(sellGiftcardSchema),
@@ -61,24 +69,96 @@ export default function Page() {
         name: "",
         logo: "",
       },
+      amount: "",
       quantity: 1,
       type: "physical",
+      bankAccountId: "",
+      comment: "",
+      transactionPIN: "",
     },
     mode: "onChange",
   });
 
-  const countryOptions = [
-    { flag: "🇬🇧", name: "United Kingdom", id: "1234" },
-    { flag: "🇺🇸", name: "United States", id: "1235" },
-  ];
 
-  const providerOptions = [
-    { id: "123", logo: "/amazon.png", name: "Amazon" },
-    { id: "124", logo: "/amazon.png", name: "AMEX" },
-  ];
+  const countryOptions = React.useMemo(() => {
+     if (!categoriesData?.data) return [];
+     const countriesMap = new Map();
+
+     categoriesData.data.forEach(category => {
+       category.countries.forEach(country => {
+        if (!countriesMap.has(country._id)) {
+          countriesMap.set(country._id, {
+            id: country._id,
+            name: country.name,
+            flag: country.flag,
+            iso2: country.iso2,
+          });
+        }
+       });
+     });
+
+     return Array.from(countriesMap.values());
+  }, [categoriesData]);
+
+  // Filter providers based on selected country 
+  const providerOptions = React.useMemo(() => {
+    if (!categoriesData?.data) return [];
+    const selectedCountryId = form.watch("country")?.id;
+
+    if (!selectedCountryId) return [];
+
+    return categoriesData.data
+      .filter(category => 
+        category.countries.some(country => country._id === selectedCountryId)
+      )
+      .map(category => ({
+        id: category._id,
+        name: category.name,
+        logo: category.icon,
+      }));
+  }, [categoriesData, form.watch("country")]);
+
+  const fetchBreakdown = async () => {
+    const quantity = form.watch("quantity");
+    const amount = form.watch("amount");
+    const providerId = form.watch("provider")?.id;
+
+    console.log("Breakdown Request:", { // ADD THIS
+    giftCardId: providerId,
+    quantity: quantity?.toString(),
+    amount: amount,
+    tradeType: "sell"
+  });
+
+    if (!quantity || !amount || !providerId) return;
+
+    setLoadingBreakdown(true);
+    try {
+     const result = await breakdownMutation.mutateAsync({
+      giftCardId: providerId,
+      quantity: quantity.toString(),
+      amount: amount,
+      tradeType: "sell"
+     });
+     setBreakdown(result.data);
+    } catch (error) {
+    console.error("Breakdown Error:", error); 
+    } finally {
+      setLoadingBreakdown(false);
+    }
+  };
+
+  
+
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!breakdown) {
+      popup.error("Please get the rate first by clicking 'Get Rate' button");
+      return;
+    }
+
     setShowSummary(true);
   };
 
@@ -92,8 +172,57 @@ export default function Page() {
     setStep("transactionPIN");
   };
 
-  const handlePINSubmission = async () => {
-    setStep("status");
+
+  const convertFilesToBase64 = async (files: (File | string)[]): Promise<string[]> => {
+  const promises = files.map(async (file) => {
+    if (typeof file === 'string') {
+      // Already a URL/string
+      return file;
+    }
+    
+    // Convert File to base64 data URL
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  });
+  
+  return Promise.all(promises);
+};
+
+
+  const handlePINSubmission = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+
+
+    const formData = form.getValues();
+
+    try {
+      // Upload images 
+     const uploadedImageUrls = await convertFilesToBase64(formData.proof);
+
+      const result = await tradeMutation.mutateAsync({
+      giftCardId: formData.provider.id,
+      amount: formData.amount,
+      quantity: formData.quantity.toString(),
+      cardType: formData.type,
+      cards: uploadedImageUrls,
+      pin: formData.transactionPIN,
+      comment: formData.comment || "",
+      bankAccountId: formData.bankAccountId || "", 
+      });
+
+       console.log("Trade Result:", result);
+       setStep("status");
+    } catch (error: any) {
+    console.error("Trade submission error:", error);
+    const errorMessage = error?.response?.data?.message || 
+                         error?.message || 
+                         "Failed to submit giftcard. Please try again.";
+     popup.error(errorMessage);
+    }
   };
 
   const handleViewReceipt = async () => {
@@ -104,7 +233,7 @@ export default function Page() {
     <div className="p-4 md:p-6 lg:p-8 flex justify-center md:items-center h-full">
       <div className="w-full max-w-[370px]">
         <Form {...form}>
-          {step === "details" && (
+          {step === "details" && 
             <form
               onSubmit={initiateTransaction}
               className="space-y-4 md:space-y-6 w-full"
@@ -140,7 +269,7 @@ export default function Page() {
                         }}
                       >
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-                          <SelectValue placeholder="Select country" />
+                          <SelectValue placeholder={loadingCategories ? "Loading..." : "Select country"} />
                         </SelectTrigger>
                         <SelectContent className="bg-form-input dark:bg-content">
                           {countryOptions?.map((country, index) => (
@@ -148,12 +277,7 @@ export default function Page() {
                               key={country.id || index}
                               value={country.id}
                             >
-                              {/* <img
-                                src={country.icon}
-                                alt={country.name}
-                                className="w-[40px] h-[40px] mr-2 inline-block"
-                              /> */}
-                              {country.flag} &nbsp;
+                            <img src={country.flag} alt={country.name} className="w-5 h-4 inline-block mr-2" />
                               {country.name}
                             </SelectItem>
                           ))}
@@ -188,7 +312,7 @@ export default function Page() {
                         }}
                       >
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-                          <SelectValue placeholder="Select provider" />
+                          <SelectValue placeholder={loadingCategories ? "Loading..." : "Select provider"}  />
                         </SelectTrigger>
                         <SelectContent className="bg-form-input dark:bg-content">
                           {providerOptions?.map((provider, index) => (
@@ -216,6 +340,22 @@ export default function Page() {
                 )}
               />
 
+            <FormField
+              control={form.control}
+              name="amount"
+              render={({ field }) => (
+             <FormItem className="-space-y-1 w-full">
+              <FormLabel className="text-content dark:text-white/80 text-sm" htmlFor="amount">
+                Amount (USD)
+               </FormLabel>
+             <FormControl>
+               <TextInput type="text" id="amount" {...field} />
+             </FormControl>
+            <FormMessage />
+           </FormItem>
+           )}
+          />
+
               <FormField
                 control={form.control}
                 name="type"
@@ -232,7 +372,7 @@ export default function Page() {
                         id="type"
                         data={[
                           { id: 1, label: "Physical", value: "physical" },
-                          { id: 2, label: "Virtual", value: "virtual" },
+                          { id: 2, label: "E-code", value: "ecode" },
                         ]}
                         placeholder="Select type"
                       />
@@ -283,30 +423,42 @@ export default function Page() {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="quantity"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="quantity"
-                    >
-                      Quantity
-                    </FormLabel>
-                    <FormControl>
-                      <div>
-                        <TextInput type="number" id="quantity" {...field} />
+             <FormField 
+               control={form.control}
+               name='quantity'
+               render={({ field }) => (
+                 <FormItem className="-space-y-1 w-full">
+                   <FormLabel className="text-content dark:text-white/80 text-sm" htmlFor="quantity">
+                    Quantity 
+                   </FormLabel>
+                   <FormControl>
+                     <div className="space-y-2">
+                       <div className="flex gap-2">
+                        <TextInput
+                         type="number"
+                         id="quantity"
+                         {...field}
+                         className="flex-1"
+                         />
+                         <Button
+                           type="button"
+                           onClick={fetchBreakdown}
+                           disabled={loadingBreakdown || !form.watch("amount") || !form.watch("provider")?.id}
+                           className="h-[45px] px-4"
+                         >
+                          {loadingBreakdown ? "Loading..." : "Get Rate"}
+                         </Button>
+                       </div>
+                       {breakdown && (
                         <p className="text-xs text-foreground mt-1">
-                          1 USD = ₦ 1,533.40
+                          1 USD = ₦ {breakdown.rate?.toLocaleString() || "0"}
                         </p>
-                      </div>
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                       )}
+                     </div>
+                   </FormControl>
+                 </FormItem>
+               )}
+             /> 
 
               <SubmitButton
                 loading={form.formState.isSubmitting}
@@ -314,7 +466,7 @@ export default function Page() {
                 text="Next"
               />
             </form>
-          )}
+          }
 
           {step === "proof" && (
             <form
@@ -373,7 +525,10 @@ export default function Page() {
                 </p>
               </div>
               <form
-                onSubmit={handlePINSubmission}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handlePINSubmission();
+                }}
                 className="space-y-3 md:space-y-6 w-full"
               >
                 <FormField

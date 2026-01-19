@@ -130,12 +130,13 @@ export const API_ENDPOINTS = {
       markAsTransferred: "/crypto/:id/transfer",
     },
     giftcard: {
-      getCategories: "/giftcard/categories",
+      getCategories: "/giftcards/categories",
       getRates: "/giftcard/rates",
       getGiftcards: "/giftcard/list",
       getHottest: "/giftcard/hottest",
-      breakdown: "/giftcard/breakdown",
-      trade: "/giftcard/trade",
+      breakdown: "/giftcards/breakdown",
+      trade: "/giftcards/sell",
+      getGiftcardRates: "/giftcards/giftcard-rates",
     },
     flight: {
       getAirlines: "/flights/airlines",
@@ -167,6 +168,7 @@ export const API_ENDPOINTS = {
   },
   leaderboard: {
     get: "/leaderboard",
+    myRank: "/leaderboard/my-rank"
   },
   general: {
     checkUsernameAvailability: "/username-check",

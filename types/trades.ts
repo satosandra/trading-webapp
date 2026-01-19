@@ -80,10 +80,25 @@ export interface CryptoMarkTransferredRequest {
 
 // --- Giftcard ---
 export interface GiftcardCategory {
-  id: number;
+  _id: string;
+  providerId: string | null;
   name: string;
-  slug: string;
-  logo: string;
+  icon: string;
+  countries: Array<{
+    _id: string;
+    name: string;
+    iso2: string;
+    iso3: string;
+    flag: string;
+  }>;
+  isGlobal: boolean;
+  transactionType: string;
+  saleTerm: string;
+  saleActivated: boolean;
+  purchaseActivated: boolean;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 export interface GiftcardRate {
   id: number;
@@ -98,26 +113,28 @@ export interface Giftcard {
   rate: number;
 }
 export interface GiftcardBreakdownRequest {
-  card_id: number;
-  amount: number;
-  action: "buy" | "sell";
+ giftCardId: string;
+ quantity: string;
+ amount: string;
+ tradeType: "buy" | "sell";
 }
 export interface GiftcardBreakdownResponse {
-  message: string;
-  data: {
-    card_id: number;
-    amount: number;
-    fees: number;
-    total: number;
+   message: string;
+   data: {
     rate: number;
-    expires_at: string;
-  };
+    totalAmount: number;
+    amountInNaira: number;
+   };
 }
 export interface GiftcardTradeRequest {
-  card_id: number;
-  amount: number;
-  action: "buy" | "sell";
-  proof?: string;
+  giftCardId: string;
+  amount: string;
+  quantity: string;
+  cardType: "ecode" | "physical";
+  cards: string[];
+  pin: string;
+  comment?: string;
+  bankAccountId: string;
 }
 export interface GiftcardTradeResponse {
   message: string;
