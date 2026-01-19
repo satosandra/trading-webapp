@@ -56,13 +56,16 @@ export const sellGiftcardSchema = z.object({
     name: z.string(),
     id: z.string(),
   }),
-  type: z.enum(["physical", "virtual"]),
+  type: z.enum(["physical", "ecode"]),  
   category: z.object({
     name: z.string(),
     id: z.string(),
   }),
+  amount: z.string().min(1, "Amount is required"),  
   quantity: z.number().min(1, "Quantity must be at least 1"),
   transactionPIN: z.string(),
+  bankAccountId: z.string().min(1, "Bank account is required"),  
+  comment: z.string().optional(),  
   proof: z
     .array(
       z.union([
@@ -79,3 +82,6 @@ export const sellGiftcardSchema = z.object({
       message: "You can upload a maximum of 5 proof images",
     }),
 });
+
+
+ 

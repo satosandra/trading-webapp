@@ -12,43 +12,40 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { LeaderboardUser } from "@/types/leaderboard";
+import { LeaderboardEntry } from "@/types/leaderboard";
 import EmptyTable from "./empty-table";
 import { currencyFormatter } from "@/lib/utils";
 
 export default function LeaderboardTable({
   leaderboard,
 }: {
-  leaderboard: LeaderboardUser[];
+  leaderboard: LeaderboardEntry[];
 }) {
-  if (leaderboard.length < 1)
-    return <EmptyTable message="No leaderboard statistic available" />;
+   if (leaderboard.length < 1)
+     return <EmptyTable message="No leaderboard statistics available" />;
 
   return (
     <div className="w-full overflow-x-auto">
       <Table className="min-w-[350px] md:w-full">
         <TableHeader>
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
-            <TableHead>S/N</TableHead>
+            {/* <TableHead>S/N</TableHead> */}
+            <TableHead>Rank</TableHead>
             <TableHead>User</TableHead>
             <TableHead>Trades</TableHead>
             <TableHead>Volume traded</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {leaderboard.map((user, index) => (
-            <TableRow key={index}>
-              <TableCell>{index + 1}</TableCell>
+          {leaderboard.map((entry, index) => (
+            <TableRow key={entry.user.id}>
+              <TableCell>#{entry.rank}</TableCell>
               <TableCell>
-                {user.firstname} {user.lastname}
+                {entry.user.firstname} {entry.user.lastname}
               </TableCell>
+              <TableCell>{entry.transactionCount}</TableCell>
               <TableCell>
-                {user.crypto_amount +
-                  user.total_gift_card_amount +
-                  user.total_service_amount}
-              </TableCell>
-              <TableCell>
-                {currencyFormatter(user.total_trade_volume)}
+                {currencyFormatter(entry.totalAmount)}
               </TableCell>
             </TableRow>
           ))}

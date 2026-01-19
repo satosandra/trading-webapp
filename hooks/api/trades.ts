@@ -24,6 +24,7 @@ import {
   FlightBookResponse,
   CryptoNetworkResponse,
 } from "@/types/trades";
+import { string } from "zod";
 
 // --- CRYPTO HOOKS ---
 export const useFetchCrypto = () =>
@@ -66,11 +67,13 @@ export const useMarkCryptoAsTransferred = () =>
   });
 
 // --- GIFTCARD HOOKS ---
-export const useGetGiftcardCategories = () =>
-  useQuery<{ message: string; data: GiftcardCategory[] }>({
-    queryKey: ["giftcard-categories"],
-    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getCategories),
+export const useGetGiftcardCategories = (type?: "sell" | "buy") => {
+  const queryString = type ? `?type=${type}` : "";
+  return useQuery<{message: string; data: GiftcardCategory[]}>({
+    queryKey: ["giftcard-categories", type],
+    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getCategories}${queryString}`),
   });
+};
 
 export const useGetGiftcardRates = () =>
   useQuery<{ message: string; data: GiftcardRate[] }>({
@@ -101,6 +104,18 @@ export const useGiftcardTrade = () =>
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.trades.giftcard.trade, payload),
   });
+
+  // --- GET GIFT CARD RATES ---
+  export const useGetGiftcardRatesByType = (params?: { page?: number; limit?: number; type?: "buy" | "sell" }) => {
+     const queryString = params
+      ? `?${new URLSearchParams(params as any).toString()}`
+      : "?page=1&limit=10";
+
+      return useQuery<{ message: string; data: any[]}>({
+        queryKey: ["giftcard-rates-by-type", params],
+        queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getGiftcardRates}${queryString}`),
+      });
+  }
 
 // --- FLIGHT HOOKS ---
 export const useGetFlightAirlines = () =>
