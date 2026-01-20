@@ -111,12 +111,12 @@ export default function Page() {
     if (urls.length) setProofImageUrls(urls);
   }, [form]);
 
-  const assetOptions = cryptos?.data.map((crypto) => ({
-    id: crypto.id.toString(),
-    icon: crypto.icon,
-    name: crypto.name,
-    symbol: crypto.code,
-  }));
+  // const assetOptions = cryptos?.data.map((crypto) => ({
+  //   id: crypto.id.toString(),
+  //   icon: crypto.icon,
+  //   name: crypto.name,
+  //   symbol: crypto.code,
+  // }));
 
   const networkOptions = networks?.data?.map((network: CryptoNetwork) => ({
     id: network.id.toString(),
@@ -308,7 +308,7 @@ export default function Page() {
                       Choose Asset
                     </FormLabel>
                     <FormControl>
-                      <Select
+                      {/* <Select
                         value={field.value?.symbol}
                         onValueChange={(value) => {
                           const selected = assetOptions?.find(
@@ -336,7 +336,7 @@ export default function Page() {
                             </SelectItem>
                           ))}
                         </SelectContent>
-                      </Select>
+                      </Select> */}
                     </FormControl>
                     <FormMessage />
                   </FormItem>

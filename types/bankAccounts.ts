@@ -41,8 +41,49 @@ export interface AddBankAccountResponse {
   data: UserBankAccount;
 }
 
+export interface SavedBankAccount {
+  _id: string;
+  userId: string;
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+  bankName: string;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  avatar_url?: string;
+}
+
+export interface SaveBankAccountRequest {
+  bankCode: string;
+  accountNumber: string;
+  accountName: string;
+}
+
+export interface SaveBankAccountResponse {
+  success: boolean;
+  message: string;
+  data: SavedBankAccount[];
+  timestamp: string;
+  path: string;
+}
+
+export interface VerifyBankRequest {
+  bankCode: string;
+  accountNumber: string;
+}
+
+export interface VerifyBankResponse {
+  message: string;
+  data: {
+    accountNumber: string;
+    accountName: string;
+  };
+}
+
 export interface DeleteBankAccountRequest {
-  id: number;
+  id: string;
 }
 
 export interface DeleteBankAccountResponse {

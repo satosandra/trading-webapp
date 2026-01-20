@@ -48,39 +48,49 @@ export default function GiftcardTransactionSummary({
                 <p className="text-content dark:text-foreground">
                   you {transaction_type === "buy" ? "pay" : "receive"}
                 </p>
-                <p className="text-primary font-semibold">₦22,338,434.09</p>
+                <p className="text-primary font-semibold">
+                    ₦{form.watch("breakdown")?.totalNGN?.toLocaleString() || "0.00"}
+                </p>
               </div>
             </div>
 
-            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center gap-2">
+            <div className="w-full bg-background dark:bg-foreground/10 rounded  p-4 flex flex-col justify-center gap-2">
               <div className="grid grid-cols-2">
                 <p className="text-sm text-content dark:text-foreground/70">
                   Rate
                 </p>
                 <p className="text-sm text-foreground text-right">
-                  1 $ = ₦ 1,534.09
+                  1 $ = ₦ {form.watch("breakdown")?.rate?.toLocaleString() || "0.00"}
                 </p>
               </div>
-              <div className="grid grid-cols-2">
+              {/* <div className="grid grid-cols-2">
                 <p className="text-sm text-content dark:text-foreground/70">
                   Fee
                 </p>
                 <p className="text-sm text-foreground text-right">
-                  $0.4 (600.00)
+                 ₦{form.watch("breakdown")?.serviceCharge?.toLocaleString() || "0.00"} 
+                </p>
+              </div> */}
+              <div className="grid grid-cols-2">
+                <p className="text-sm text-content dark:text-foreground/70">
+                  Card Type 
+                </p>
+                <p className="text-sm text-foreground text-right">
+                  {form.watch("type") === "ecode" ? "E-code" : "Physical"}
                 </p>
               </div>
               <div className="grid grid-cols-2">
-                <p className="text-sm text-content dark:text-foreground/70">
-                  Quantity
-                </p>
-                <p className="text-sm text-foreground text-right">1</p>
+               <p className="text-sm text-content dark:text-foreground/70">
+                Quantity
+               </p>
+                <p className="text-sm text-foreground text-right">{form.watch("quantity") || "0"}</p>
               </div>
               <div className="grid grid-cols-2">
                 <p className="text-sm text-content dark:text-foreground/70">
                   Amount in ₦
                 </p>
                 <p className="text-sm text-foreground text-right">
-                  ₦22,338,434.09
+                    ₦{form.watch("breakdown")?.totalNGN?.toLocaleString() || "0.00"}
                 </p>
               </div>
             </div>

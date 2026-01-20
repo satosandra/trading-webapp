@@ -1,7 +1,7 @@
 import React from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { BiLoader, BiTrash } from "react-icons/bi";
-import { UserBankAccount } from "@/types/bankAccounts";
+import { SavedBankAccount, UserBankAccount } from "@/types/bankAccounts";
 import { useDeleteBankAccount } from "@/hooks/api/bankAccounts";
 import { popup } from "@/hooks/custom-toast";
 
@@ -9,7 +9,7 @@ export default function AddedBank({
   account,
   isEditMode,
 }: {
-  account: UserBankAccount;
+  account: SavedBankAccount;
   isEditMode?: boolean;
 }) {
   const { isPending: deleting, mutateAsync: deleteAccount } =
@@ -17,7 +17,7 @@ export default function AddedBank({
 
   const deleteBankAccount = async () => {
     await deleteAccount(
-      { id: account.id },
+      { id: account._id },
       {
         onSuccess: () => popup.success("Bank account deleted"),
         onError: (error: any) =>
@@ -35,16 +35,16 @@ export default function AddedBank({
       <Avatar className="h-[60px] w-[60px] aspect-square">
         <AvatarImage src={account.avatar_url} />
         <AvatarFallback className="text-2xl font-semibold bg-background text-foreground">
-          {account.account_name.split(" ")[0][0]}
-          {account.account_name.split(" ")[1][0]}
+            {account.accountName.split(" ")[0][0]}
+            {account.accountName.split(" ")[1]?.[0]}
         </AvatarFallback>
       </Avatar>
       <div className="flex-1">
         <h3 className="text-sm font-medium text-foreground">
-          {account.account_name}
+          {account.accountName}
         </h3>
         <p className="text-content/70 dark:text-foreground/70 text-sm font-medium">
-          {account.bank_name} | {account.account_number}
+          {account.bankName} | {account.accountNumber}
         </p>
       </div>
       {isEditMode && (

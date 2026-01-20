@@ -129,7 +129,7 @@ export default function LoginComponent() {
                   />
                 </FormControl>
                 <FormLabel htmlFor="remeberMe" className="text-sm cursor-pointer">
-                  Remeber me
+                  Remember me
                 </FormLabel>
               </FormItem>
             )}

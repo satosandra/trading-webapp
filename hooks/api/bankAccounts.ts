@@ -10,10 +10,15 @@ import {
   AddBankAccountResponse,
   DeleteBankAccountRequest,
   DeleteBankAccountResponse,
+  VerifyBankResponse,
+  SaveBankAccountResponse,
+  VerifyBankRequest,
+  SaveBankAccountRequest
 } from "@/types/bankAccounts";
 
+
 export const useGetUserBankAccounts = () => {
-  return useQuery<UserBankAccountsResponse>({
+  return useQuery<SaveBankAccountResponse>({
     queryKey: ["user-bank-accounts"],
     queryFn: () => apiUtils.get(API_ENDPOINTS.bankAccounts.get),
   });
@@ -35,6 +40,23 @@ export const useAddBankAccount = () => {
   const queryClient = useQueryClient();
   return useMutation<AddBankAccountResponse, unknown, AddBankAccountRequest>({
     mutationFn: (payload) =>
+      apiUtils.post(API_ENDPOINTS.bankAccounts.add, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["user-bank-accounts"] });
+    },
+  });
+};
+
+export const useVerifyBank = () => 
+   useMutation<VerifyBankResponse, unknown, VerifyBankRequest>({
+     mutationFn: (payload) => 
+      apiUtils.post(API_ENDPOINTS.bankAccounts.verify, payload),
+});
+
+export const useSaveBankAccount = () => {
+  const queryClient = useQueryClient();
+  return useMutation<SaveBankAccountResponse, unknown, SaveBankAccountRequest>({
+    mutationFn: (payload) => 
       apiUtils.post(API_ENDPOINTS.bankAccounts.add, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-bank-accounts"] });

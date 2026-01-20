@@ -25,7 +25,8 @@ import {
 import SelectDropdown from "@/components/forms/select-dropdown";
 import Image from "next/image";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
-import { useGetGiftcardCategories, useGiftcardBreakdown, useGiftcardTrade } from "@/hooks/api/trades";
+import { useGetGiftcardCategories, useGiftcardBreakdown, useGiftcardTrade, useGetGiftcardsByType } from "@/hooks/api/trades";
+import { useGetUserBankAccounts } from "@/hooks/api/bankAccounts";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import { Button } from "@/components/ui/button";
 import { RiFolderUploadFill } from "react-icons/ri";
@@ -46,7 +47,10 @@ export default function Page() {
     | "receipt"
   >("details");
   const [showSummary, setShowSummary] = useState(false);
+  const [giftcardData, setGiftcardData] = useState<any>(null);
   const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("sell");
+  const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("sell");
+  const { data: bankAccounts, isPending: loadingBankAccounts } = useGetUserBankAccounts();
   const [breakdown, setBreakdown] = useState<any>(null);
   const [loadingBreakdown, setLoadingBreakdown] = useState(false);
   const breakdownMutation = useGiftcardBreakdown();
@@ -121,28 +125,23 @@ export default function Page() {
   const fetchBreakdown = async () => {
     const quantity = form.watch("quantity");
     const amount = form.watch("amount");
-    const providerId = form.watch("provider")?.id;
+    const categoryId = form.watch("category")?.id;
 
-    console.log("Breakdown Request:", { // ADD THIS
-    giftCardId: providerId,
-    quantity: quantity?.toString(),
-    amount: amount,
-    tradeType: "sell"
-  });
-
-    if (!quantity || !amount || !providerId) return;
+    if (!quantity || !amount || !categoryId) return;
 
     setLoadingBreakdown(true);
     try {
-     const result = await breakdownMutation.mutateAsync({
-      giftCardId: providerId,
-      quantity: quantity.toString(),
-      amount: amount,
-      tradeType: "sell"
-     });
-     setBreakdown(result.data);
+      const result = await breakdownMutation.mutateAsync({
+        giftCardId: categoryId,
+        quantity: quantity.toString(),
+        amount: amount,
+        tradeType: "sell"
+      });
+      console.log("Breakdown result:", result);
+      setBreakdown(result.data);
+      form.setValue("breakdown", result.data)
     } catch (error) {
-    console.error("Breakdown Error:", error); 
+      console.error("Breakdown Error:", error);
     } finally {
       setLoadingBreakdown(false);
     }
@@ -204,7 +203,7 @@ export default function Page() {
      const uploadedImageUrls = await convertFilesToBase64(formData.proof);
 
       const result = await tradeMutation.mutateAsync({
-      giftCardId: formData.provider.id,
+      giftCardId: formData.category.id,
       amount: formData.amount,
       quantity: formData.quantity.toString(),
       cardType: formData.type,
@@ -215,6 +214,7 @@ export default function Page() {
       });
 
        console.log("Trade Result:", result);
+       setGiftcardData(result);
        setStep("status");
     } catch (error: any) {
     console.error("Trade submission error:", error);
@@ -383,46 +383,77 @@ export default function Page() {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="category"
-                    >
-                      Category
-                    </FormLabel>
-                    <FormControl>
-                      <div className="space-y-2">
-                        <SelectDropdown
-                          id="category"
-                          data={[
-                            {
-                              id: 1,
-                              label: "USA Amazon with no receipt ($25-50)",
-                              value: "usa25",
-                            },
-                            {
-                              id: 2,
-                              label: "USA Amazon with no receipt ($75-100)",
-                              value: "usa75",
-                            },
-                          ]}
-                          placeholder="Select category"
-                        />
-                        <p className="text-xs text-foreground mt-1">
-                          MIN ($25) - MAX ($500)
-                        </p>
-                      </div>
-                    </FormControl>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
+              <FormField 
+                 control={form.control}
+                 name="category"
+                 render={({ field }) => (
+                   <FormItem className="-space-y-1 w-full">
+                     <FormLabel className="text-content dark:text-white/80 text-sm" htmlFor="category">
+                        Category
+                     </FormLabel>
+                     <FormControl>
+                       <div className="space-y-2">
+                         <SelectDropdown 
+                           id="category"
+                           data={giftcardsData?.data?.map(card => ({
+                             id: card._id,
+                             label: card.name,
+                             value: card._id
+                           })) || []}
+                           placeholder={loadingGiftcards ? "Loading..." : "Select category"}
+                           value={field.value?.id}
+                           onChange={(value) => {
+                            const selected = giftcardsData?.data?.find(card => card._id === value);
+                            if (selected) {
+                              field.onChange({
+                                id: selected._id,
+                                name: selected.name 
+                              });
+                            }
+                           }}
+                         />
+                         {field.value?.id && giftcardsData?.data && (
+                          <p className="text-xs text-foreground mt-1">
+                             MIN  (${giftcardsData.data.find(c => c._id === field.value.id)?.sellMinAmount}) - 
+                             MAX (${giftcardsData.data.find(c => c._id === field.value.id)?.sellMaxAmount})
+                          </p>
+                         )}
+                       </div>
+                     </FormControl>
+                     <FormMessage />
+                   </FormItem>
+                 )}
               />
 
+              <FormField
+  control={form.control}
+  name="bankAccountId"
+  render={({ field }) => (
+    <FormItem className="-space-y-1 w-full">
+      <FormLabel
+        className="text-content dark:text-white/80 text-sm"
+        htmlFor="bankAccountId"
+      >
+        Bank Account
+      </FormLabel>
+      <FormControl>
+        <SelectDropdown
+          id="bankAccountId"
+          data={bankAccounts?.data?.map(account => ({
+            id: account._id,
+            label: `${account.bankName} - ${account.accountNumber}`,
+            value: account._id
+          })) || []}
+          placeholder={loadingBankAccounts ? "Loading..." : "Select bank account"}
+          value={field.value}
+          onChange={field.onChange}
+        />
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
              <FormField 
                control={form.control}
                name='quantity'
@@ -443,7 +474,7 @@ export default function Page() {
                          <Button
                            type="button"
                            onClick={fetchBreakdown}
-                           disabled={loadingBreakdown || !form.watch("amount") || !form.watch("provider")?.id}
+                           disabled={loadingBreakdown || !form.watch("amount") || !form.watch("category")?.id}
                            className="h-[45px] px-4"
                          >
                           {loadingBreakdown ? "Loading..." : "Get Rate"}
@@ -558,11 +589,17 @@ export default function Page() {
           )}
 
           {step === "status" && (
-            <TransactionStatus
-              text="Card received!"
-              subText="Your card has been received. Your payment will be sent to your bank immediately."
-              status="successful"
-              displayReceipt={handleViewReceipt}
+            <TransactionStatus 
+              text={giftcardData?.data?.transaction?.status === "pending" 
+                ? "Card Submitted!"
+                : "Card received!"}
+              subText={giftcardData?.data?.transaction?.status === "pending"
+                ? "Your card has been submitted for review. You'll be notified once it's approved."
+                : "Your card has been received. Your payment will be sent to your bank immediately."}
+              status={giftcardData?.data?.transaction?.status === "pending"
+                ? "pending"
+                : "successful"}
+                displayReceipt={handleViewReceipt}
             />
           )}
 
@@ -570,6 +607,7 @@ export default function Page() {
             <TransactionReceipt
               receipt_header="$250 AMAZON CARD"
               receipt_type="giftcard"
+              giftcardData={giftcardData}
             />
           )}
         </Form>{" "}
