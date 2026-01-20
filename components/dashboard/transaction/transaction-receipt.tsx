@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { currencyFormatter } from "@/lib/utils";
 import Image from "next/image";
@@ -10,12 +11,15 @@ export default function TransactionReceipt({
   receipt_type,
   fundingData,
   withdrawData,
+  giftcardData,
 }: {
   receipt_header: string;
   receipt_type: "deposit" | "withdrawal" | "giftcard" | "crypto" | "funding";
   fundingData?: any;
   withdrawData?: any;
+  giftcardData?: any;
 }) {
+
   return (
     <div className="flex flex-col md:w-[500px] gap-2 md:gap-4 items-center justify-center">
       <div className="h-[60px] w-[60px] bg-[#008000] text-white flex justify-center items-center rounded-full">
@@ -27,7 +31,11 @@ export default function TransactionReceipt({
         </h1>
         <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
            {currencyFormatter(
-            parseFloat(fundingData?.data?.amount || withdrawData?.data?.amount || "0")
+            parseFloat(
+              fundingData?.data?.amount || 
+              withdrawData?.data?.amount || 
+              giftcardData?.data?.breakdown?.totalAmount || 
+              "0")
           )}
         </p>
       </div>
@@ -57,20 +65,41 @@ export default function TransactionReceipt({
         </div>
       )}
 
-      {receipt_type === "giftcard" && (
-        <div className="bg-form-input dark:bg-foreground/10 p-2 md:p-4 rounded-md min-h-[70px] w-full flex justify-center gap-4 items-center">
-          <Image
-            src={"/amazon.png"}
-            height={40}
-            width={40}
-            alt=""
-            className=""
-          />
-          <p className="text-content dark:text-foreground font-medium">
-            USA Steam no receipt ($25-50)
+     {receipt_type === "giftcard" && giftcardData && (
+      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Rate</p>
+          <p className="text-sm text-foreground text-right">
+            1 $ ₦ {giftcardData?.data?.transaction?.rate?.toLocaleString() || "0"}
           </p>
         </div>
-      )}
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Service Charge</p>
+          <p className="text-sm text-foreground text-right">
+           ₦{giftcardData?.data?.breakdown?.serviceCharge?.toLocaleString() || "0"}  
+          </p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Quantity</p>
+          <p className="text-sm text-foreground text-right">
+            {giftcardData?.data?.transaction?.quantity || "0"}
+          </p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Card Type</p>
+          <p className="text-sm text-foreground text-right capitalize">
+            {giftcardData?.data?.transaction?.cardType || "N/A"}
+          </p>
+        </div>
+        <div className="grid grid-cols-2">
+          <p className="text-sm text-content dark:text-foreground/70">Total Amount</p>
+          <p className="text-sm text-foreground text-right">
+           ₦{giftcardData?.data?.breakdown?.totalAmount?.toLocaleString() || "0"}
+          </p>
+        </div>
+      </div>
+     )}
+   
 
       {receipt_type === "funding" && (
         <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">3
@@ -126,7 +155,11 @@ export default function TransactionReceipt({
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">Payment Method</p>
           <p className="text-sm text-foreground text-right capitalize">
-           {fundingData?.data?.paymentDetails?.method?.replace("-", " ") || "N/A"}
+          {fundingData?.data?.paymentDetails?.expiresAt 
+            ? new Date(fundingData.data.paymentDetails.expiresAt).toLocaleString()
+            : giftcardData?.data?.transaction?.createdAt
+            ? new Date(giftcardData.data.transaction.createdAt).toLocaleString()
+            : new Date().toLocaleString()}
           </p>
         </div>
         <div className="grid grid-cols-2">
@@ -134,7 +167,9 @@ export default function TransactionReceipt({
             Provider
           </p>
           <p className="text-sm text-foreground text-right">
-            {fundingData?.data?.provider || "N/A"}
+            {fundingData?.data?.provider || 
+             giftcardData?.data?.transaction?.meta?.giftCardName || 
+             "N/A"}
           </p>
         </div>
       </div>
@@ -157,18 +192,20 @@ export default function TransactionReceipt({
           <p className="text-sm text-foreground text-right break-all">
             {fundingData?.data?.reference || 
               withdrawData?.data?.reference || 
+              giftcardData?.data?.transaction?.reference || 
               "N/A"}
             </p>
-          {/* <p className="text-sm text-foreground text-right">
-           {fundingData?.data?.reference || fundingData?.data?.paymentDetails?.reference || "N/A"}
-          </p> */}
         </div>
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
             Date & Time
           </p>
           <p className="text-sm text-foreground text-right">
-           {new Date(fundingData.data.paymentDetails.expiresAt).toLocaleString()}
+           {fundingData?.data?.paymentDetails?.expiresAt 
+              ? new Date(fundingData.data.paymentDetails.expiresAt).toLocaleString()
+               : giftcardData?.data?.transaction?.createdAt
+               ? new Date(giftcardData.data.transaction.createdAt).toLocaleString()
+               : new Date().toLocaleString()}
           </p>
         </div>
       </div>

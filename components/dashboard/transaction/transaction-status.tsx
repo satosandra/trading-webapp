@@ -2,7 +2,6 @@
 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
-import React from "react";
 import { FaTimes } from "react-icons/fa";
 import { FaCheck } from "react-icons/fa6";
 import { LuLoaderCircle } from "react-icons/lu";

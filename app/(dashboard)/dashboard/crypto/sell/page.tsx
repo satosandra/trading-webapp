@@ -418,14 +418,14 @@ export default function Page() {
                   <RadioGroup defaultValue="comfortable">
                     {banks?.data.map((bank) => (
                       <div className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4">
-                        <RadioGroupItem
+                        {/* <RadioGroupItem
                           value={bank.account_number}
                           id={bank.id.toString()}
                           className=""
                         />
                         <Label htmlFor={bank.account_number} className="flex-1">
                           <AddedBank account={bank} />
-                        </Label>
+                        </Label> */}
                       </div>
                     ))}
                   </RadioGroup>

@@ -23,6 +23,7 @@ import {
   FlightBookRequest,
   FlightBookResponse,
   CryptoNetworkResponse,
+  GiftcardsByTypeResponse,
 } from "@/types/trades";
 import { string } from "zod";
 
@@ -86,6 +87,15 @@ export const useGetGiftcards = () =>
     queryKey: ["giftcards-all"],
     queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getGiftcards),
   });
+
+
+ export const useGetGiftcardsByType = (type?: "sell" | "buy") => {
+     const queryString = type ? `?type=${type}` : "";
+     return useQuery<GiftcardsByTypeResponse>({
+      queryKey: ["giftcards-by-type", type],
+      queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getGiftcards}${queryString}`),
+     });
+ };
 
 export const useGetHottestGiftcards = () =>
   useQuery<{ message: string; data: Giftcard[] }>({

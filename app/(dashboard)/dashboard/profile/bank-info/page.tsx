@@ -21,6 +21,8 @@ import {
   useGetUserBankAccounts,
   useVerifyBankAccount,
   useAddBankAccount,
+  useVerifyBank,
+  useSaveBankAccount,
 } from "@/hooks/api/bankAccounts";
 import { useGetBankList } from "@/hooks/api/general";
 import { popup } from "@/hooks/custom-toast";
@@ -28,10 +30,12 @@ import { popup } from "@/hooks/custom-toast";
 export default function Page() {
   const { isPending, data: bankAccounts, refetch } = useGetUserBankAccounts();
   const { data: banks } = useGetBankList();
-  const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
-  const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
+  const { isPending: verifying, mutateAsync: verify } = useVerifyBank();
+  const { isPending: adding, mutateAsync: addBank } = useSaveBankAccount();
+  // const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
+  // const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
 
- const allBanks = React.useMemo(() => {
+const allBanks = React.useMemo(() => {
   if (!banks?.data) return [];
   
   const uniqueBanks = banks.data.reduce((acc, bank) => {
@@ -87,12 +91,12 @@ export default function Page() {
 
     try {
       const response = await verify({
-        account_number: accNumber,
-        bank_id: bankId,
+        accountNumber: accNumber,
+        bankCode: bankId,
       });
 
       popup.success("Account found");
-      form.setValue("accountName", response?.data.account_name);
+      form.setValue("accountName", response?.data.accountName);
     } catch (error: any) {
       popup.error(
         error?.response?.data?.message ||
@@ -115,9 +119,9 @@ export default function Page() {
 
     try {
       await addBank({
-        account_number: data.accountNumber,
-        account_name: data.accountName,
-        bank_id: data.bank,
+       accountNumber: data.accountNumber,
+  accountName: data.accountName,
+  bankCode: data.bank,
       });
 
       popup.success("Bank account added successfully");
@@ -248,7 +252,7 @@ export default function Page() {
               </p>
             ) : (
               bankAccounts?.data.map((account) => (
-                <AddedBank key={account.id} account={account} isEditMode />
+                <AddedBank key={account._id} account={account} isEditMode />
               ))
             )}
           </>

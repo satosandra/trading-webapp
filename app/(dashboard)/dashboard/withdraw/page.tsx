@@ -196,16 +196,16 @@ export default function Page() {
 
   const handlePayoutDetails = async (value: string) => {
     const selectedPayoutAccount = bankAccounts?.data?.find(
-      (account) => account.account_number === value
+      (account) => account.accountNumber === value
     );
     if (!selectedPayoutAccount) return;
 
     
   form.setValue("withdrawalType", "wallet");
-  form.setValue("accountDetails.accountName", selectedPayoutAccount.account_name);
-  form.setValue("accountDetails.accountNumber", selectedPayoutAccount.account_number);
-  form.setValue("accountDetails.bank", selectedPayoutAccount.bank_id);
-  form.setValue("accountDetails.bankAccountId", selectedPayoutAccount.id.toString());
+  form.setValue("accountDetails.accountName", selectedPayoutAccount.accountName);
+  form.setValue("accountDetails.accountNumber", selectedPayoutAccount.accountNumber);
+  form.setValue("accountDetails.bank", selectedPayoutAccount.bankCode);
+  form.setValue("accountDetails.bankAccountId", selectedPayoutAccount._id.toString());
 
     setStep("transactionPIN");
   };
@@ -230,7 +230,7 @@ export default function Page() {
 
      const data = form.getValues();
       const selectedAccount = bankAccounts?.data?.find(
-       (acc) => acc.account_number === data.accountDetails.accountNumber
+       (acc) => acc.accountNumber === data.accountDetails.accountNumber
      );
 
      try {
@@ -516,16 +516,16 @@ export default function Page() {
                   >
                     {bankAccounts?.data.map((bank) => (
                       <div
-                        key={bank.id}
+                        key={bank._id}
                         className="flex flex-row-reverse items-center gap-3 bg-card dark:bg-foreground/10 pr-4"
                       >
                         <RadioGroupItem
-                          value={bank.account_number}
-                          id={bank.id.toString()}
+                          value={bank.accountNumber}
+                          id={bank._id.toString()}
                           className=""
                         />
                         <Label
-                          htmlFor={bank.id.toString()}
+                          htmlFor={bank._id.toString()}
                           className="flex-1 cursor-pointer"
                         >
                           <AddedBank account={bank} />

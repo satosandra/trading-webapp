@@ -66,6 +66,7 @@ export const sellGiftcardSchema = z.object({
   transactionPIN: z.string(),
   bankAccountId: z.string().min(1, "Bank account is required"),  
   comment: z.string().optional(),  
+  breakdown: z.any().optional(),
   proof: z
     .array(
       z.union([

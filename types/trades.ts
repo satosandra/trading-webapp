@@ -105,6 +105,55 @@ export interface GiftcardRate {
   name: string;
   rate: number;
 }
+
+export interface GiftcardByType {
+  _id: string;
+  countryId: {
+    _id: string;
+    name: string;
+    iso2: string;
+    currency: string;
+    flag: string;
+  };
+  categoryId: {
+    _id: string;
+    providerId: string | null;
+    name: string;
+    icon: string;
+  };
+  name: string;
+  type: "sell" | "buy";
+  sellRate: number;
+  sellMinAmount: number;
+  sellMaxAmount: number;
+  priceList: any[];
+  ngnPriceList: any[];
+  saleActivated: boolean;
+  purchaseActivated: boolean;
+  commissionType: string;
+  commissionValue: number;
+  isActive: boolean;
+  productId: string;
+  createdAt: string;
+  updatedAt: string;
+  _v: number;
+}
+
+export interface GiftcardsByTypeResponse {
+  success: boolean;
+  message: string;
+  data: GiftcardByType[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+  timestamp: string;
+  path: string;
+}
 export interface Giftcard {
   id: number;
   name: string;
