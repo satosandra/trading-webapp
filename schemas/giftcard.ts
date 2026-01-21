@@ -26,6 +26,8 @@ export const buyGiftcardSchema = z.object({
     name: z.string(),
     id: z.string(),
   }),
+  amount: z.string().min(1, "Amount is required"),
+  breakdown: z.any().optional(),
   quantity: z.number().min(1, "Quantity must be at least 1"),
   transactionPIN: z.string(),
   proof: z

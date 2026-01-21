@@ -24,6 +24,8 @@ import {
   FlightBookResponse,
   CryptoNetworkResponse,
   GiftcardsByTypeResponse,
+  BuyGiftcardRequest,
+  BuyGiftcardResponse,
 } from "@/types/trades";
 import { string } from "zod";
 
@@ -108,6 +110,12 @@ export const useGiftcardBreakdown = () =>
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.trades.giftcard.breakdown, payload),
   });
+
+  export const useBuyGiftcard = () => 
+     useMutation<BuyGiftcardResponse, unknown, BuyGiftcardRequest>({
+       mutationFn: (payload) => 
+        apiUtils.post(API_ENDPOINTS.trades.giftcard.buy, payload),
+ });
 
 export const useGiftcardTrade = () =>
   useMutation<GiftcardTradeResponse, unknown, GiftcardTradeRequest>({

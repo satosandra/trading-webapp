@@ -24,7 +24,7 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Trade giftcard
           </h2>
-          <SearchTable placeholder="Search transaction history" />
+          {/* <SearchTable placeholder="Search transaction history" /> */}
         </div>
 
         <div className="grid grid-cols-2 md:flex gap-2">
@@ -42,12 +42,12 @@ export default function Page() {
             Sell giftcard
           </Button>
 
-          {/* <Button
+          <Button
             onClick={() => setShowFilter(true)}
             className="h-[40px] w-[40px] flex justify-center rounded items-center"
           >
             <IoFilterSharp className="text-2xl" />
-          </Button> */}
+          </Button>
         </div>
       </div>
 
@@ -63,8 +63,24 @@ export default function Page() {
         <LoadingComponent />
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
-          <TransactionTable transactions={[]} />
-          {/* <TransactionTable transactions={giftcardTransactions?.data!} /> */}
+        <TransactionTable 
+          transactions={giftcardTransactions?.data?.map(tx => ({
+          id: tx._id,
+          reference: tx.reference,
+          amount: tx.payableAmount,
+          direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT",
+          type: `giftcard_${tx.tradeType}`,
+          status: tx.status === "approved" ? "success" : tx.status === "rejected" ? "failed" : tx.status,
+          purpose: tx.tradeType,
+          provider: tx.giftCardId?.name || "Unknown",  
+          description: `${tx.quantity}x ${tx.giftCardId?.name || "Giftcard"} ${tx.cardType}`, 
+          balanceBefore: 0,
+          balanceAfter: 0,
+          createdAt: tx.createdAt,
+          updatedAt: tx.updatedAt,
+          metadata: tx.meta
+         })) || []} 
+        />
         </div>
       )}
 

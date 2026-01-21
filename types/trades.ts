@@ -194,6 +194,70 @@ export interface GiftcardTradeResponse {
   };
 }
 
+export interface BuyGiftcardRequest {
+  giftCardId: string;
+  amount: string;
+  quantity: string;
+  pin: string;
+}
+
+export interface BuyGiftcardResponse {
+  message: string;
+  data: {
+    id: string;
+    reference: string;
+    trade_type: "buy";
+    card_type: "virtual" | "physical";
+    card: string | null;
+    pin: string | null;
+    comment: string;
+    amount: number;
+    quantity: number;
+    service_charge: number;
+    rate: number;
+    payable_amount: number;
+    group_tag: string;
+    status: "approved" | "pending" | "rejected";
+    bank_name: string | null;
+    account_name: string | null;
+    account_number: string | null;
+    review_note: string | null;
+    review_rate: number | null;
+    review_amount: number | null;
+    review_proof: string | null;
+    created_at: string;
+    gift_card: {
+      id: number;
+      country_id: number;
+      product_id: number;
+      name: string;
+      logo: string;
+      denomination_type: string;
+      currency: string;
+      sender_fee: number;
+      min_amount: number | null;
+      max_amount: number | null;
+      min_amount_ngn: number | null;
+      max_amount_ngn: number | null;
+      price_list: number[];
+      ngn_price_list: number[];
+      mapped_price_list: Record<string, number>;
+      status: string;
+      created_at: string;
+      category: {
+        id: number;
+        name: string;
+        icon: string;
+        sale_term: string | null;
+        purchase_term: string;
+        sale_activated: boolean;
+        purchase_activated: boolean;
+        created_at: string;
+      };
+    };
+  };
+}
+
 // --- Flight ---
 export interface FlightAirline {
   code: string;

@@ -41,3 +41,20 @@ export interface AllBanksResponse {
   timestamp: string;
   path: string;
 }
+
+
+export interface Country {
+  _id: string;
+  id: number;
+  name: string;
+  iso2: string;
+  iso3: string;
+  flag: string;
+  emoji: string;
+  region: string;
+}
+
+export interface AllCountriesResponse {
+  message: string;
+  data: Country[];
+}

@@ -136,6 +136,7 @@ export const API_ENDPOINTS = {
       getHottest: "/giftcard/hottest",
       breakdown: "/giftcards/breakdown",
       trade: "/giftcards/sell",
+      buy: "/giftcards/buy",
       getGiftcardRates: "/giftcards/giftcard-rates",
     },
     flight: {
@@ -155,6 +156,7 @@ export const API_ENDPOINTS = {
     giftcard: {
       get: "/giftcard-transactions",
       getDetails: "/giftcard-transactions/:id",
+      getStats: "/giftcard-transactions/stats"
     },
     services: {
       get: "/transactions/services",
@@ -174,5 +176,6 @@ export const API_ENDPOINTS = {
     checkUsernameAvailability: "/username-check",
     getVirtualAccountProviders: "/virtual-account-providers",
     allBanks: "/reference/banks",
+    allCountries: "/reference/countries"
   },
 };
