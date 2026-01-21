@@ -99,23 +99,24 @@ export default function Page() {
   }, [countriesData]);
 
   // Filter providers based on selected country 
- const providerOptions = React.useMemo(() => {
-   if (!categoriesData?.data) return [];
   const selectedCountryId = form.watch("country")?.id;
 
-  if (!selectedCountryId) return [];
+const providerOptions = React.useMemo(() => {
+  if (!categoriesData?.data || !selectedCountryId) return [];
 
-  // Filter categories that have the selected country
   return categoriesData.data
     .filter(category => 
+      // Show global categories OR categories with matching country
+      category.isGlobal || 
       category.countries.some(country => country._id === selectedCountryId)
     )
     .map(category => ({
       id: category._id,
       name: category.name,
-      logo: category.icon,
+      logo: category.icon 
     }));
- }, [categoriesData, form.watch("country")]);
+}, [categoriesData, selectedCountryId]);
+
 
   const fetchBreakdown = async () => {
     const quantity = form.watch("quantity");
@@ -315,16 +316,22 @@ export default function Page() {
                               key={provider.id || index}
                               value={provider.id}
                             >
-                              <Image
-                                src={provider.logo}
-                                alt={provider.name}
-                                className="w-[40px] h-[40px] mr-2 inline-block"
-                                height={40}
-                                width={40}
-                              />
-
-                              {provider.name}
-                            </SelectItem>
+                            {provider.logo && (provider.logo.startsWith('http') || provider.logo.startsWith('/')) ? (
+                            <Image
+                              src={provider.logo}
+                              alt={provider.name}
+                             className="w-[40px] h-[40px] mr-2 inline-block"
+                             height={40}
+                             width={40}
+                           />
+                          ) : (
+                          <div className="w-[40px] h-[40px] mr-2 inline-block 
+                          bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+                           <span className="text-2xl">{provider.logo || provider.name.charAt(0)}</span>
+                         </div>
+                         )}
+                          {provider.name}
+                         </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>

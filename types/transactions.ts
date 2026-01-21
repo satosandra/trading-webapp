@@ -105,3 +105,44 @@ export interface GiftcardsStatsResponse {
   timestamp: string;
   path: string;
 }
+
+export interface GiftcardTransactionDetailRespsonse {
+  success: boolean;
+  message: string;
+  data: {
+    _id: string;
+    giftCardId: string;
+    userId: string;
+    reference: string;
+    tradeType: "sell" | "buy";
+    cardType: "physical" | "ecode" | "virtual";
+    cards: string[];
+    comment: string;
+    bankAccountId: string;
+    amount: number;
+    quantity: number;
+    serviceCharge: number;
+    rate: number;
+    payableAmount: number;
+    balanceBefore: number;
+    balanceAfter: number;
+    groupTag: string;
+    status: "pending" | "approved" | "rejected";
+    preorder: boolean;
+    bankCode: string;
+    accountName: string;
+    accountNumber: string;
+    originalRate: number;
+    originalAmount: number;
+    meta: {
+      cardImages: string[];
+      giftCardName: string;
+      giftCardCurrency: string;
+    };
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
+  };
+  timestamp: string;
+  path: string;
+}

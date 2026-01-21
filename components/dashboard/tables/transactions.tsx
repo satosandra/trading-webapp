@@ -19,8 +19,10 @@ import { cn, currencyFormatter } from "@/lib/utils";
 
 export default function TransactionTable({
   transactions,
+  onRowClick,
 }: {
   transactions: TransactionItem[];
+  onRowClick?: (reference: string) => void;
 }) {
   if (transactions.length < 1)
     return <EmptyTable message="No recent transactions" />;
@@ -57,7 +59,11 @@ export default function TransactionTable({
         </TableHeader>
         <TableBody>
           {transactions.map((transaction) => 
-            <TableRow key={transaction.id}>
+            <TableRow 
+              key={transaction.id}
+              onClick={() => onRowClick?.(transaction.reference)}
+              className="cursor-pointer hover:bg-muted/50"
+              >
               <TableCell className="min-w-[200px]">
                  <div className="flex items-center gap-2">
                 <div className={cn(

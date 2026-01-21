@@ -155,7 +155,7 @@ export const API_ENDPOINTS = {
     },
     giftcard: {
       get: "/giftcard-transactions",
-      getDetails: "/giftcard-transactions/:id",
+      getDetails: "/giftcard-transactions/:reference",
       getStats: "/giftcard-transactions/stats"
     },
     services: {

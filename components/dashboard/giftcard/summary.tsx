@@ -38,20 +38,26 @@ export default function GiftcardTransactionSummary({
             <div className="w-full bg-background dark:bg-foreground/10 rounded md:min-h-[400px] p-4 flex flex-col justify-center text-center space-y-4 md:space-y-6 items-center">
               {/* Crypto */}
               <div className="flex justify-center items-center flex-col">
-                <Image
-                  src={form.watch("provider").logo}
-                  height={80}
-                  width={80}
-                  alt=""
-                  className="mb-4"
-                />
-                <p className="text-content dark:text-foreground">
-                  you {transaction_type === "buy" ? "pay" : "receive"}
-                </p>
-                <p className="text-primary font-semibold">
-                    ₦{form.watch("breakdown")?.totalNGN?.toLocaleString() || "0.00"}
-                </p>
-              </div>
+  {form.watch("provider").logo && (form.watch("provider").logo.startsWith('http') || form.watch("provider").logo.startsWith('/')) ? (
+    <Image
+      src={form.watch("provider").logo}
+      height={80}
+      width={80}
+      alt=""
+      className="mb-4"
+    />
+  ) : (
+    <div className="w-20 h-20 mb-4 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
+      <span className="text-4xl">{form.watch("provider").logo || "🎁"}</span>
+    </div>
+  )}
+  <p className="text-content dark:text-foreground">
+    you {transaction_type === "buy" ? "pay" : "receive"}
+  </p>
+  <p className="text-primary font-semibold">
+    ₦{form.watch("breakdown")?.totalNGN?.toLocaleString() || "0.00"}
+  </p>
+</div>
             </div>
 
             <div className="w-full bg-background dark:bg-foreground/10 rounded  p-4 flex flex-col justify-center gap-2">
