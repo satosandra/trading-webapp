@@ -27,6 +27,7 @@ import Image from "next/image";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
 import { useGetGiftcardCategories, useGiftcardBreakdown, useGiftcardTrade, useGetGiftcardsByType } from "@/hooks/api/trades";
 import { useGetUserBankAccounts } from "@/hooks/api/bankAccounts";
+import { useGetAllCountries } from "@/hooks/api/general";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import { Button } from "@/components/ui/button";
 import { RiFolderUploadFill } from "react-icons/ri";
@@ -48,7 +49,9 @@ export default function Page() {
   >("details");
   const [showSummary, setShowSummary] = useState(false);
   const [giftcardData, setGiftcardData] = useState<any>(null);
+  const { data: countriesData, isPending: loadingCountries } = useGetAllCountries();
   const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("sell");
+  //const { data: countriesData, isPending: loadingCategories } = useGetAllCountries();
   const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("sell");
   const { data: bankAccounts, isPending: loadingBankAccounts } = useGetUserBankAccounts();
   const [breakdown, setBreakdown] = useState<any>(null);
@@ -85,42 +88,34 @@ export default function Page() {
 
 
   const countryOptions = React.useMemo(() => {
-     if (!categoriesData?.data) return [];
-     const countriesMap = new Map();
+    if (!countriesData?.data) return [];
 
-     categoriesData.data.forEach(category => {
-       category.countries.forEach(country => {
-        if (!countriesMap.has(country._id)) {
-          countriesMap.set(country._id, {
-            id: country._id,
-            name: country.name,
-            flag: country.flag,
-            iso2: country.iso2,
-          });
-        }
-       });
-     });
-
-     return Array.from(countriesMap.values());
-  }, [categoriesData]);
+    return countriesData.data.map(country => ({
+      id: country._id,
+      name: country.name,
+      flag: country.flag,
+      iso2: country.iso2,
+    }));
+  }, [countriesData]);
 
   // Filter providers based on selected country 
-  const providerOptions = React.useMemo(() => {
-    if (!categoriesData?.data) return [];
-    const selectedCountryId = form.watch("country")?.id;
+ const providerOptions = React.useMemo(() => {
+   if (!categoriesData?.data) return [];
+  const selectedCountryId = form.watch("country")?.id;
 
-    if (!selectedCountryId) return [];
+  if (!selectedCountryId) return [];
 
-    return categoriesData.data
-      .filter(category => 
-        category.countries.some(country => country._id === selectedCountryId)
-      )
-      .map(category => ({
-        id: category._id,
-        name: category.name,
-        logo: category.icon,
-      }));
-  }, [categoriesData, form.watch("country")]);
+  // Filter categories that have the selected country
+  return categoriesData.data
+    .filter(category => 
+      category.countries.some(country => country._id === selectedCountryId)
+    )
+    .map(category => ({
+      id: category._id,
+      name: category.name,
+      logo: category.icon,
+    }));
+ }, [categoriesData, form.watch("country")]);
 
   const fetchBreakdown = async () => {
     const quantity = form.watch("quantity");
@@ -269,7 +264,7 @@ export default function Page() {
                         }}
                       >
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-                          <SelectValue placeholder={loadingCategories ? "Loading..." : "Select country"} />
+                          <SelectValue placeholder={loadingCountries ? "Loading..." : "Select country"} />
                         </SelectTrigger>
                         <SelectContent className="bg-form-input dark:bg-content">
                           {countryOptions?.map((country, index) => (

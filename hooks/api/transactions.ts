@@ -4,6 +4,8 @@ import { API_ENDPOINTS } from "@/lib/urls";
 import {
   TransactionListResponse,
   TransactionDetailResponse,
+  GiftcardTransactionListResponse,
+  GiftcardsStatsResponse,
 } from "@/types/transactions";
 
 // --- CRYPTO ---
@@ -29,15 +31,16 @@ export const useCryptoTransactionDetails = (id: string | number) =>
 
 // --- GIFTCARD ---
 export const useGiftcardTransactions = (params?: Record<string, any>) => {
-  const queryString = params
-    ? `?${new URLSearchParams(params).toString()}`
+  const queryString = params 
+    ? `?${new URLSearchParams(params).toString}`
     : "";
-  return useQuery<TransactionListResponse>({
-    queryKey: ["transactions-giftcard", params],
-    queryFn: () =>
+  return useQuery<GiftcardTransactionListResponse>({
+    queryKey: ["transaction-giftcard", params],
+    queryFn: () => 
       apiUtils.get(`${API_ENDPOINTS.transactions.giftcard.get}${queryString}`),
   });
 };
+
 export const useGiftcardTransactionDetails = (id: string | number) =>
   useQuery<TransactionDetailResponse>({
     queryKey: ["transactions-giftcard", id],
@@ -47,6 +50,14 @@ export const useGiftcardTransactionDetails = (id: string | number) =>
       }),
     enabled: !!id,
   });
+
+  export const useGiftcardStats = () => {
+   return useQuery<GiftcardsStatsResponse>({
+      queryKey: ["giftcard-stats"],
+      queryFn: () => 
+        apiUtils.get(API_ENDPOINTS.transactions.giftcard.getStats)
+    });
+  }
 
 // --- SERVICES ---
 export const useServicesTransactions = (params?: Record<string, any>) => {

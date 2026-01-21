@@ -5,6 +5,7 @@ import {
   VirtualAccountProvidersResponse,
   UsernameCheckResponse,
   AllBanksResponse,
+  AllCountriesResponse
 } from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
@@ -31,3 +32,10 @@ export const useGetBankList = () =>
     queryKey: ["all-banks"],
     queryFn: () => apiUtils.get(API_ENDPOINTS.general.allBanks),
 });
+
+export const useGetAllCountries = () => 
+  useQuery<AllCountriesResponse>({
+    queryKey: ["all-countries"],
+    queryFn: () => apiUtils.get(`${API_ENDPOINTS.general.allCountries}?page=1&limit=300`),
+  });
+  

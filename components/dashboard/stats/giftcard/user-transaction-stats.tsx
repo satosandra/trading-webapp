@@ -1,6 +1,9 @@
 import React from "react";
+import { useGiftcardStats } from "@/hooks/api/transactions";
+import { currencyFormatter } from "@/lib/utils";
 
 export default function UserTransactionStats() {
+  const { data: stats, isPending } = useGiftcardStats();
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
       <div className="w-full bg-card dark:bg-foreground/10 rounded border border-foreground/10 min-h-[80px] p-4 gap-1 flex flex-col justify-center">
@@ -8,7 +11,7 @@ export default function UserTransactionStats() {
           Cards Bought
         </p>
         <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-          23
+          {isPending ? "..." : stats?.data.totalBuy || 0}
         </h2>
       </div>
 
@@ -17,7 +20,7 @@ export default function UserTransactionStats() {
           Cards Sold
         </p>
         <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-          23
+          {isPending ? "..." : stats?.data.totalSell || 0}
         </h2>
       </div>
 
@@ -26,7 +29,7 @@ export default function UserTransactionStats() {
           NGN Value Bought
         </p>
         <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-          1,920,966.44
+          {isPending ? "..." : currencyFormatter(stats?.data.totalBuyAmount || 0)}
         </h2>
       </div>
 
@@ -35,7 +38,7 @@ export default function UserTransactionStats() {
           NGN Value Sold
         </p>
         <h2 className="text-primary font-bold text-lg md:text-xl tracking-tight">
-          1,920,966.44
+          {isPending ? "..." : currencyFormatter(stats?.data.totalSellAmount || 0)}
         </h2>
       </div>
     </div>
