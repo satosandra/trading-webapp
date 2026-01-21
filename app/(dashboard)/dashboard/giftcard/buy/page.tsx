@@ -37,15 +37,21 @@ import { useBuyGiftcard, useGetGiftcardCategories, useGetGiftcardsByType, useGif
 import { BiCategory } from "react-icons/bi";
 
 export default function Page() {
+  // const [step, setStep] = useState<
+  //   | "details"
+  //   | "payoutDetails"
+  //   | "proof"
+  //   | "transactionPIN"
+  //   | "status"
+  //   | "confirmation"
+  //   | "receipt"
+  // >("details");
   const [step, setStep] = useState<
-    | "details"
-    | "payoutDetails"
-    | "proof"
-    | "transactionPIN"
-    | "status"
-    | "confirmation"
-    | "receipt"
-  >("details");
+  | "details"
+  | "transactionPIN" 
+  | "status"
+  | "receipt"
+>("details");
   const [showSummary, setShowSummary] = useState(false);
   const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("buy");
   const { data: countriesData, isPending: loadingCountries } = useGetAllCountries(); 
@@ -98,9 +104,13 @@ const providerOptions = React.useMemo(() => {
   if (!categoriesData?.data || !selectedCountryId) return [];
 
   return categoriesData.data
-    .filter(category => 
-      category.countries.some(country => country._id === selectedCountryId)
-    )
+    .filter(category => {
+      // ✅ Show global categories for all countries
+      if (category.isGlobal) return true;
+      
+      // ✅ Show categories that include the selected country
+      return category.countries.some(country => country._id === selectedCountryId);
+    })
     .map(category => ({
       id: category._id,
       name: category.name,
@@ -109,12 +119,8 @@ const providerOptions = React.useMemo(() => {
 }, [categoriesData, selectedCountryId]);
 
 // const providerOptions = React.useMemo(() => {
-//   if (!categoriesData?.data) return [];
-//   const selectedCountryId = form.watch("country")?.id;
+//   if (!categoriesData?.data || !selectedCountryId) return [];
 
-//   if (!selectedCountryId) return [];
-
-//   // Filter categories that have the selected country
 //   return categoriesData.data
 //     .filter(category => 
 //       category.countries.some(country => country._id === selectedCountryId)
@@ -124,7 +130,8 @@ const providerOptions = React.useMemo(() => {
 //       name: category.name,
 //       logo: category.icon,
 //     }));
-// }, [categoriesData, form.watch("country")?.id]);
+// }, [categoriesData, selectedCountryId]);
+
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,7 +146,7 @@ const providerOptions = React.useMemo(() => {
 
   const processTransaction = () => {
     setShowSummary(false);
-    setStep("proof");
+    setStep("transactionPIN");
   };
 
   const handleProofSubmission = async (e: React.FormEvent) => {
@@ -284,6 +291,7 @@ const providerOptions = React.useMemo(() => {
                               key={provider.id || index}
                               value={provider.id}
                             >
+                            {provider.logo ? (
                               <Image
                                 src={provider.logo}
                                 alt={provider.name}
@@ -291,6 +299,11 @@ const providerOptions = React.useMemo(() => {
                                 height={40}
                                 width={40}
                               />
+                            ): (
+                              <div className="w-[40px] h-[40px] mr-2 inline-block bg-gray-200 rounded flex items-center justify-center">
+                                <span className="text-xs font-bold">{provider.name.charAt(0)}</span>
+                              </div>
+                            )}
 
                               {provider.name}
                             </SelectItem>
@@ -320,7 +333,7 @@ const providerOptions = React.useMemo(() => {
                         id="type"
                         data={[
                           { id: 1, label: "Physical", value: "physical" },
-                          { id: 2, label: "Virtual", value: "virtual" },
+                          { id: 2, label: "E-code", value: "ecode" },
                         ]}
                         placeholder="Select type"
                         value={field.value}
@@ -370,7 +383,19 @@ const providerOptions = React.useMemo(() => {
                         <SelectDropdown
                           id="category"
                           data={giftcardsData?.data
-                            ?.filter(card => card.categoryId._id === form.watch("provider")?.id && card.countryId._id === form.watch("country")?.id)
+                            ?.filter(card => {
+                              const matchesCategory = card.categoryId._id === form.watch("provider")?.id;
+                              const matchesCountry = card.countryId._id === form.watch("country")?.id;
+
+                              console.log('Filter check:', {
+                                cardName: card.name,
+                                categoryMatch: matchesCategory,
+                                countryMatch: matchesCountry,
+                                cardCategoryId: card.categoryId._id,
+                                selectedProviderId: form.watch("provider")?.id
+                              });
+                              return matchesCategory && matchesCountry;
+                            })
                             ?.map(card => ({
                               id: card._id,
                               label: card.name,
@@ -459,52 +484,6 @@ const providerOptions = React.useMemo(() => {
                 loadingText={"Processing"}
                 text="Next"
               />
-            </form>
-          )}
-
-          {step === "proof" && (
-            <form
-              onSubmit={handleProofSubmission}
-              className="space-y-4 md:space-y-6 w-full"
-            >
-              <div>
-                <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
-                  Buy giftcard
-                </h1>
-                <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
-                  Add your image proof here, 5 files max
-                </p>
-              </div>
-              <FormField
-                control={form.control}
-                name="proof"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormControl>
-                      <MultiImageUpload
-                        value={field.value || []}
-                        onChange={field.onChange}
-                        maxImages={5}
-                      />
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="space-y-3">
-                <Button
-                  variant={"outline"}
-                  className="rounded-full h-[45px] w-full bg-faded-yellow cursor-pointer"
-                >
-                  <RiFolderUploadFill /> Upload
-                </Button>
-                <SubmitButton
-                  loading={form.formState.isSubmitting}
-                  loadingText={"Processing"}
-                  text="Next"
-                />
-              </div>
             </form>
           )}
 

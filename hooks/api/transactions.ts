@@ -6,6 +6,7 @@ import {
   TransactionDetailResponse,
   GiftcardTransactionListResponse,
   GiftcardsStatsResponse,
+  GiftcardTransactionDetailRespsonse,
 } from "@/types/transactions";
 
 // --- CRYPTO ---
@@ -41,15 +42,16 @@ export const useGiftcardTransactions = (params?: Record<string, any>) => {
   });
 };
 
-export const useGiftcardTransactionDetails = (id: string | number) =>
-  useQuery<TransactionDetailResponse>({
-    queryKey: ["transactions-giftcard", id],
-    queryFn: () =>
+
+export const useGiftcardTransactionDetails = (reference: string) => 
+   useQuery<GiftcardTransactionDetailRespsonse>({
+     queryKey: ["transaction-giftcard", reference],
+     queryFn: () => 
       apiUtils.getWithParams(API_ENDPOINTS.transactions.giftcard.getDetails, {
-        id: String(id),
+         reference: String(reference),
       }),
-    enabled: !!id,
-  });
+      enabled: !!reference,
+   });
 
   export const useGiftcardStats = () => {
    return useQuery<GiftcardsStatsResponse>({

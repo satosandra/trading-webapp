@@ -17,6 +17,10 @@ export default function Page() {
     useGiftcardTransactions();
   const router = useRouter();
 
+  const handleRowClick = (reference: string) => {
+     router.push(`/dashboard/giftcard/transactions/${reference}`);
+  };
+
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
@@ -24,7 +28,7 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Trade giftcard
           </h2>
-          {/* <SearchTable placeholder="Search transaction history" /> */}
+          <SearchTable placeholder="Search transaction history" />
         </div>
 
         <div className="grid grid-cols-2 md:flex gap-2">
@@ -80,6 +84,7 @@ export default function Page() {
           updatedAt: tx.updatedAt,
           metadata: tx.meta
          })) || []} 
+         onRowClick={handleRowClick}
         />
         </div>
       )}
