@@ -25,13 +25,11 @@ import TransactionSummary from "@/components/dashboard/crypto/summary";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import OTPInput from "@/components/forms/otp-input";
 import { IoArrowBack } from "react-icons/io5";
-import { useGetBankList } from "@/hooks/api/general";
+import { useGetBankList, useUploadToImageKit } from "@/hooks/api/general";
 import { Button } from "@/components/ui/button";
-import { RiBankLine, RiFolderUploadFill } from "react-icons/ri";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import { Label } from "@/components/ui/label";
-import AddedBank from "@/components/dashboard/profile/added-bank";
 import { useGetUserBankAccounts } from "@/hooks/api/bankAccounts";
 import { 
    useCryptoBreakdown,
@@ -60,7 +58,7 @@ export default function Page() {
   const [currentRate, setCurrentRate] = useState<number>(0);
   const [showSummary, setShowSummary] = useState(false);
   const { isFetching, data: banks } = useGetUserBankAccounts();
-const [currencyMode, setCurrencyMode] = useState<"$" | "₦">("$");
+  const uploadMutation = useUploadToImageKit();
 
   const form = useForm<z.infer<typeof sellCryptoSchema>>({
     resolver: zodResolver(sellCryptoSchema),
@@ -142,22 +140,19 @@ const handlePINSubmission = async (e: React.FormEvent) => {
 
   try {
     // Convert files to base64 or URLs for backend
-    const proofValue = form.watch("proof");
-    let proofUrl = "";
-    
-    if (proofValue && proofValue.length > 0) {
-      const firstProof = proofValue[0];
-      if (typeof firstProof === "string") {
-        proofUrl = firstProof;
-      } else {
-        // Convert File to base64
-        proofUrl = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(reader.result as string);
-          reader.readAsDataURL(firstProof);
-        });
-      }
+    const proofValue = form.watch("proof") || [];
+    const existingUrls = proofValue.filter((item): item is string => typeof item === 'string');
+    const newFiles = proofValue.filter((item): item is File => item instanceof File);
+
+    // Upload new files to ImageKit 
+    let newUploadedUrls: string[] = [];
+    if (newFiles.length > 0) {
+      newUploadedUrls = await uploadMutation.mutateAsync(newFiles);
     }
+
+    // Combine existing URLs with newly uploaded URLs 
+    const uploadedUrls = [...existingUrls, ...newUploadedUrls];
+    const proofUrl = uploadedUrls[0] || ""; // Use first uploaded image 
 
     const payload: any = {
       cryptoId: form.watch("asset._id"),

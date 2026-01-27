@@ -58,3 +58,10 @@ export interface AllCountriesResponse {
   message: string;
   data: Country[];
 }
+
+export interface ImageKitSignatureResponse {
+  signature: string;
+  expire: number;
+  token: string;
+  publicKey: string;
+}

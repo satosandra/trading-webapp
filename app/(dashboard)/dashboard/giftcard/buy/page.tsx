@@ -166,7 +166,7 @@ const providerOptions = React.useMemo(() => {
       const result = await breakdownMutation.mutateAsync({
         giftCardId: categoryId,
         quantity: quantity.toString(),
-        amount: amount,
+        amount: parseFloat(amount),
         tradeType: "buy"
       });
       setBreakdown(result.data);

@@ -112,7 +112,7 @@ export default function FilterTable({
             </div> */}
             <div className="space-y-2">
                <p className="text-content text-sm dark:text-white/70">Status</p>
-               {["success", "processing", "pending", "failed"].map((statusItem) => (
+               {["approved", "s.approved", "pending", "rejected"].map((statusItem) => (
                  <div key={statusItem} className="flex items-center gap-3">
                    <Checkbox 
                      id={statusItem}
