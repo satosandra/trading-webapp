@@ -27,12 +27,12 @@ import TransactionSummary from "@/components/dashboard/crypto/summary";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import OTPInput from "@/components/forms/otp-input";
 import { Button } from "@/components/ui/button";
+import { useBuyCrypto } from "@/hooks/api/trades";
 import { RiFolderUploadFill } from "react-icons/ri";
 import { BiLoader } from "react-icons/bi";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
-import { useFetchCrypto, useFetchCryptoNetworks } from "@/hooks/api/trades";
-import { CryptoNetwork } from "@/types/trades";
+import { useFetchCrypto, } from "@/hooks/api/trades";
 import { generateSignature, useUploadImages } from "@/hooks/api/upload";
 import { popup } from "@/hooks/custom-toast";
 
@@ -44,14 +44,17 @@ interface UploadResponse {
 export default function Page() {
   const [step, setStep] = useState<
     | "details"
-    | "proof"
     | "transactionPIN"
     | "status"
     | "confirmation"
     | "receipt"
   >("details");
+  const [selectedNetworkId, setSelectedNetworkId] = useState<string>("");
+  const [transactionData, setTransactionData] = useState<any>(null);
   const [showSummary, setShowSummary] = useState(false);
   const { isFetching, data: cryptos } = useFetchCrypto();
+  const { mutateAsync: buyCrypto } = useBuyCrypto();
+  
 
   // --- Proof Upload State ---
   const [proofImageUrls, setProofImageUrls] = useState<string[]>([]);
@@ -65,44 +68,31 @@ export default function Page() {
   const form = useForm<z.infer<typeof buyCryptoSchema>>({
     resolver: zodResolver(buyCryptoSchema),
     defaultValues: {
-      amount: undefined,
+      amount: "",
       asset: {
-        id: "",
-        icon: "",
-        name: "",
-        symbol: "",
+       _id: "",
+       assetId: "",
+       icon: "",
+       name: "",
+       symbol: "",
+       sellRate: 0,
+       buyRate: 0,
       },
       network: {
-        id: "",
-        name: "",
-        wallet_address: "",
+       _id: "",
+       networkId: "",
+       name: "",
+       code: "",
+       platformDepositAddress: "",
       },
       price: undefined,
       walletAddress: "",
-      proof: [],
       transactionPIN: "",
     },
     mode: "onChange",
   });
 
-  const { data: networks, isLoading: isLoadingNetworks } =
-    useFetchCryptoNetworks({
-      id: form.watch("asset.id"),
-    });
 
-  // Reset network when asset changes
-  useEffect(() => {
-    const subscription = form.watch((value, { name }) => {
-      if (name === "asset") {
-        form.setValue("network", {
-          id: "",
-          name: "",
-          wallet_address: "",
-        });
-      }
-    });
-    return () => subscription.unsubscribe();
-  }, [form]);
 
   // Sync existing uploaded URLs on mount
   useEffect(() => {
@@ -110,19 +100,6 @@ export default function Page() {
     const urls = existing.filter((i): i is string => typeof i === "string");
     if (urls.length) setProofImageUrls(urls);
   }, [form]);
-
-  // const assetOptions = cryptos?.data.map((crypto) => ({
-  //   id: crypto.id.toString(),
-  //   icon: crypto.icon,
-  //   name: crypto.name,
-  //   symbol: crypto.code,
-  // }));
-
-  const networkOptions = networks?.data?.map((network: CryptoNetwork) => ({
-    id: network.id.toString(),
-    label: network.name,
-    value: network.id.toString(),
-  }));
 
   // --- Upload Hook ---
   const onProofImageUpload = (data: UploadResponse) => {
@@ -155,7 +132,25 @@ export default function Page() {
     });
   };
 
+  useEffect(() => {
+  // Reset network selection when asset changes
+  const subscription = form.watch((value, { name }) => {
+    if (name === "asset") {
+      setSelectedNetworkId("");
+      form.setValue("network", {
+        _id: "",
+        networkId: "",
+        name: "",
+        code: "",
+        platformDepositAddress: "",
+      });
+    }
+  });
+  return () => subscription.unsubscribe();
+}, [form]);
+
   const { mutateAsync: uploadProof } = useUploadImages(onProofImageUpload);
+
 
   const uploadSingleProof = async (file: File) => {
     try {
@@ -266,13 +261,31 @@ export default function Page() {
 
   const processTransaction = () => {
     setShowSummary(false);
-    setStep("proof");
+    setStep("transactionPIN");
   };
 
-  const handlePINSubmission = async (e: React.FormEvent) => {
-    e.preventDefault();
+const handlePINSubmission = async (e: React.FormEvent) => {
+  e.preventDefault();
+
+  try {
+    const response = await buyCrypto({
+      cryptoId: form.watch("asset._id"),
+      cryptoAmount: form.watch("amount"),
+      walletAddress: form.watch("walletAddress"),
+      networkId: form.watch("network._id"),
+      pin: form.watch("transactionPIN")
+    });
+
+    // Store response for receipt
+    setTransactionData(response.data);
+
+    popup.success("Transaction submitted successfully!");
     setStep("status");
-  };
+  } catch (error: any) {
+    popup.error(error?.response?.data?.message || "Transaction failed");
+    console.error("Buy crypto error:", error);
+  }
+};
 
   const handleViewReceipt = async () => {
     setStep("receipt");
@@ -299,89 +312,119 @@ export default function Page() {
                 </p>
               </div>
 
-              <FormField
-                control={form.control}
-                name="asset"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel className="text-content dark:text-white/80 text-sm">
-                      Choose Asset
-                    </FormLabel>
-                    <FormControl>
-                      {/* <Select
-                        value={field.value?.symbol}
-                        onValueChange={(value) => {
-                          const selected = assetOptions?.find(
-                            (asset) => asset.symbol === value
-                          );
-                          if (!selected) return;
-                          field.onChange(selected);
-                        }}
-                      >
-                        <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-                          <SelectValue placeholder="Select asset" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-form-input dark:bg-content">
-                          {assetOptions?.map((asset, index) => (
-                            <SelectItem
-                              key={asset.id || index}
-                              value={asset.symbol}
-                            >
-                              <img
-                                src={asset.icon}
-                                alt={asset.name}
-                                className="w-[40px] h-[40px] rounded-full mr-2 inline-block"
-                              />
-                              {asset.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select> */}
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+          <FormField
+          control={form.control}
+          name="asset"
+         render={({ field }) => (
+        <FormItem className="-space-y-1 w-full">
+          <FormLabel className="text-content dark:text-white/80 text-sm">
+            Choose Asset
+          </FormLabel>
+         <FormControl>
+          <Select
+            onValueChange={(value) => {
+             const selected = cryptos?.data.find((c) => c._id === value);
+              if (!selected) return;
+              form.setValue("asset", {
+                _id: selected._id,
+                assetId: selected.assetId,
+                name: selected.name,
+                symbol: selected.symbol,
+                icon: selected.icon,
+                sellRate: selected.sellRate,
+                buyRate: selected.buyRate
+            });
+          }}
+        >
+          <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
+            <SelectValue placeholder="Select asset" />
+          </SelectTrigger>
+          <SelectContent className="bg-form-input dark:bg-content">
+            {cryptos?.data.map((crypto) => (
+              <SelectItem key={crypto._id} value={crypto._id}>
+                <img
+                  src={crypto.icon}
+                  alt={crypto.name}
+                  className="w-[40px] h-[40px] rounded-full mr-2 inline-block"
+                />
+                {crypto.name} ({crypto.symbol})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FormControl>
 
-              <FormField
-                control={form.control}
-                name="network"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel className="text-content dark:text-white/80 text-sm">
-                      Choose Network
-                    </FormLabel>
-                    <FormControl>
-                      <SelectDropdown
-                        data={networkOptions || []}
-                        placeholder="Select network"
-                        value={field.value?.id}
-                        disabled={!form.watch("asset.id")}
-                        onChange={(value) => {
-                          const selected = networks?.data?.find(
-                            (n: CryptoNetwork) => n.id.toString() === value
-                          );
-                          if (!selected) return;
-                          field.onChange({
-                            id: selected.id.toString(),
-                            name: selected.name,
-                            wallet_address: selected.wallet_address,
-                          });
-                        }}
-                      />
-                    </FormControl>
-                    {!form.watch("asset.id") && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Please select an asset first
-                      </p>
-                    )}
-                    <p className="text-xs text-[#FFA500] mt-1">
-                      Selecting a wrong network will result in asset loss!
-                    </p>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+      {form.watch("asset._id") && cryptos?.data && (
+        <p className="text-xs text-content dark:text-foreground/70 mt-1">
+          MIN (${cryptos.data.find(c => c._id === form.watch("asset._id"))?.buyMinAmount}) - 
+          MAX (${cryptos.data.find(c => c._id === form.watch("asset._id"))?.buyMaxAmount})
+        </p>
+      )}
+      <p className="text-xs text-[#FFA500]">
+        Selecting wrong asset will result in asset loss!
+      </p>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+
+  <FormField
+  control={form.control}
+  name="network"
+  render={({ field }) => {
+    // Get networks from the selected asset
+    const selectedAsset = cryptos?.data.find((c) => c._id === form.watch("asset._id"));
+    const availableNetworks = selectedAsset?.networks || [];
+    
+    return (
+      <FormItem className="-space-y-1 w-full">
+        <FormLabel className="text-content dark:text-white/80 text-sm">
+          Choose Network
+        </FormLabel>
+        <FormControl>
+          <Select
+            value={selectedNetworkId}
+            onValueChange={(value) => {
+              const selected = availableNetworks.find((n) => n._id === value);
+              if (!selected) return;
+
+              setSelectedNetworkId(value); 
+
+              form.setValue("network", {
+                _id: selected._id,
+                networkId: selected.networkId,
+                name: selected.name,
+                code: selected.code,
+                platformDepositAddress: selected.platformDepositAddress
+              });
+            }}
+            disabled={!form.watch("asset._id")}
+          >
+            <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
+              <SelectValue placeholder="Select network" />
+            </SelectTrigger>
+            <SelectContent className="bg-form-input dark:bg-content">
+              {availableNetworks.map((network) => (
+                <SelectItem key={network._id} value={network._id}>
+                  {network.name} ({network.code})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FormControl>
+        {!form.watch("asset._id") && (
+          <p className="text-xs text-muted-foreground mt-1">
+            Please select an asset first
+          </p>
+        )}
+        <p className="text-xs text-[#FFA500] mt-1">
+          Selecting a wrong network will result in asset loss!
+        </p>
+        <FormMessage />
+      </FormItem>
+    );
+  }}
+/>
 
               <FormField
                 control={form.control}
@@ -466,130 +509,6 @@ export default function Page() {
             </form>
           )}
 
-          {/* === PROOF STEP === */}
-          {step === "proof" && (
-            <form
-              onSubmit={handleProofSubmission}
-              className="space-y-4 md:space-y-6 w-full"
-            >
-              <div>
-                <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
-                  Buy crypto
-                </h1>
-                <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
-                  Add your image proof here, 5 files max
-                </p>
-              </div>
-
-              <FormField
-                control={form.control}
-                name="proof"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormControl>
-                      <MultiImageUpload
-                        value={field.value || []}
-                        onChange={(items) => {
-                          field.onChange(items);
-                          handleFileChange(items);
-                        }}
-                        maxImages={5}
-                        disabled={currentlyUploading}
-                      />
-                    </FormControl>
-
-                    {/* Progress Bar */}
-                    {currentlyUploading && (
-                      <div className="mt-4 p-4 bg-primary/10 border border-primary rounded-lg">
-                        <div className="flex items-center gap-2 mb-2">
-                          <BiLoader className="animate-spin text-primary" />
-                          <span className="text-primary font-medium">
-                            Uploading Proof Images...
-                          </span>
-                        </div>
-                        <div className="w-full bg-primary/30 rounded-full h-2">
-                          <div
-                            className="bg-primary/70 h-2 rounded-full transition-all duration-300"
-                            style={{
-                              width: `${
-                                (proofUploadState.uploadedCount /
-                                  proofUploadState.totalImages) *
-                                100
-                              }%`,
-                            }}
-                          />
-                        </div>
-                        <p className="text-sm text-primary mt-1">
-                          {proofUploadState.uploadedCount} of{" "}
-                          {proofUploadState.totalImages} uploaded
-                        </p>
-                      </div>
-                    )}
-
-                    <FormMessage />
-
-                    <p className="text-sm text-muted-foreground mt-2">
-                      {field.value?.length || 0}/5 images selected
-                      {proofImageUrls.length > 0 && (
-                        <span className="text-green-600 ml-2">
-                          • {proofImageUrls.length} uploaded
-                        </span>
-                      )}
-                    </p>
-
-                    {field.value && field.value.length > 0 && (
-                      <div className="flex items-center gap-2 mt-4">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={uploadProofImages}
-                          disabled={
-                            currentlyUploading ||
-                            field.value.every(
-                              (item: File | string) => typeof item === "string"
-                            )
-                          }
-                          className="rounded-full h-[45px] w-full bg-faded-yellow"
-                        >
-                          {currentlyUploading ? (
-                            <>
-                              <BiLoader className="animate-spin mr-2" />
-                              Uploading {proofUploadState.uploadedCount}/
-                              {proofUploadState.totalImages}
-                            </>
-                          ) : (
-                            <>
-                              <RiFolderUploadFill className="mr-2" /> Upload
-                            </>
-                          )}
-                        </Button>
-                      </div>
-                    )}
-
-                    {proofImageUrls.length >= (field.value?.length ?? 0) &&
-                      proofImageUrls.length > 0 && (
-                        <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                          <p className="text-green-700 font-medium text-sm">
-                            All proof images uploaded! You can proceed.
-                          </p>
-                        </div>
-                      )}
-                  </FormItem>
-                )}
-              />
-
-              <SubmitButton
-                loading={form.formState.isSubmitting}
-                loadingText="Processing"
-                text="Next"
-                disabled={
-                  !form.watch("proof")?.length ||
-                  proofImageUrls.length < form.watch("proof")?.length
-                }
-              />
-            </form>
-          )}
-
           {/* === TRANSACTION PIN === */}
           {step === "transactionPIN" && (
             <div className="space-y-4">
@@ -640,12 +559,13 @@ export default function Page() {
             />
           )}
 
-          {step === "receipt" && (
-            <TransactionReceipt
-              receipt_header="0.1924 BITCOIN"
-              receipt_type="crypto"
-            />
-          )}
+         {step === "receipt" && transactionData && (
+           <TransactionReceipt
+            receipt_header={`${transactionData.cryptoAmount} ${transactionData.crypto.code}`}
+            receipt_type="crypto"
+            cryptoData={transactionData}
+        />
+       )}
 
           <TransactionSummary
             transaction_type="buy"

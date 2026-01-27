@@ -12,12 +12,14 @@ export default function TransactionReceipt({
   fundingData,
   withdrawData,
   giftcardData,
+  cryptoData,
 }: {
   receipt_header: string;
   receipt_type: "deposit" | "withdrawal" | "giftcard" | "crypto" | "funding";
   fundingData?: any;
   withdrawData?: any;
   giftcardData?: any;
+  cryptoData?: any;
 }) {
 
   return (
@@ -40,30 +42,62 @@ export default function TransactionReceipt({
         </p>
       </div>
 
-      {receipt_type === "crypto" && (
-        <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full flex gap-8 items-center justify-center">
-          <div className="flex gap-4 items-center">
-            <Image
-              src={"/trade-crypto.png"}
-              height={40}
-              width={40}
-              alt=""
-              className=""
-            />
-            <div>
-              <p className="text-content dark:text-foreground">you {"send"}</p>
-              <p className="text-primary font-semibold">0.1925 BTC</p>
-            </div>
-          </div>
-
-          <IoRepeat className="text-2xl" />
-
-          <div>
-            <p className="text-content dark:text-foreground">you {"receive"}</p>
-            <p className="text-primary font-semibold">$14,440</p>
-          </div>
+  {receipt_type === "crypto" && cryptoData && (
+  <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+    <div className="flex gap-8 items-center justify-center">
+      <div className="flex gap-4 items-center">
+        <Image
+          src={cryptoData.crypto.icon}
+          height={40}
+          width={40}
+          alt={cryptoData.crypto.name}
+          className="rounded-full"
+        />
+        <div>
+          <p className="text-content dark:text-foreground">
+            you {cryptoData.tradeType === "sell" ? "send" : "receive"}
+          </p>
+          <p className="text-primary font-semibold">
+            {cryptoData.cryptoAmount} {cryptoData.crypto.code}
+          </p>
         </div>
-      )}
+      </div>
+
+      <IoRepeat className="text-2xl" />
+
+      <div>
+        <p className="text-content dark:text-foreground">
+          you {cryptoData.tradeType === "sell" ? "receive" : "send"}
+        </p>
+        <p className="text-primary font-semibold">
+          ₦{cryptoData.totalAmount?.toLocaleString()}
+        </p>
+      </div>
+    </div>
+    
+    {/* Add breakdown */}
+    <div className="border-t pt-2 space-y-2">
+      <div className="grid grid-cols-2">
+        <p className="text-sm text-content dark:text-foreground/70">Exchange Rate</p>
+        <p className="text-sm text-foreground text-right">
+          ₦{cryptoData.exchangeRate?.toLocaleString()}/USD
+        </p>
+      </div>
+      <div className="grid grid-cols-2">
+        <p className="text-sm text-content dark:text-foreground/70">Network Fee</p>
+        <p className="text-sm text-foreground text-right">
+          {cryptoData.networkFee} {cryptoData.crypto.code}
+        </p>
+      </div>
+      <div className="grid grid-cols-2">
+        <p className="text-sm text-content dark:text-foreground/70">Service Fee</p>
+        <p className="text-sm text-foreground text-right">
+          ₦{cryptoData.serviceFee?.toLocaleString()}
+        </p>
+      </div>
+    </div>
+  </div>
+)}
 
      {receipt_type === "giftcard" && giftcardData && (
       <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
@@ -193,6 +227,7 @@ export default function TransactionReceipt({
             {fundingData?.data?.reference || 
               withdrawData?.data?.reference || 
               giftcardData?.data?.transaction?.reference || 
+              cryptoData?.reference || 
               "N/A"}
             </p>
         </div>

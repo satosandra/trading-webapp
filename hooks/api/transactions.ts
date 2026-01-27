@@ -7,28 +7,32 @@ import {
   GiftcardTransactionListResponse,
   GiftcardsStatsResponse,
   GiftcardTransactionDetailRespsonse,
+  CryptoTransactionListResponse,
+  CryptoTransactionDetailResponse,
 } from "@/types/transactions";
 
 // --- CRYPTO ---
 export const useCryptoTransactions = (params?: Record<string, any>) => {
-  const queryString = params
+   const queryString = params
     ? `?${new URLSearchParams(params).toString()}`
     : "";
-  return useQuery<TransactionListResponse>({
-    queryKey: ["transactions-crypto", params],
-    queryFn: () =>
+  return useQuery<CryptoTransactionListResponse>({
+     queryKey: ["transactions-crypto", params],
+     queryFn: () => 
       apiUtils.get(`${API_ENDPOINTS.transactions.crypto.get}${queryString}`),
   });
 };
-export const useCryptoTransactionDetails = (id: string | number) =>
-  useQuery<TransactionDetailResponse>({
-    queryKey: ["transactions-crypto", id],
-    queryFn: () =>
+
+
+export const useCryptoTransactionDetails = (reference: string) => 
+   useQuery<CryptoTransactionDetailResponse>({
+     queryKey: ["transaction-crypto-detail", reference],
+     queryFn: () => 
       apiUtils.getWithParams(API_ENDPOINTS.transactions.crypto.getDetails, {
-        id: String(id),
+         reference: String(reference),
       }),
-    enabled: !!id,
-  });
+      enabled: !!reference
+   });
 
 // --- GIFTCARD ---
 export const useGiftcardTransactions = (params?: Record<string, any>) => {

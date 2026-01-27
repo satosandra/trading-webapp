@@ -146,3 +146,73 @@ export interface GiftcardTransactionDetailRespsonse {
   timestamp: string;
   path: string;
 }
+
+export interface CryptoTransactionItem {
+  _id: string;
+  cryptoId: string;
+  userId: string;
+  transactionId?: string;
+  reference: string;
+  tradeType: "buy" | "sell";
+  network: {
+    networkId: string;
+    code: string;
+    name: string;
+    confirmationsRequired: number;
+    explorerUrl: string;
+    _id: string;
+  };
+  walletAddress: string;
+  cryptoAmount: number;
+  fiatAmount: number;
+  exchangeRate: number;
+  serviceFee: number;
+  networkFee: number;
+  balanceBefore: number;
+  balanceAfter: number;
+  totalAmount: number;
+  status: "pending" | "approved" | "rejected" | "s.approved";
+  proof: string;
+  meta: {
+    cryptoName: string;
+    cryptoCode: string;
+    network: string;
+    walletAddress: string;
+    serviceCharge: number;
+    totalPayout?: number;
+    totalDeduction?: number;
+  };
+  retryCount: number;
+  reviewAmount?: number;
+  reviewNote: string;
+  reviewProof?: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export interface CryptoTransactionListResponse {
+  success: boolean;
+  message: string;
+  data: CryptoTransactionItem[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNext: boolean;
+    hasPrev: boolean;
+  };
+  timestamp: string;
+  path: string;
+}
+
+export interface CryptoTransactionDetailResponse {
+  success: boolean;
+  message: string;
+  data: CryptoTransactionItem;
+  timestamp: string;
+  path: string;
+}

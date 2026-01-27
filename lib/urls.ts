@@ -123,10 +123,11 @@ export const API_ENDPOINTS = {
   trades: {
     crypto: {
       fetchCrypto: "/crypto",
-      fetchRates: "/crypto-rates",
-      fetchNetworks: "/crypto/:id/networks",
-      breakdown: "/crypto/breakdown",
-      trade: "/crypto",
+      fetchRates: "/crypto/rates",
+      fetchNetworks: "/crypto/:cryptoId/networks",
+      breakdown: "/crypto/calculate-breakdown",
+      buy: "/crypto/buy",
+      sell: "/crypto/sell",
       markAsTransferred: "/crypto/:id/transfer",
     },
     giftcard: {
@@ -151,7 +152,7 @@ export const API_ENDPOINTS = {
   transactions: {
     crypto: {
       get: "/crypto-transactions",
-      getDetails: "/crypto-transaction/:id",
+      getDetails: "/crypto-transactions/:reference",
     },
     giftcard: {
       get: "/giftcard-transactions",

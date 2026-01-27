@@ -26,15 +26,22 @@ import {
   GiftcardsByTypeResponse,
   BuyGiftcardRequest,
   BuyGiftcardResponse,
+  CryptoBuyRequest,
+  CryptoSellRequest,
 } from "@/types/trades";
-import { string } from "zod";
+import { number, string } from "zod";
 
 // --- CRYPTO HOOKS ---
-export const useFetchCrypto = () =>
-  useQuery<CryptoFetchResponse>({
-    queryKey: ["crypto-currencies"],
-    queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchCrypto),
+export const useFetchCrypto = (params?: { page?: number; limit?: number}) => {
+  const queryString = params
+    ? `?${new URLSearchParams(params as any).toString()}`
+    : "?page=1&limit=10";  
+
+  return useQuery<CryptoFetchResponse>({
+    queryKey: ["crypto-currencies", params],
+    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.crypto.fetchCrypto}${queryString}`),
   });
+};
 
 export const useFetchCryptoRates = () =>
   useQuery<CryptoFetchResponse>({
@@ -42,14 +49,17 @@ export const useFetchCryptoRates = () =>
     queryFn: () => apiUtils.get(API_ENDPOINTS.trades.crypto.fetchRates),
   });
 
-export const useFetchCryptoNetworks = (payload: { id: string }) =>
-  useQuery<CryptoNetworkResponse>({
-    queryKey: ["crypto-networks", payload.id],
-    queryFn: () =>
-      apiUtils.getWithParams(API_ENDPOINTS.trades.crypto.fetchNetworks, {
-        id: payload.id,
-      }),
-  });
+ 
+export const useFetchCryptoNetworks = (payload: { cryptoId: string }) => 
+    useQuery<CryptoNetworkResponse>({
+      queryKey: ["crypto-networks", payload.cryptoId],
+      queryFn: () => 
+        apiUtils.getWithParams(API_ENDPOINTS.trades.crypto.fetchNetworks, {
+          cryptoId: payload.cryptoId,
+        }),
+        enabled: !!payload.cryptoId,
+    });
+
 
 export const useCryptoBreakdown = () =>
   useMutation<CryptoBreakdownResponse, unknown, CryptoBreakdownRequest>({
@@ -57,10 +67,22 @@ export const useCryptoBreakdown = () =>
       apiUtils.post(API_ENDPOINTS.trades.crypto.breakdown, payload),
   });
 
+export const useBuyCrypto = () => 
+   useMutation<CryptoTradeResponse, unknown, CryptoBuyRequest>({
+    mutationFn: (payload) => 
+      apiUtils.post(API_ENDPOINTS.trades.crypto.buy, payload),
+});
+
+export const useSellCrypto = () => 
+   useMutation<CryptoTradeResponse, unknown, CryptoSellRequest>({
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.trades.crypto.sell, payload),
+});
+
 export const useCryptoTrade = () =>
   useMutation<CryptoTradeResponse, unknown, CryptoTradeRequest>({
     mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.trades.crypto.trade, payload),
+      apiUtils.post(API_ENDPOINTS.trades.crypto.buy, payload),
   });
 
 export const useMarkCryptoAsTransferred = () =>
