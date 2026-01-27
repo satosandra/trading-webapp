@@ -2,62 +2,143 @@
 
 // --- Crypto ---
 export interface CryptoFetchResponse {
+  success: boolean;
   message: string;
   data: SingleCrypto[];
+  pagination?: {
+    total: number;
+    page: number;
+    limit: number;
+  };
 }
 
 export interface CryptoNetworkResponse {
+  success?: boolean;
   message: string;
   data: CryptoNetwork[];
+  timestamp?: string;
+  path?: string;
 }
 
 export interface SingleCrypto {
-  id: number;
-  name: string;
-  code: string;
-  icon: string;
-  sell_rate: number;
-  buy_rate: number;
-  sell_min_amount: number;
-  sell_max_amount: number;
-  buy_min_amount: number;
-  buy_max_amount: number;
-  networks: CryptoNetwork[];
-  created_at: string;
+ _id: string;
+ assetId: string;
+ name: string;
+ code: string;
+ symbol: string;
+ icon: string;
+ description?: string;
+ sellRate: number;
+ buyRate: number;
+ sellMinAmount: number;
+ sellMaxAmount: number;
+ buyMinAmount: number;
+ buyMaxAmount: number;
+ saleTerm: string;
+ purchaseTerm: string;
+ saleActivated: boolean;
+ purchaseActivated: boolean;
+ isActive: boolean;
+ networks: CryptoNetwork[];
+ priority: number;
+ tags: string[];
+ createdAt: string;
+ updatedAt: string;
+ __v: number;
+ currentPriceNGN?: number;
+ currentPriceUSD?: number;
+ lastPriceUpdate?: string;
+ priceSource: string;
 }
 
 export interface CryptoNetwork {
-  id: string;
-  name: string;
-  wallet_address: string;
+   _id: string;
+   networkId: string;
+   name: string;
+   code: string;
+   depositEnabled: boolean;
+   withdrawalEnabled: boolean;
+   minDepositAmount: number;
+   maxDepositAmount: number;
+   minWithdrawalAmount: number;
+   maxWithdrawalAmount: number;
+   networkFee: number;
+   confirmationsRequired: number;
+   addressPatern: string;
+   explorerUrl: string;
+   platformDepositAddress: string;
+   isActive: boolean;
+   priority: number;
+   description?: string;
+   createdAt: string;
+   updatedAt: string;
 }
 
 export interface CryptoRateResponse {
+  success: boolean;
   message: string;
-  data: {
-    from: string;
-    to: string;
-    rate: number;
-  };
+  data: Array<{
+    id: string;
+    name: string;
+    code: string;
+    symbol: string;
+    icon: string;
+    buyRate: number;
+    sellRate: number;
+  }>;
+  timestamp: string;
+  path: string;
 }
 
 export interface CryptoBreakdownRequest {
-  action: "buy" | "sell";
-  currency: string;
-  amount: number;
+  cryptoId: string;
+  cryptoAmount: string;
+  tradeType: "buy" | "sell";
+  networkId: string;
 }
 export interface CryptoBreakdownResponse {
+  success: boolean;
   message: string;
   data: {
-    amount: number;
-    fees: number;
-    total: number;
-    rate: number;
-    payout_address?: string;
-    receive_address?: string;
-    expires_at: string;
+    crypto: {
+      id: string;
+      name: string;
+      code: string;
+      icon: string;
+    };
+    network: {
+      networkId: string;
+      name: string;
+      code: string;
+    };
+    cryptoAmount: string;
+    fiatAmount: number;
+    exchangeRate: number;
+    serviceFee: number;
+    networkFee: number;
+    totalAmount: number;
+    tradeType: "buy" | "sell";
   };
 }
+
+
+export interface CryptoSellRequest {
+  cryptoId: string;
+  cryptoAmount: string;
+  networkId: string;
+  bankAccountId?: string;
+  pin: string;
+  proof?: string;
+}
+
+export interface CryptoBuyRequest {
+  cryptoId: string;
+  cryptoAmount: string;
+  walletAddress: string;
+  networkId: string;
+  pin: string;
+}
+
 export interface CryptoTradeRequest {
   action: "buy" | "sell";
   currency: string;
@@ -66,12 +147,78 @@ export interface CryptoTradeRequest {
   proof?: string;
 }
 export interface CryptoTradeResponse {
-  message: string;
-  data: {
-    trade_id: string;
-    status: string;
-    details: any;
+ success: boolean;
+ message: string;
+ data: {
+  _id: string;
+  cryptoId: string;
+  userId: string;
+  reference: string;
+  tradeType: "buy" | "sell";
+
+  // Network details 
+  network: {
+    networkId: string;
+    code: string;
+    name: string;
+    confirmationRequired: number;
+    explorerUrl: string;
+    _id: string;
   };
+
+  // Wallet information 
+  walletAddress: string;
+
+  // Amount details 
+  cryptoAmount: number;
+  fiatAmount: number;
+  exchangeRate: number;
+  serviceFee: number;
+  networkFee: number;
+  totalAmount: number;
+
+  // Transaction Status 
+  status: "pending" | "processing" | "completed" | "failed" | "cancelled";
+  retryCount: number;
+
+  // Bank details (for sell trasactions) 
+  bankAccountId?: string;
+
+  crypto: {
+    name: string;
+    code: string;
+    icon: string;
+  };
+
+  // Breakdown details 
+  breakdown: {
+    crypto: {
+      id: string;
+      name: string;
+      code: string;
+      icon: string;
+    };
+    network: {
+      networkId: string;
+      name: string;
+      code: string;
+    };
+    cryptoAmount: string;
+    fiatAmount: number;
+    exchangeRate: number;
+    serviceFee: number;
+    networkFee: number;
+    totalAmount: number;
+    tradeType: "buy" | "sell";
+  };
+
+  // Timestamps 
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+ };
+ timestamp: string;
+ path: string;
 }
 export interface CryptoMarkTransferredRequest {
   trade_id: string;

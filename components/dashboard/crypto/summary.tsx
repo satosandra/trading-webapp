@@ -52,7 +52,7 @@ export default function TransactionSummary({
                   you {transaction_type === "buy" ? "receive" : "send"}
                 </p>
                 <p className="text-primary font-semibold">
-                  {data.amount} {data.asset.symbol}
+                  {data.amount} worth of {data.asset.symbol}
                 </p>
               </div>
 
@@ -63,36 +63,31 @@ export default function TransactionSummary({
                   you {transaction_type === "buy" ? "pay" : "receive"}
                 </p>
                 <p className="text-primary font-semibold">
-                  {currencyFormatter(data.price || 0, "USD")}
+                    ₦{data.price?.toLocaleString()}
                 </p>
               </div>
             </div>
 
             <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center gap-2">
-              <div className="grid grid-cols-2">
-                <p className="text-sm text-content dark:text-foreground/70">
-                  Rate
-                </p>
-                <p className="text-sm text-foreground text-right">
-                  1 $ = ₦ 1,534.09
-                </p>
-              </div>
-              <div className="grid grid-cols-2">
-                <p className="text-sm text-content dark:text-foreground/70">
-                  Fee
-                </p>
-                <p className="text-sm text-foreground text-right">
-                  $0.4 (600.00)
-                </p>
-              </div>
-              <div className="grid grid-cols-2">
-                <p className="text-sm text-content dark:text-foreground/70">
-                  Amount in ₦
-                </p>
-                <p className="text-sm text-foreground text-right">
-                  ₦22,338,434.09
-                </p>
-              </div>
+          
+<div className="grid grid-cols-2">
+  <p className="text-sm text-content dark:text-foreground/70">Rate</p>
+  <p className="text-sm text-foreground text-right">
+    1 USD = ₦{data.asset.sellRate || data.asset.buyRate}
+  </p>
+</div>
+<div className="grid grid-cols-2">
+  <p className="text-sm text-content dark:text-foreground/70">Amount</p>
+  <p className="text-sm text-foreground text-right">
+    ${data.amount}
+  </p>
+</div>
+<div className="grid grid-cols-2">
+  <p className="text-sm text-content dark:text-foreground/70">You'll receive</p>
+  <p className="text-sm text-foreground text-right">
+    ₦{data.price?.toLocaleString()}
+  </p>
+</div>
             </div>
 
             {transaction_type === "buy" && (

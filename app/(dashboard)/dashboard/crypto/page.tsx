@@ -1,5 +1,6 @@
 "use client";
 
+import { metadata } from "@/app/layout";
 import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
@@ -13,8 +14,37 @@ import { IoFilterSharp } from "react-icons/io5";
 export default function Page() {
   const router = useRouter();
   const [showFilter, setShowFilter] = useState(false);
-  const { isPending: loading, data: cryptoTransactions } =
-    useCryptoTransactions();
+  const { isPending: loadingBuy, data: buyTransactions } = useCryptoTransactions({ tradeType: "buy" });
+  const { isPending: loadingSell, data: sellTransactions } = useCryptoTransactions({ tradeType: "sell" });
+
+  const loading = loadingBuy || loadingSell;
+
+  // Mapping function 
+  const mappedTransactions = [
+    ...(buyTransactions?.data || []),
+    ...(sellTransactions?.data || []),
+  ]
+  .map((tx) => ({
+       id: tx._id,
+    reference: tx.reference,
+    amount: tx.fiatAmount,
+    direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT" as "CREDIT" | "DEBIT",
+    type: `crypto_${tx.tradeType}`,
+    status: (tx.status === "approved" || tx.status === "s.approved" ? "success" : tx.status) as "success" | "processing" | "failed" | "pending",
+    purpose: `${tx.tradeType} ${tx.meta.cryptoName}`,
+    provider: tx.meta.cryptoName,
+    description: `${tx.tradeType.toUpperCase()} ${tx.cryptoAmount} ${tx.meta.cryptoCode}`,
+    balanceBefore: tx.balanceBefore,
+    balanceAfter: tx.balanceAfter,
+    createdAt: tx.createdAt,
+    updatedAt: tx.updatedAt,
+    metadata: tx.meta,
+  }))
+   .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+   const handleRowClick = (reference: string) => {
+    router.push(`/dashboard/crypto/${reference}`);
+   };
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
@@ -41,12 +71,11 @@ export default function Page() {
             Sell crypto
           </Button>
 
-          {/* <Button
-            onClick={() => setShowFilter(true)}
+          <Button
             className="h-[40px] w-[40px] flex justify-center rounded items-center"
           >
             <IoFilterSharp className="text-2xl" />
-          </Button> */}
+          </Button>
         </div>
       </div>
 
@@ -55,8 +84,10 @@ export default function Page() {
         <LoadingComponent />
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
-          {/* <TransactionTable transactions={cryptoTransactions?.data!} /> */}
-          <TransactionTable transactions={[]} />
+          <TransactionTable 
+             transactions={mappedTransactions} 
+             onRowClick={handleRowClick}
+             />
         </div>
       )}
 
