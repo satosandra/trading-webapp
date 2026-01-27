@@ -311,7 +311,7 @@ export interface Giftcard {
 export interface GiftcardBreakdownRequest {
  giftCardId: string;
  quantity: string;
- amount: string;
+ amount: number;
  tradeType: "buy" | "sell";
 }
 export interface GiftcardBreakdownResponse {

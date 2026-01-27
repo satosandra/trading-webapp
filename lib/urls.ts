@@ -177,6 +177,7 @@ export const API_ENDPOINTS = {
     checkUsernameAvailability: "/username-check",
     getVirtualAccountProviders: "/virtual-account-providers",
     allBanks: "/reference/banks",
-    allCountries: "/reference/countries"
+    allCountries: "/reference/countries",
+    getImageKitSignature: "/media/signature"
   },
 };

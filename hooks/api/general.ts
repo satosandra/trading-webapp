@@ -5,7 +5,8 @@ import {
   VirtualAccountProvidersResponse,
   UsernameCheckResponse,
   AllBanksResponse,
-  AllCountriesResponse
+  AllCountriesResponse,
+  ImageKitSignatureResponse
 } from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
@@ -38,4 +39,46 @@ export const useGetAllCountries = () =>
     queryKey: ["all-countries"],
     queryFn: () => apiUtils.get(`${API_ENDPOINTS.general.allCountries}?page=1&limit=300`),
   });
-  
+
+export const useGetImageKitSignature = () => 
+   useQuery<ImageKitSignatureResponse>({
+    queryKey: ["imagekit-signature"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.general.getImageKitSignature),
+    staleTime: 5 * 60 * 1000, //  minutes 
+});
+
+// Upload to ImageKit
+export const useUploadToImageKit = () => {
+   return useMutation<string[], unknown, File[]>({
+     mutationFn: async (files: File[]) => {
+       // Get signature first 
+       const signatureResponse = await apiUtils.get(API_ENDPOINTS.general.getImageKitSignature) as ImageKitSignatureResponse;
+       console.log('ImageKit Signature Response:', signatureResponse);
+       
+       const uploadPromises = files.map(async (file) => {
+         const formData = new FormData();
+         formData.append('file', file);
+         formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '');
+         formData.append('signature', signatureResponse.signature);
+         formData.append('expire', signatureResponse.expire.toString());
+         formData.append('token', signatureResponse.token);
+         formData.append('folder', 'giftcard-proofs');
+         formData.append('fileName', file.name);
+
+         const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
+           method: 'POST',
+           body: formData
+         });
+
+         if (!response.ok) {
+           throw new Error('ImageKit upload failed');
+         }
+
+         const data = await response.json();
+         return data.url;
+       });
+
+       return Promise.all(uploadPromises);
+     }
+   });
+};

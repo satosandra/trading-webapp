@@ -1,21 +1,21 @@
 "use client";
-
-import { metadata } from "@/app/layout";
 import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
 import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { useCryptoTransactions } from "@/hooks/api/transactions";
+import { FilterParams } from "@/types/transactionFilter.types";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
   const router = useRouter();
+  const [filterParams, setFilterParams] = useState<FilterParams>({});
   const [showFilter, setShowFilter] = useState(false);
-  const { isPending: loadingBuy, data: buyTransactions } = useCryptoTransactions({ tradeType: "buy" });
-  const { isPending: loadingSell, data: sellTransactions } = useCryptoTransactions({ tradeType: "sell" });
+  const { isPending: loadingBuy, data: buyTransactions } = useCryptoTransactions({ tradeType: "buy", ...filterParams });
+  const { isPending: loadingSell, data: sellTransactions } = useCryptoTransactions({ tradeType: "sell", ...filterParams  });
 
   const loading = loadingBuy || loadingSell;
 
@@ -73,6 +73,7 @@ export default function Page() {
 
           <Button
             className="h-[40px] w-[40px] flex justify-center rounded items-center"
+            onClick={() => setShowFilter(true)}
           >
             <IoFilterSharp className="text-2xl" />
           </Button>
@@ -91,7 +92,11 @@ export default function Page() {
         </div>
       )}
 
-      <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
+      <FilterTable
+         setShowFilter={setShowFilter} 
+         showFilter={showFilter}
+         onFilter={setFilterParams}
+         />
     </div>
   );
 }

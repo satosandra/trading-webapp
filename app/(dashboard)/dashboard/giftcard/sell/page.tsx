@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import z from "zod";
+import z, { string } from "zod";
 import { sellGiftcardSchema } from "@/schemas/giftcard";
 import SubmitButton from "@/components/forms/submit-button";
 import TextInput from "@/components/forms/text-input";
@@ -27,7 +27,7 @@ import Image from "next/image";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
 import { useGetGiftcardCategories, useGiftcardBreakdown, useGiftcardTrade, useGetGiftcardsByType } from "@/hooks/api/trades";
 import { useGetUserBankAccounts } from "@/hooks/api/bankAccounts";
-import { useGetAllCountries } from "@/hooks/api/general";
+import { useGetAllCountries, useUploadToImageKit } from "@/hooks/api/general";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import { Button } from "@/components/ui/button";
 import { RiFolderUploadFill } from "react-icons/ri";
@@ -58,6 +58,7 @@ export default function Page() {
   const [loadingBreakdown, setLoadingBreakdown] = useState(false);
   const breakdownMutation = useGiftcardBreakdown();
   const tradeMutation = useGiftcardTrade();
+  const uploadMutation = useUploadToImageKit();
 
   const form = useForm<z.infer<typeof sellGiftcardSchema>>({
     resolver: zodResolver(sellGiftcardSchema),
@@ -130,7 +131,7 @@ const providerOptions = React.useMemo(() => {
       const result = await breakdownMutation.mutateAsync({
         giftCardId: categoryId,
         quantity: quantity.toString(),
-        amount: amount,
+        amount: parseFloat(amount),
         tradeType: "sell"
       });
       console.log("Breakdown result:", result);
@@ -142,9 +143,6 @@ const providerOptions = React.useMemo(() => {
       setLoadingBreakdown(false);
     }
   };
-
-  
-
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,7 +194,18 @@ const providerOptions = React.useMemo(() => {
 
     try {
       // Upload images 
-     const uploadedImageUrls = await convertFilesToBase64(formData.proof);
+     //const uploadedImageUrls = await uploadMutation.mutateAsync(formData.proof);
+     const existingUrls = formData.proof.filter((item): item is string => typeof item === 'string');
+     const newFiles = formData.proof.filter((item): item is File => item instanceof File);
+
+     // Upload new files to ImageKit 
+     let newUploadedUrls: string[] = [];
+     if (newFiles.length > 0) {
+      newUploadedUrls = await uploadMutation.mutateAsync(newFiles);
+     }
+
+     // Combine existing URLs with newly uploaded URLS
+     const uploadedImageUrls = [...existingUrls, ...newUploadedUrls];
 
       const result = await tradeMutation.mutateAsync({
       giftCardId: formData.category.id,
@@ -484,7 +493,7 @@ const providerOptions = React.useMemo(() => {
                        </div>
                        {breakdown && (
                         <p className="text-xs text-foreground mt-1">
-                          1 USD = ₦ {breakdown.rate?.toLocaleString() || "0"}
+                          $1 = ₦ {breakdown.rate?.toLocaleString() || "0"}
                         </p>
                        )}
                      </div>
@@ -582,8 +591,8 @@ const providerOptions = React.useMemo(() => {
                   )}
                 />
                 <SubmitButton
-                  loading={false}
-                  loadingText={"Processing..."}
+                  loading={tradeMutation.isPending || uploadMutation.isPending}
+                  loadingText={uploadMutation.isPending ? "Uploading images..." : "Processing..."}
                   text="Confirm"
                 />
               </form>
