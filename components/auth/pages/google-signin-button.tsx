@@ -7,8 +7,10 @@ import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import { useGoogleAuth } from "@/hooks/api/auth";
 import { popup } from "@/hooks/custom-toast";
+import { useRouter } from "next/navigation";
 
 export default function GoogleSignInButton() {
+   const router = useRouter();
    const { mutateAsync: googleAuth } = useGoogleAuth();
    const [loading, setLoading] = useState(false);
 
@@ -24,10 +26,17 @@ export default function GoogleSignInButton() {
      //console.log("Firebase ID Token:", idToken);
 
      // Send to backend 
-     await googleAuth({
+     const response = await googleAuth({
         googleIdToken: idToken,
         fcmToken: "dkeoe+pop",
      });
+
+     // Check if user needs to set PIN (for new Google users)
+     if (response?.data?.isNewUser) {
+      router.push('/sign-up?step=setPIN&googleUser=true');
+     } else {
+       router.push('/dashboard');
+     }
     } catch (error: any) {
      console.error("Google sign-in error:", error);
 

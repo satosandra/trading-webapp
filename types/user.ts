@@ -1,25 +1,25 @@
 // Types for user API
 
 export interface User {
-  id: number;
+  id: string;
   firstname: string;
   lastname: string;
   username: string;
   email: string;
-  phone_code: string;
+  phoneCode: string;
   phone: string;
-  gender: string;
-  avatar?: string;
-  country?: string;
+  gender:  | null;
+  avatar?: string | null;
+  country?: string | null;
   refCode?: string;
-  state?: string;
+  state?: string  | null;
   status: string;
-  email_verified: boolean;
-  two_factor_enabled: boolean;
-  pin_activated: boolean;
-  login_biometric_activated: boolean;
-  transaction_biometric_activated: boolean;
-  created_at: string;
+  emailVerifiedAt?: string;
+  phoneVerifiedAt?: string;
+  bvnVerified?: boolean;
+  twoFactorEnabled?: boolean;
+  createdAt: string;
+  updatedAt: string;
   // other fields as revealed by the API
 }
 
@@ -43,16 +43,15 @@ export interface UserProfileResponse {
 }
 
 export interface UpdateProfileRequest {
-  firstname?: string;
-  lastname?: string;
-  username?: string;
-  email?: string;
-  phone_code?: string;
-  phone?: string;
-  gender?: string;
-  avatar?: string;
-  country?: string;
-  state?: string;
+ firstname?: string;
+ lastname?: string;
+ username?: string;
+ phoneCode?: string;
+ phone?: string;
+ gender?: string;
+ avatar?: string;
+ country?: string;
+ fcmToken?: string;
 }
 
 export interface UpdateProfileResponse {

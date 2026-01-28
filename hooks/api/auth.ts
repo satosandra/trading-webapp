@@ -15,6 +15,7 @@ import {
   ChangePasswordResponse,
   PinRequest,
   PinResponse,
+  Toggle2FARequest,
   Toggle2FAResponse,
   ForgotPasswordRequest,
   ForgotPasswordResponse,
@@ -29,6 +30,8 @@ import {
   GoogleAuthRequest,
   GoogleAuthResponse,
   VerifyPhoneRequest,
+  ChangePinResponse,
+  ChangePinRequest,
 } from "@/types/auth";
 import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
@@ -221,11 +224,11 @@ export const useVerifyPhone = () =>
 
 
 // 2FA
-
-export const useToggle2FA = () =>
-  useMutation<Toggle2FAResponse, unknown, void>({
-    mutationFn: () => apiUtils.put(API_ENDPOINTS.auth.twoFactor.toggle),
-  });
+export const useToggle2FA = () => 
+   useMutation<Toggle2FAResponse, unknown, Toggle2FARequest>({
+      mutationFn: (payload) => 
+      apiUtils.post(API_ENDPOINTS.auth.twoFactor.toggle, payload),
+   })
 
 // Password
 export const useResendPasswordResetOtp = () =>
@@ -277,10 +280,11 @@ export const useSetPin = () =>
         apiUtils.put(API_ENDPOINTS.auth.pin.set, payload),
     });
 
-export const useChangePin = () =>
-  useMutation({
-    mutationFn: (payload: { old_pin: string; pin: string }) =>
-      apiUtils.post(API_ENDPOINTS.auth.pin.change, payload),
+
+export const useChangePin = () => 
+  useMutation<ChangePinResponse, unknown, ChangePinRequest>({
+    mutationFn: (payload) => 
+      apiUtils.put(API_ENDPOINTS.auth.pin.change,  payload),
   });
 
 export const useResetPin = () =>
@@ -288,3 +292,4 @@ export const useResetPin = () =>
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.auth.pin.reset, payload),
   });
+

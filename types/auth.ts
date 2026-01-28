@@ -206,9 +206,30 @@ export interface PinResponse {
   data?: any;
 }
 
+// Change Pin 
+export interface ChangePinRequest {
+  oldPin: string;
+  newPin: string;
+}
+
+export interface ChangePinResponse {
+  success: boolean;
+  message: string;
+  data: null;
+  timestamp: string;
+  path: string;
+}
+
+export interface Toggle2FARequest {
+  enable: boolean;
+}
+
 export interface Toggle2FAResponse {
+  success: boolean;
   message: string;
   data: {
-    enabled: boolean;
+    user: AuthUser
   };
+  timestamp: string;
+  path: string;
 }

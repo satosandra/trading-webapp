@@ -1,60 +1,10 @@
-"use client";
-
-import SignUp from "@/components/auth/pages/register";
-import VerifyEmail from "@/components/auth/pages/verify-email";
-import { Form } from "@/components/ui/form";
-import { signUpSchema } from "@/schemas/auth";
-import { zodResolver } from "@hookform/resolvers/zod";
-import React, { useState } from "react";
-import { useForm } from "react-hook-form";
-import z from "zod";
-import InputPhone from "@/components/auth/pages/input-phone";
-import VerifyPhone from "@/components/auth/pages/verify-phone";
-import SetPIN from "@/components/auth/pages/set-pin";
+import { Suspense } from "react";
+import SignUpContent from "@/components/auth/pages/signup-content";
 
 export default function Page() {
-  // const [step, setStep] = useState<
-  //   "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
-  // >("register");
-  const [step, setStep] = useState<
-    "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
-  >("register");
-
-  const form = useForm<z.infer<typeof signUpSchema>>({
-    resolver: zodResolver(signUpSchema),
-    defaultValues: {
-      email: "",
-      firstName: "",
-      lastName: "",
-      confirmPassword: "",
-      password: "",
-      referralCode: "",
-      otp: "",
-      phoneCode: "+234",
-      phoneNumber: "",
-      phoneOTP: "",
-      pin: "",
-    },
-    mode: "onSubmit",
-  });
-
   return (
-    <div className="flex items-center justify-center flex-1 h-full">
-      <Form {...form}>
-        {step === "register" && (
-          <SignUp form={form} setStepAction={setStep} step={step} />
-        )}
-        {step === "verifyEmail" && (
-          <VerifyEmail form={form} setStepAction={setStep} step={step} />
-        )}
-        {step === "inputPhone" && (
-          <InputPhone form={form} setStepAction={setStep} step={step} />
-        )}
-        {step === "verifyPhone" && (
-          <VerifyPhone form={form} setStepAction={setStep} step={step} />
-        )}
-        {step === "setPIN" && <SetPIN form={form} />}
-      </Form>
-    </div>
+    <Suspense fallback={<div>Loading...</div>}>
+      <SignUpContent />
+    </Suspense>
   );
 }

@@ -42,11 +42,14 @@ export default function Page() {
 
     await changePIN(
       {
-        old_pin: data.oldPIN,
-        pin: data.newPIN,
+       oldPin: data.oldPIN,
+       newPin: data.newPIN,
       },
       {
-        onSuccess: () => popup.success("PIN updated"),
+        onSuccess: () => {
+         popup.success("PIN updated successfully");
+         form.reset();
+        },
         onError: (error: any) =>
           popup.error(
             error?.response?.data?.message ||

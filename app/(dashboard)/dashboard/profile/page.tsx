@@ -50,7 +50,7 @@ export default function Page() {
         email: userdata?.data?.email || "",
         firstName: userdata?.data?.firstname || "",
         lastName: userdata?.data?.lastname || "",
-        phoneCode: userdata?.data?.phone_code || "",
+        phoneCode: userdata?.data?.phoneCode || "",
         phoneNumber: userdata?.data?.phone || "",
       });
     }
@@ -59,7 +59,7 @@ export default function Page() {
  
 
   
-  const habdleProfileUpdate = async (e: React.FormEvent) => {
+  const handleProfileUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const isValid = form.trigger(["firstName", "lastName"]);
@@ -77,10 +77,10 @@ export default function Page() {
 
     await update(
       {
-        firstname: data.firstName,
-        lastname: data.lastName,
-        phone_code: data.phoneCode,
-        phone: data.phoneNumber,
+       firstname: data.firstName,
+       lastname: data.lastName,
+       phoneCode: data.phoneCode,
+       phone: data.phoneNumber
       },
       {
         onSuccess: () => popup.success("Account details updated"),
@@ -105,7 +105,7 @@ export default function Page() {
       </h2>
       <Form {...form}>
         <form
-          onSubmit={habdleProfileUpdate}
+          onSubmit={handleProfileUpdate}
           className="space-y-3 md:space-y-6 w-full"
         >
           <FormField

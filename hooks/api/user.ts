@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiUtils } from "@/lib/api";
+import { useEffect } from "react";
 import Cookies from "js-cookie";
 import { API_ENDPOINTS } from "@/lib/urls";
 import {
@@ -18,22 +19,34 @@ import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
 import { popup } from "../custom-toast";
 
+
 export const useGetUserProfile = () => {
-  return useQuery<UserProfileResponse>({
+  const { setUser } = useAuthStore();
+  
+  const query = useQuery<UserProfileResponse>({
     queryKey: ["user-profile"],
     queryFn: () => apiUtils.get(API_ENDPOINTS.user.get),
   });
+
+  // Sync user data to auth store when query succeeds
+  useEffect(() => {
+    if (query.data?.data) {
+      setUser(query.data.data);
+    }
+  }, [query.data, setUser]);
+
+  return query;
 };
 
+
 export const useUpdateProfile = () => {
-  const { setUser } = useAuthStore();
   const queryClient = useQueryClient();
   return useMutation<UpdateProfileResponse, unknown, UpdateProfileRequest>({
     mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.user.updateProfile, payload),
+      apiUtils.put(API_ENDPOINTS.user.updateProfile, payload),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
-      setUser(data.data);
+
       popup.success(data.message || "Profile updated successfully");
     },
     onError: (error: any) => {
