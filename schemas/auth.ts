@@ -148,7 +148,7 @@ export const changePasswordSchema = z
     },
     {
       message: "Password does not meet requirements.",
-      path: ["newpassword"],
+      path: ["newPassword"],
     }
   );
 
@@ -163,8 +163,7 @@ export const changePINSchema = z.object({
 });
 
 export const toggle2FASchema = z.object({
-  otp: otpSchema,
-  is2FAEnabled: z.boolean(),
+ enable: z.boolean(),
 });
 
 export const contactSupportSchema = z.object({

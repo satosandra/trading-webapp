@@ -33,13 +33,13 @@ export default function UserProfileCard({
         <Avatar className="h-12 w-12">
           <AvatarImage src={user?.avatar!} />
           <AvatarFallback>
-            {user?.firstname[0]}
-            {user?.lastname[0]}
+            {user?.firstname?.[0]?.toUpperCase()}
+            {user?.lastname?.[0]?.toUpperCase()}
           </AvatarFallback>
         </Avatar>
 
         <div>
-          <h3 className="text-foreground text-lg md:text-xl font-medium">
+          <h3 className="whitespace-nowrap text-foreground text-lg md:text-xl font-medium">
             {user?.firstname} {user?.lastname}
           </h3>
           <p className="text-sm text-content dark:text-white/70">

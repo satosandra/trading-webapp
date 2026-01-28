@@ -11,6 +11,9 @@ import {
 } from "@/components/ui/form";
 import TextInput from "@/components/forms/text-input";
 import { useForm } from "react-hook-form";
+import Cookies from "js-cookie";
+import { useAuthStore } from "@/context/auth";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { changePasswordSchema } from "@/schemas/auth";
@@ -20,6 +23,8 @@ import { useChangePassword } from "@/hooks/api/auth";
 import { popup } from "@/hooks/custom-toast";
 
 export default function Page() {
+  const { logout } = useAuthStore(); 
+  const router = useRouter();
   const { isPending: changing, mutateAsync: changePassword } =
     useChangePassword();
 
@@ -33,27 +38,41 @@ export default function Page() {
     mode: "onChange",
   });
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
+ const handleChangePassword = async (e: React.FormEvent) => {
+   e.preventDefault();
 
-    const isValid = await form.trigger(["newPassword", "oldPassword"]);
-    if (!isValid) return;
+   // Validate all fields including confirmNewPassword 
+   const isValid = await form.trigger(["oldPassword", "newPassword", "confirmNewPassword"]);
+   if (!isValid) return;
 
-    const data = form.getValues();
+   const data = form.getValues();
 
-    await changePassword(
-      { oldPassword: data.oldPassword, newPassword: data.newPassword },
-      {
-        onSuccess: () => popup.success("Password updated"),
-        onError: (error: any) =>
-          popup.error(
-            error?.response?.data?.message ||
-              error?.message ||
-              "Error changing password"
-          ),
-      }
-    );
-  };
+   await changePassword(
+    { oldPassword: data.oldPassword, newPassword: data.newPassword },
+    {
+     onSuccess: () => {
+      popup.success("Password updated successfully");
+      form.reset(); // Reset form after sucessful password change 
+
+      // Logout user 
+      Cookies.remove("ksb_access_token");
+      Cookies.remove("refresh_token");
+      logout();
+
+      // Redirect to login page 
+      setTimeout(() => {
+        router.push("/auth/signin");
+      }, 1500);
+     },
+     onError: (error: any) => 
+      popup.error(
+        error?.response?.data?.message || 
+         error?.message || 
+         "Error changing password"
+      ),
+    }
+   );
+ };
 
   return (
     <div className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full">

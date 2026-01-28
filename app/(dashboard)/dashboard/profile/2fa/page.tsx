@@ -1,44 +1,60 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect  } from "react";
 import {
   Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
 } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { toggle2FASchema } from "@/schemas/auth";
-import SubmitButton from "@/components/forms/submit-button";
-import OTPInput from "@/components/forms/otp-input";
 import { Switch } from "@/components/ui/switch";
-import { Label } from "@/components/ui/label";
+import { useToggle2FA } from "@/hooks/api/auth";
+import { popup } from "@/hooks/custom-toast";
+import { Toggle2FARequest } from "@/types/auth";
+import { useAuthStore } from "@/context/auth";
 
 export default function Page() {
-  const [is2FAEnabled, setIs2FAEnabled] = useState(false);
-  const [showOTPInput, setShowOTPInput] = useState(false);
+  const { user, setUser } = useAuthStore();
+  const { isPending: toggling, mutateAsync: toggle2FA } = useToggle2FA();
+  const [is2FAEnabled, setIs2FAEnabled] = useState(user?.twoFactorEnabled || false);
+
+  useEffect(() => {
+  setIs2FAEnabled(user?.twoFactorEnabled || false);
+}, [user?.twoFactorEnabled]);
 
   const form = useForm<z.infer<typeof toggle2FASchema>>({
     resolver: zodResolver(toggle2FASchema),
     defaultValues: {
-      is2FAEnabled: false,
-      otp: "",
+     enable: user?.twoFactorEnabled  || false,
     },
     mode: "onChange",
   });
 
-  const handleToggleSwitch = (checked: boolean) => {
-    if (checked) {
-      setIs2FAEnabled(checked);
-      setShowOTPInput(checked);
-      return;
-    }
+  const handleToggleSwitch = async (checked: boolean) => {
     setIs2FAEnabled(checked);
-    // setShowOTPInput(false);
+
+    const payload: Toggle2FARequest = {
+      enable: checked,
+    };
+
+    try {
+    const response = await toggle2FA(payload);
+    popup.success(response.message || "2FA settings updated successfully");
+
+    // Update user in auth store with new 2FA status 
+    if (response.data?.user) {
+      setUser(response.data.user);
+    }
+    } catch (error: any) {
+       // Rever the switch if API call fails 
+       setIs2FAEnabled(!checked);
+       popup.error(
+        error?.response?.data?.message || 
+        error?.message || 
+        "Error updating 2FA settings"
+       );
+    }
   };
 
   return (
@@ -56,38 +72,12 @@ export default function Page() {
               2FA is currently {is2FAEnabled ? "enabled" : "disabled"}
             </p>
           </div>
-          <Switch id="toggle-2fa" onCheckedChange={handleToggleSwitch} />
+          <Switch 
+            id="toggle-2fa"
+            checked={is2FAEnabled}
+            onCheckedChange={handleToggleSwitch}
+          />
         </div>
-
-        {showOTPInput && (
-          <form className="space-y-3 md:space-y-6 w-full">
-            <FormField
-              control={form.control}
-              name="otp"
-              render={({ field }) => (
-                <FormItem className="-space-y-1 w-full">
-                  <FormLabel
-                    className="text-content dark:text-white/80 text-sm justify-center"
-                    htmlFor="otp"
-                  >
-                    OTP
-                  </FormLabel>
-                  <FormControl>
-                    <OTPInput id="otp" {...field} />
-                  </FormControl>
-
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <SubmitButton
-              loading={false || form.formState.isSubmitting}
-              loadingText={"Updating..."}
-              text="Save"
-            />
-          </form>
-        )}
       </Form>
     </div>
   );

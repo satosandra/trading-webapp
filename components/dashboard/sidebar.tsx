@@ -55,8 +55,8 @@ export default function AppSidebar() {
             <Avatar className="h-6 w-6">
               <AvatarImage src={user?.avatar!} />
               <AvatarFallback>
-                {user?.firstname[0]}
-                {user?.lastname[0]}
+                {user?.firstname?.[0] || user?.firstname?.[0] || "U"}
+                {user?.lastname?.[0] || user?.lastname?.[0] || ""}
               </AvatarFallback>
             </Avatar>
             Profile
