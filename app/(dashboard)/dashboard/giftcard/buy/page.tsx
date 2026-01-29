@@ -471,7 +471,7 @@ const providerOptions = React.useMemo(() => {
                     </FormControl>
                     {breakdown && (
                       <p className="text-xs text-foreground mt-1">
-                        1 USD  ₦ {breakdown.rate?.toLocaleString() || "0"}  
+                        1 USD  ₦ {breakdown.exchangeRate?.toLocaleString() || "0"}  
                       </p>
                     )}
                     <FormMessage />
