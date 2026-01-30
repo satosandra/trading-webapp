@@ -164,6 +164,7 @@ export const changePINSchema = z.object({
 
 export const toggle2FASchema = z.object({
  enable: z.boolean(),
+ otp: z.string().optional(),
 });
 
 export const contactSupportSchema = z.object({

@@ -9,6 +9,8 @@ import {
   GiftcardTransactionDetailRespsonse,
   CryptoTransactionListResponse,
   CryptoTransactionDetailResponse,
+  MonthlyVolumeResponse,
+  YearlyVolumeResponse,
 } from "@/types/transactions";
 
 // --- CRYPTO ---
@@ -85,3 +87,18 @@ export const useServicesTransactionDetails = (id: string | number) =>
       }),
     enabled: !!id,
   });
+
+// --- VOLUME STATS ---
+export const useMonthlyVolume = () => 
+  useQuery<MonthlyVolumeResponse>({
+    queryKey: ["monthly-volume"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.transactions.monthlyVolume),
+    staleTime: 5 * 60 * 1000, // 5 Minutes 
+});
+
+export const useYearlyVolume = () => 
+  useQuery<YearlyVolumeResponse>({
+     queryKey: ["yearly-volume"],
+     queryFn: () => apiUtils.get(API_ENDPOINTS.transactions.yearlyVolume),
+     staleTime: 10 * 60 * 1000, // 10 minutes 
+});

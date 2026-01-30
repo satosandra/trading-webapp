@@ -163,6 +163,8 @@ export const API_ENDPOINTS = {
       get: "/transactions/services",
       getDetails: "/transactions/services/:id",
     },
+    monthlyVolume: "/transactions/monthly-volume",
+    yearlyVolume: "/transactions/yearly-volume",
   },
   referrals: {
     get: "/referrals",
@@ -178,6 +180,7 @@ export const API_ENDPOINTS = {
     getVirtualAccountProviders: "/virtual-account-providers",
     allBanks: "/reference/banks",
     allCountries: "/reference/countries",
-    getImageKitSignature: "/media/signature"
+    getImageKitSignature: "/media/signature",
+    getBanners: "/reference/banners"
   },
 };

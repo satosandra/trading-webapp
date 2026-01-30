@@ -65,3 +65,24 @@ export interface ImageKitSignatureResponse {
   token: string;
   publicKey: string;
 }
+
+// Banner Types 
+export interface Banner {
+  _id: string;
+  previewImageUrl: string;
+  featuredImageUrl: string;
+  isActive: boolean;
+  creator: string;
+  legacyBannerId: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export interface GetBannerResponse {
+  success: boolean;
+  message: string;
+  data: Banner[];
+  timestamp: string;
+  path: string;
+}

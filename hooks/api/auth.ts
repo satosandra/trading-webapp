@@ -22,6 +22,10 @@ import {
   ResetPasswordResponse,
   ResetPasswordRequest,
   LogoutResponse,
+  Verify2FARequest,
+  Verify2FAResponse,
+  Resend2FARequest,
+  Resend2FAResponse,
   SetPinResponse,
   SetPinRequest,
   ResendPhoneOTPResponse,
@@ -36,7 +40,6 @@ import {
 import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
 import { popup } from "../custom-toast";
-import { Cookie } from "next/font/google";
 
 // Register
 
@@ -228,7 +231,21 @@ export const useToggle2FA = () =>
    useMutation<Toggle2FAResponse, unknown, Toggle2FARequest>({
       mutationFn: (payload) => 
       apiUtils.post(API_ENDPOINTS.auth.twoFactor.toggle, payload),
-   })
+});
+
+// Verify 2FA 
+export const useVerify2FA = () => 
+   useMutation<Verify2FAResponse, unknown, Verify2FARequest>({
+     mutationFn: (payload) => 
+      apiUtils.post(API_ENDPOINTS.auth.twoFactor.verifyOtp, payload),
+});
+
+// Resend 2FA OTP
+export const useResend2FA = () => 
+   useMutation<Resend2FAResponse, unknown, Resend2FARequest>({
+     mutationFn: (payload) => 
+       apiUtils.post(API_ENDPOINTS.auth.twoFactor.resendOtp, payload),
+});
 
 // Password
 export const useResendPasswordResetOtp = () =>

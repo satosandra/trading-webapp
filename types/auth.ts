@@ -222,6 +222,7 @@ export interface ChangePinResponse {
 
 export interface Toggle2FARequest {
   enable: boolean;
+  otp?: string;
 }
 
 export interface Toggle2FAResponse {
@@ -230,6 +231,37 @@ export interface Toggle2FAResponse {
   data: {
     user: AuthUser
   };
+  timestamp: string;
+  path: string;
+}
+
+// Verify 2FA
+export interface Verify2FARequest {
+  email: string;
+  otp: string;
+}
+
+export interface Verify2FAResponse {
+  success: boolean;
+  message: string;
+  data: {
+    user: AuthUser;
+    accessToken: string;
+    refreshToken: string;
+  };
+  timestamp: string;
+  path: string;
+}
+
+// Resend 2FA OTP 
+export interface Resend2FARequest {
+  email: string;
+}
+
+export interface Resend2FAResponse {
+  success: boolean;
+  message: string;
+  data: null;
   timestamp: string;
   path: string;
 }

@@ -6,7 +6,8 @@ import {
   UsernameCheckResponse,
   AllBanksResponse,
   AllCountriesResponse,
-  ImageKitSignatureResponse
+  ImageKitSignatureResponse,
+  GetBannerResponse
 } from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
@@ -45,6 +46,13 @@ export const useGetImageKitSignature = () =>
     queryKey: ["imagekit-signature"],
     queryFn: () => apiUtils.get(API_ENDPOINTS.general.getImageKitSignature),
     staleTime: 5 * 60 * 1000, //  minutes 
+});
+
+export const useGetBanners = () => 
+   useQuery<GetBannerResponse>({
+      queryKey: ["banners"],
+      queryFn: () => apiUtils.get(API_ENDPOINTS.general.getBanners),
+      staleTime: 10 * 60 * 1000, // 10 minutes 
 });
 
 // Upload to ImageKit

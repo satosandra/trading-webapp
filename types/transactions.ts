@@ -216,3 +216,98 @@ export interface CryptoTransactionDetailResponse {
   timestamp: string;
   path: string;
 }
+
+// Monthly Volume 
+export interface MonthlyVolumeResponse {
+  success: boolean;
+  message: string;
+  data: {
+    month: number;
+    year: number;
+    summary: {
+      totalVolume: number;
+      buyVolume: number;
+      sellVolume: number;
+      transactionCount: number;
+      previousMonthVolume: number;
+      percentageChange: number;
+      changeAmount: number;
+      trend: "increase" | "decrease" | "stable";
+    };
+    breakdown: {
+      giftcard: {
+        totalVolume: number;
+        buyVolume: number;
+        sellVolume: number;
+        transactionCount: number;
+      };
+      crypto: {
+         totalVolume: number;
+        buyVolume: number;
+        sellVolume: number;
+        transactionCount: number;
+      };
+    };
+  };
+  timestamp: string;
+  path: string;
+}
+
+// Yearly Volume 
+export interface YearlyVolumeResponse {
+  success: boolean;
+  message: string;
+  data: {
+    year: number;
+    summary: {
+      yearTotal: number;
+      yearBuyTotal: number;
+      yearSellTotal: number;
+      yearTransactionCount: number;
+      averageMonthlyVolume: number;
+      highestMonth: {
+        month: number;
+        volume: number;
+      };
+      lowestMonth: {
+        month: number;
+        volume: number;
+      };
+    };
+    breakdown: {
+      giftCard: {
+        yearTotal: number;
+        yearBuyTotal: number;
+        yearSellTotal: number;
+        yearTransactionCount: number;
+      };
+      crypto: {
+        yearTotal: number;
+        yearBuyTotal: number;
+        yearSellTotal: number;
+        yearTransactionCount: number;
+      };
+    };
+    monthyData: Array<{
+     month: number;
+     totalVolume: number;
+     buyVolume: number;
+     sellVolume: number;
+     transactionCount: number;
+     giftCard: {
+      totalVolume: number;
+      buyVolume: number;
+      sellVolume: number;
+      transactionCount: number;
+     };
+     crypto: {
+      totalVolume: number;
+      buyVolume: number;
+      sellVolume: number;
+      transactionCount: number;
+     };
+    }>;
+  };
+  timestamp: string;
+  path: string;
+}
