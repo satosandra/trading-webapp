@@ -22,16 +22,6 @@ import { popup } from "@/hooks/custom-toast";
 import { RegisterRequest } from "@/types/auth";
 import { useRegister } from "@/hooks/api/auth";
 
-// export interface RegisterStepsProp {
-//   form: UseFormReturn<z.infer<typeof signUpSchema>>;
-//   step: "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN";
-//   setStep: React.Dispatch<
-//     React.SetStateAction<
-//       "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN"
-//     >
-//   >;
-// }
-
 export interface RegisterStepsProp {
   form: UseFormReturn<z.infer<typeof signUpSchema>>;
   step: "register" | "verifyEmail" | "inputPhone" | "verifyPhone" | "setPIN";

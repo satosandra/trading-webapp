@@ -72,8 +72,11 @@ export const API_ENDPOINTS = {
   notifications: {
     get: "/notifications",
     view: "/notifications/:id",
-    markAsRead: "/notifications/read",
-    markAsUnread: "/notifications/unread",
+    markAsRead: "/notifications/:id/read",
+    markAsUnread: "/notifications/:id/unread",
+    markAllRead: "/notifications/mark-all-read",
+    clearAll: "/notifications/clear-all",
+    delete: "/notifications/:id",
   },
   services: {
     airtime: {

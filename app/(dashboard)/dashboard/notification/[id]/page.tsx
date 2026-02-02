@@ -22,7 +22,9 @@ function NotificationContent() {
             {notification?.data.title}
           </h1>
           <p className="text-sm md:text-base text-content dark:text-foreground/70">
-            {notification?.data.date} {notification?.data.time}
+           {notification?.data.createdAt 
+             ? `${new Date(notification.data.createdAt).toLocaleDateString()} ${new Date(notification.data.createdAt).toLocaleTimeString()}`
+             : 'N/A'}
           </p>
         </div>
 
@@ -32,12 +34,12 @@ function NotificationContent() {
             {notification?.data.message}
           </p>
 
-          {/* <Button
+          <Button
             type="submit"
             className="h-[50px] w-full bg-foreground text-background font-semibold rounded-full disabled:bg-primary/70"
           >
             Transaction details
-          </Button> */}
+          </Button>
         </div>
       </div>
     </div>
