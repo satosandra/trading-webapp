@@ -17,7 +17,7 @@ export interface User {
   emailVerifiedAt?: string;
   phoneVerifiedAt?: string;
   bvnVerified?: boolean;
-  twoFactorEnabled?: boolean;
+  twofactorEnabled?: boolean;
   createdAt: string;
   updatedAt: string;
   // other fields as revealed by the API
@@ -33,13 +33,16 @@ export interface AuthUser {
   authType: string;
   createdAt: string;
   updatedAt: string;
-  twoFactorEnabled?: boolean;
+   twofactorEnabled?: boolean; 
   avatar?: string;
 }
 
 export interface UserProfileResponse {
+  success: boolean;
   message: string;
   data: User;
+  timestamp?: string;
+  path?: string;
 }
 
 export interface UpdateProfileRequest {

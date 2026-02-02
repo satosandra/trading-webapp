@@ -230,7 +230,7 @@ export interface Toggle2FAResponse {
   message: string;
   data: {
     user: AuthUser
-  };
+  } | null;
   timestamp: string;
   path: string;
 }

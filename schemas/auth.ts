@@ -167,6 +167,7 @@ export const toggle2FASchema = z.object({
  otp: z.string().optional(),
 });
 
+
 export const contactSupportSchema = z.object({
   name: z.string(),
   email: emailSchema,

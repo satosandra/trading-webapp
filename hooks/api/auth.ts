@@ -70,46 +70,64 @@ export function useLogin() {
   return useMutation<LoginResponse, unknown, LoginRequest>({
     mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.login, payload),
     onSuccess: (data, variables) => {
-       const email = variables.email;
+   const email = variables.email;
+   
+   // Check if email is not verified 
+   if (!data.success && data.message?.includes("verify your email")) {
+    popup.error(data.message);
+    router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
+    return;
+   }
+
+   // REPLACE THIS SECTION - Check for 2FA requirement safely
+   if (!data.data || !data.data.accessToken) {
+     // If no tokens, likely 2FA is required or email not verified
+     router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
+     return;
+   }
+},
+    
+    // onSuccess: (data, variables) => {
+    //    const email = variables.email;
        
 
-       // Check if email is not verified 
-       if (!data.success && data.message?.includes("verify your email")) {
-        popup.error(data.message);
-        router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
-        return;
-       }
+    //    // Check if email is not verified 
+    //    if (!data.success && data.message?.includes("verify your email")) {
+    //     popup.error(data.message);
+    //     router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
+    //     return;
+    //    }
 
-       // CHeck for 2FA requirement
-       if (data.data?.user?.twoFactorEnabled) {
-         router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
-        return;
-       }
+    //    // CHeck for 2FA requirement
+    //    if (data.data?.user?.twoFactorEnabled) {
+    //      router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
+    //      return;
+    //    }
 
-       // CHeck if remeberMe is true 
-       if (variables.rememberMe) {
-        localStorage.setItem("remembered_email", variables.email);
-       } else { 
-        localStorage.removeItem("remembered_email");
-       }
+    //    // CHeck if remeberMe is true 
+    //    if (variables.rememberMe) {
+    //     localStorage.setItem("remembered_email", variables.email);
+    //    } else { 
+    //     localStorage.removeItem("remembered_email");
+    //    }
 
-       // Set auth cookies 
-       Cookies.set("ksb_access_token", data.data.accessToken, { expires: 1 });
-       Cookies.set("refresh_token", data.data.refreshToken, { expires: 7 });
+    //    // Set auth cookies 
+    //    Cookies.set("ksb_access_token", data.data.accessToken, { expires: 1 });
+    //    Cookies.set("refresh_token", data.data.refreshToken, { expires: 7 });
 
-       // Store user state 
-       setAuthData(
-        data.data.user,
-        data.data.accessToken,
-        data.data.refreshToken
-       );
+    //    // Store user state 
+    //    setAuthData(
+    //     data.data.user,
+    //     data.data.accessToken,
+    //     data.data.refreshToken
+    //    );
 
-       popup.success(data.message || "Login successful");
-       queryClient.clear();
+    //    popup.success(data.message || "Login successful");
+    //    queryClient.clear();
 
-       // Redirect to dashboard 
-       window.location.href = "/dashboard";
-    },
+    //    // Redirect to dashboard 
+    //    window.location.href = "/dashboard";
+    // },
     onError: (error: any) => {
       const errorMessage = error?.response?.data?.message || 
                            error?.message || 

@@ -1,3 +1,5 @@
+"use client";
+
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiUtils } from "@/lib/api";
 import { API_ENDPOINTS } from "@/lib/urls";
@@ -7,7 +9,8 @@ import {
   AllBanksResponse,
   AllCountriesResponse,
   ImageKitSignatureResponse,
-  GetBannerResponse
+  GetBannerResponse,
+  GetFAQsResponse
 } from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
@@ -54,6 +57,14 @@ export const useGetBanners = () =>
       queryFn: () => apiUtils.get(API_ENDPOINTS.general.getBanners),
       staleTime: 10 * 60 * 1000, // 10 minutes 
 });
+
+export const useGetFAQ = () => 
+   useQuery<GetFAQsResponse>({
+     queryKey: ["faqs"],
+     queryFn: () => apiUtils.get(API_ENDPOINTS.general.faqs),
+     staleTime: 10 * 60 * 1000,
+});
+
 
 // Upload to ImageKit
 export const useUploadToImageKit = () => {

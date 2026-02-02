@@ -13,6 +13,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z, { string } from "zod";
 import { sellGiftcardSchema } from "@/schemas/giftcard";
+import { IoArrowBack } from "react-icons/io5";
 import SubmitButton from "@/components/forms/submit-button";
 import TextInput from "@/components/forms/text-input";
 import {
@@ -515,6 +516,14 @@ const providerOptions = React.useMemo(() => {
               onSubmit={handleProofSubmission}
               className="space-y-4 md:space-y-6 w-full"
             >
+               <Button
+                type="button"
+                variant="ghost"
+              onClick={() => setStep("details")}
+             className="flex items-center gap-2 text-sm p-0 h-auto hover:bg-transparent self-start">
+            <IoArrowBack className="text-lg" />
+            <span>Back</span>
+          </Button>
               <div>
                 <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
                   Sell giftcard
@@ -557,7 +566,16 @@ const providerOptions = React.useMemo(() => {
           )}
 
           {step === "transactionPIN" && (
-            <div className="space-y-4">
+             <div>
+                <Button
+                type="button"
+                variant="ghost"
+              onClick={() => setStep("proof")}
+             className="flex items-center  gap-2 text-sm p-0 h-auto hover:bg-transparent self-start">
+            <IoArrowBack className="text-lg" />
+            <span>Back</span>
+          </Button>
+            <div className="mt-5 space-y-4">
               <div>
                 <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
                   Transaction PIN step
@@ -596,6 +614,7 @@ const providerOptions = React.useMemo(() => {
                   text="Confirm"
                 />
               </form>
+            </div>
             </div>
           )}
 

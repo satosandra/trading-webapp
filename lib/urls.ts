@@ -181,6 +181,7 @@ export const API_ENDPOINTS = {
     allBanks: "/reference/banks",
     allCountries: "/reference/countries",
     getImageKitSignature: "/media/signature",
-    getBanners: "/reference/banners"
+    getBanners: "/reference/banners",
+    faqs: "/faqs"
   },
 };

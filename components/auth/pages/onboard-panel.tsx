@@ -12,6 +12,10 @@ export default function OnboardPanel() {
       panel: 1,
     },
     {
+     path: "/auth/2fa-verify",
+     panel: 1,
+    },
+    {
       path: "/auth/signup",
       panel: 2,
     },

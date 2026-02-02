@@ -86,3 +86,33 @@ export interface GetBannerResponse {
   timestamp: string;
   path: string;
 }
+
+
+export interface FAQ {
+  _id: string;
+  faqCategoryId: string;
+  question: string;
+  answer: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+}
+
+export interface FAQPagination {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
+}
+
+export interface GetFAQsResponse {
+  success: boolean;
+  message: string;
+  data: FAQ[];
+  pagination: FAQPagination;
+  timestamp: string;
+  path: string;
+}

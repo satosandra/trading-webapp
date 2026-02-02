@@ -12,7 +12,6 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import TextInput from "@/components/forms/text-input";
-import { API_ENDPOINTS } from "@/lib/urls";
 import SubmitButton from "@/components/forms/submit-button";
 import { useAuthStore } from "@/context/auth";
 import Cookies from "js-cookie";
