@@ -6,17 +6,14 @@ import {
   NotificationDetailResponse,
   MarkNotificationResponse,
 } from "@/types/notification";
+import { popup } from "../custom-toast";
 
 // Fetch all notifications
-export const useGetNotifications = (params?: Record<string, any>) => {
-  const queryString = params
-    ? `?${new URLSearchParams(params).toString()}`
-    : "";
-
+export const useGetNotifications = (page = 1, limit = 10) => {
   return useQuery<NotificationListResponse>({
-    queryKey: ["notifications", params],
-    queryFn: () =>
-      apiUtils.get(`${API_ENDPOINTS.notifications.get}${queryString}`),
+     queryKey: ["notifications", page, limit],
+     queryFn: () => 
+       apiUtils.get(`${API_ENDPOINTS.notifications.get}?page=${page}&limit=${limit}`),
   });
 };
 
@@ -34,24 +31,88 @@ export const useGetNotificationDetails = (id: string) => {
 
 // Mark notification as read
 export const useMarkNotificationAsRead = () => {
-  const queryClient = useQueryClient();
-  return useMutation<MarkNotificationResponse, unknown, { id: number }>({
-    mutationFn: ({ id }) =>
-      apiUtils.put(API_ENDPOINTS.notifications.markAsRead, { id }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-    },
-  });
+   const queryClient = useQueryClient();
+   return useMutation<MarkNotificationResponse, unknown, { id: string }>({
+     mutationFn: ({ id }) => 
+       apiUtils.put(
+        API_ENDPOINTS.notifications.markAsRead.replace(':id', id),
+        {}
+       ),
+       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        popup.success("Notification marked as read");
+       },
+       onError: (error: any) => {
+        popup.error(error?.response?.data?.message || "Failed to mark notification as read");
+       }
+   });
 };
 
 // Mark notification as unread
 export const useMarkNotificationAsUnread = () => {
   const queryClient = useQueryClient();
-  return useMutation<MarkNotificationResponse, unknown, { id: number }>({
-    mutationFn: ({ id }) =>
-      apiUtils.put(API_ENDPOINTS.notifications.markAsUnread, { id }),
+  return useMutation<MarkNotificationResponse, unknown, { id: string }>({
+    mutationFn: ({ id }) => 
+      apiUtils.put(
+        API_ENDPOINTS.notifications.markAsUnread.replace(':id', id),
+        {}
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+      popup.success("Notification marked as unread");
     },
+    onError: (error: any) => {
+      popup.error(error?.response?.data?.message || "Failed to mark notification as unread");
+    },
+  });
+};
+
+
+// Mark Notification AsUnread 
+export const useMarkAllNotificationsAsRead = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+     mutationFn: () => 
+      apiUtils.put(API_ENDPOINTS.notifications.markAllRead, {}),
+     onSuccess: () => {
+       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+       popup.success("All notifications marked as read");
+     },
+     onError: (error: any) => {
+      popup.error(error?.response?.data?.message || "Failed to mark all notifications as read");
+     }
+  });
+};
+
+// Delete Notification 
+export const useDeleteNotification = () => {
+  const queryClient = useQueryClient();
+  return useMutation<any, unknown, { id: string }>({
+     mutationFn: ({ id }) => 
+      apiUtils.delete(
+        API_ENDPOINTS.notifications.delete.replace(':id', id)
+      ),
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["notifications"] });
+        popup.success("All notifications marked as read");
+      },
+      onError: (error: any) => {
+        popup.error(error?.response?.data?.message || "Failed to mark all notifications as read");
+      }
+  });
+};
+
+export const useClearAllNotifications = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+     mutationFn: () => 
+      apiUtils.delete(API_ENDPOINTS.notifications.clearAll),
+     onSuccess: () => {
+       queryClient.invalidateQueries({ queryKey: ["notifications"] });
+       popup.success("All notifications cleared");
+     },
+     onError: (error: any) => {
+      popup.error(error?.response?.data?.message || "Failed to clear notifications");
+     }
   });
 };

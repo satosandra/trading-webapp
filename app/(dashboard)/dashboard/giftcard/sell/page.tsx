@@ -36,7 +36,6 @@ import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import { popup } from "@/hooks/custom-toast";
-import { useUploadImages } from "@/hooks/api/upload";
 
 export default function Page() {
   const [step, setStep] = useState<
