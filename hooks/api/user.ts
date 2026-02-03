@@ -14,6 +14,9 @@ import {
   IdentityValidateRequest,
   IdentityValidateOtpRequest,
   IdentityValidateResponse,
+  ContactFormResponse,
+  ContactFormRequest,
+  SupportContactResponse,
 } from "@/types/user";
 import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
@@ -129,5 +132,29 @@ export const useIdentityValidateOtp = () => {
   >({
     mutationFn: (payload) =>
       apiUtils.post(API_ENDPOINTS.user.identity.validateOtp, payload),
+  });
+};
+
+export const useContactForm = () => {
+   return useMutation<ContactFormResponse, unknown, ContactFormRequest>({
+       mutationFn: (payload) => 
+        apiUtils.post(API_ENDPOINTS.general.contactForm, payload),
+     onSuccess: (data) => {
+       popup.success(data.message || "Message sent successfully");
+     },
+     onError: (error: any) => {
+      popup.error(
+        error?.response?.data?.message || 
+        error?.message || 
+        "Failed to send message"
+      );
+     },
+   });
+};
+
+export const useSupportContact = () => {
+  return useQuery<SupportContactResponse>({
+     queryKey: ["support-contact"],
+     queryFn: () => apiUtils.get(API_ENDPOINTS.general.supportContact),
   });
 };

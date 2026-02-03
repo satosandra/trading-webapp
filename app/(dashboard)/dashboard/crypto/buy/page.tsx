@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
+import { IoArrowBack } from "react-icons/io5";
+import debounce from "lodash/debounce";
 import {
   Form,
   FormControl,
@@ -27,7 +29,7 @@ import TransactionSummary from "@/components/dashboard/crypto/summary";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import OTPInput from "@/components/forms/otp-input";
 import { Button } from "@/components/ui/button";
-import { useBuyCrypto } from "@/hooks/api/trades";
+import { useBuyCrypto, useCryptoBreakdown } from "@/hooks/api/trades";
 import { RiFolderUploadFill } from "react-icons/ri";
 import { BiLoader } from "react-icons/bi";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
@@ -49,9 +51,14 @@ export default function Page() {
     | "confirmation"
     | "receipt"
   >("details");
+  const [dollarAmount, setDollarAmount] = useState<string>("");
+  const [nairaAmount, setNairaAmount] = useState<number>(0);
+  const [currentRate, setCurrentRate] = useState<number>(0);
+  const [coinToDollarRate, setCoinToDollarRate] = useState<number>(0);
   const [selectedNetworkId, setSelectedNetworkId] = useState<string>("");
   const [transactionData, setTransactionData] = useState<any>(null);
   const [showSummary, setShowSummary] = useState(false);
+  const { mutateAsync: calculateBreakdown } = useCryptoBreakdown();
   const { isFetching, data: cryptos } = useFetchCrypto();
   const { mutateAsync: buyCrypto } = useBuyCrypto();
   
@@ -135,19 +142,46 @@ export default function Page() {
   useEffect(() => {
   // Reset network selection when asset changes
   const subscription = form.watch((value, { name }) => {
-    if (name === "asset") {
-      setSelectedNetworkId("");
-      form.setValue("network", {
-        _id: "",
-        networkId: "",
-        name: "",
-        code: "",
-        platformDepositAddress: "",
-      });
+    if (name === "asset" || name === "network") {
+      setNairaAmount(0);
+      setCurrentRate(0);
+      setCoinToDollarRate(0);
+
+      if (name === "asset") {
+        setSelectedNetworkId("");
+        form.setValue("network", {
+          _id: "",
+          networkId: "",
+          name: "",
+          code: "",
+          platformDepositAddress: "",
+        });
+        form.setValue("amount", "");
+      }
     }
+
+    // Recalculate if amount exists 
+    // const amount = form.watch("amount");
+    // if (amount && form.watch("asset._id") && form.watch("network._id")) {
+    //   calculateBreakdown({
+    //     cryptoId: form.watch("asset._id"),
+    //     cryptoAmount: amount,
+    //     tradeType: "buy",
+    //     networkId: form.watch("network._id"),
+    //   }).then(breakdown => {
+    //     setNairaAmount(breakdown.data.totalAmount);
+    //     form.setValue("price", breakdown.data.totalAmount);
+    //     setCurrentRate(breakdown.data.exchangeRate);
+
+    //     const coinValue = parseFloat(amount) || 0;
+    //     if (coinValue > 0) {
+    //        setCoinToDollarRate(breakdown.data.fiatAmount / coinValue);
+    //     }
+    //   }).catch(console.error);
+    // }
   });
   return () => subscription.unsubscribe();
-}, [form]);
+}, [form, calculateBreakdown]);
 
   const { mutateAsync: uploadProof } = useUploadImages(onProofImageUpload);
 
@@ -291,7 +325,32 @@ const handlePINSubmission = async (e: React.FormEvent) => {
     setStep("receipt");
   };
 
-  const currentlyUploading = proofUploadState.isUploading;
+const debouncedCalculateBreakdown = useCallback(
+  debounce(async (amount: string, cryptoId: string, networkId: string) => {
+    if (!amount || !cryptoId || !networkId) return;
+    
+    try {
+      const breakdown = await calculateBreakdown({
+        cryptoId,
+        cryptoAmount: amount,
+        tradeType: "buy",
+        networkId,
+      });
+
+      setNairaAmount(breakdown.data.totalAmount);
+      form.setValue("price", breakdown.data.totalAmount);
+      setCurrentRate(breakdown.data.exchangeRate);
+      
+      const coinValue = parseFloat(amount) || 0;
+      if (coinValue > 0) {
+        setCoinToDollarRate(breakdown.data.fiatAmount / coinValue);
+      }
+    } catch (error) {
+      console.error("Breakdown error:", error);
+    }
+  }, 500), 
+  [calculateBreakdown, form]
+);
 
   return (
     <div className="p-4 md:p-6 lg:p-8 flex justify-center md:items-center h-full">
@@ -426,62 +485,102 @@ const handlePINSubmission = async (e: React.FormEvent) => {
   }}
 />
 
-              <FormField
-                control={form.control}
-                name="amount"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel className="text-content dark:text-white/80 text-sm">
-                      Amount
-                    </FormLabel>
-                    <FormControl>
-                      <div className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded overflow-hidden flex items-center p-2">
-                        <input
-                          type="text"
-                          className="h-full flex-1 w-full text-sm bg-transparent border-none outline-none text-primary placeholder:text-primary dark:placeholder:text-white/50"
-                          placeholder=""
-                          id="amount"
-                          {...field}
-                        />
-                        <div className="h-full aspect-square flex justify-center text-content dark:text-white/80 items-center">
-                          {form.watch("asset").symbol}
-                        </div>
-                      </div>
-                    </FormControl>
-                    <p className="text-content dark:text-white/80 text-sm">
-                      1 {form.watch("asset").symbol} = $120,092.34
-                    </p>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+<FormField
+  control={form.control}
+  name="amount"
+  render={({ field }) => (
+    <FormItem className="-space-y-1 w-full">
+      <FormLabel className="text-content dark:text-white/80 text-sm">
+        Amount ({form.watch("asset").symbol})
+      </FormLabel>
+      <FormControl>
+        <div>
+          <div className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded overflow-hidden flex items-center p-2">
+            <input
+              type="text"
+              value={field.value}
+             onChange={(e) => {
+             const value = e.target.value; 
+             field.onChange(value);
 
-              <FormField
-                control={form.control}
-                name="price"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel className="text-content dark:text-white/80 text-sm">
-                      Price
-                    </FormLabel>
-                    <FormControl>
-                      <div className="h-[45px] w-full bg-form-input dark:bg-white/10 grid grid-cols-2 rounded overflow-hidden items-center p-2">
-                        <div className="text-sm text-foreground">
-                          ₦ 22,082,762.62
-                        </div>
-                        <div className="text-right text-content dark:text-foreground/70 text-sm">
-                          $14,404.81
-                        </div>
-                      </div>
-                    </FormControl>
-                    <p className="text-content dark:text-white/80 text-sm">
-                      1 USD = ₦ 1,533.40
-                    </p>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+            if (value && form.watch("asset._id") && form.watch("network._id")) {
+             debouncedCalculateBreakdown(
+             value,
+              form.watch("asset._id"),
+              form.watch("network._id")
+            );
+         }
+        }}
+              className="h-full flex-1 w-full text-sm bg-transparent border-none outline-none text-primary placeholder:text-primary dark:placeholder:text-white/50"
+              placeholder="0.00"
+            />
+            <div className="h-full aspect-square flex justify-center text-content dark:text-white/80 items-center">
+              {form.watch("asset").symbol}
+            </div>
+          </div>
+          {/* <p className="text-content dark:text-white/80 text-sm mt-1">
+            1 {form.watch("asset").symbol} = ${coinToDollarRate.toFixed(2)}
+          </p> */}
+        </div>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
 
+<FormField
+  control={form.control}
+  name="price"
+  render={({ field }) => (
+    <FormItem className="-space-y-1 w-full">
+      <FormLabel className="text-content dark:text-white/80 text-sm">
+        You Pay
+      </FormLabel>
+      <FormControl>
+        <div className="space-y-2">
+          <div className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded overflow-hidden flex items-center px-3">
+            <span className="text-lg font-semibold text-foreground">
+              ₦{nairaAmount.toLocaleString()}
+            </span>
+          </div>
+          {currentRate > 0 && (
+            <div className="flex justify-between text-xs text-content dark:text-foreground/70">
+              <span>Rate: $1 = ₦{currentRate.toLocaleString()}</span>
+              <span>≈ ${(nairaAmount / currentRate).toFixed(2)}</span>
+            </div>
+          )}
+        </div>
+      </FormControl>
+      <FormMessage />
+    </FormItem>
+  )}
+/>
+
+{/* <FormField
+  control={form.control}
+  name="price"
+  render={({ field }) => (
+    <FormItem className="-space-y-1 w-full">
+      <FormLabel className="text-content dark:text-white/80 text-sm">
+        Price
+      </FormLabel>
+      <FormControl>
+        <div className="h-[45px] w-full bg-form-input dark:bg-white/10 grid grid-cols-2 rounded overflow-hidden items-center p-2">
+          <div className="text-sm text-foreground">
+            ₦{nairaAmount.toLocaleString()}
+          </div>
+          <div className="text-right text-content dark:text-foreground/70 text-sm">
+            ${currentRate > 0 ? (nairaAmount / currentRate).toFixed(2) : "0.00"}
+          </div>
+        </div>
+      </FormControl>
+      <p className="text-content dark:text-white/80 text-sm mt-1">
+        $1 = ₦{currentRate.toLocaleString()}
+      </p>
+      <FormMessage />
+    </FormItem>
+  )}
+/> */}
               <FormField
                 control={form.control}
                 name="walletAddress"
@@ -512,6 +611,14 @@ const handlePINSubmission = async (e: React.FormEvent) => {
           {/* === TRANSACTION PIN === */}
           {step === "transactionPIN" && (
             <div className="space-y-4">
+               <Button
+                 type="button"
+                 variant="ghost"
+                 onClick={() => setStep("details")}
+                 className="flex items-center gap-2 text-sm p-0 h-auto hover:bg-transparent">
+                  <IoArrowBack className="text-lg" />
+                  <span>Back</span>
+               </Button>
               <div>
                 <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
                   Transaction PIN

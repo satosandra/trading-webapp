@@ -102,3 +102,25 @@ export interface IdentityValidateResponse {
     reason?: string;
   };
 }
+
+export interface ContactFormRequest {
+  name: string;
+  email: string;
+  message: string;
+}
+
+export interface ContactFormResponse {
+  success: boolean;
+  message: string;
+  timestamp: string;
+  path: string;
+}
+
+export interface SupportContactResponse {
+   success: boolean;  
+  message: string;
+  data: {
+    phone: string;
+    email?: string;
+  }
+}

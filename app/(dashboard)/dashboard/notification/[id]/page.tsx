@@ -4,7 +4,7 @@ import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { useGetNotificationDetails } from "@/hooks/api/notification";
 import { useParams } from "next/navigation";
-import React, { Suspense } from "react";
+import { Suspense } from "react";
 
 function NotificationContent() {
   const { id } = useParams<{ id: string }>();

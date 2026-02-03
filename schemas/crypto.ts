@@ -1,5 +1,4 @@
 import z from "zod";
-import { bankAccountRecord } from "./bank";
 
 export const cryptoAsset = z.object({
   _id: z.string().min(1, "ID is required"),
