@@ -22,11 +22,11 @@ export default function Page() {
 
   // Mapping function 
   const mappedTransactions = [
-    ...(buyTransactions?.data || []),
-    ...(sellTransactions?.data || []),
+    ...(buyTransactions?.data || []).map(tx => ({ ...tx, _tradeType: 'buy' })),
+    ...(sellTransactions?.data || []).map(tx => ({ ...tx, _tradeType: 'sell' })),
   ]
   .map((tx) => ({
-       id: tx._id,
+       id: `${tx._tradeType}-${tx._id}`,
     reference: tx.reference,
     amount: tx.fiatAmount,
     direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT" as "CREDIT" | "DEBIT",
