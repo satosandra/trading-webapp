@@ -120,7 +120,10 @@ export interface SupportContactResponse {
    success: boolean;  
   message: string;
   data: {
-    phone: string;
-    email?: string;
+    _id: string;
+    emailAddress: string;
+    phoneNumber: number;
+    whatsappNumber: string;
+    __v: number;
   }
 }
