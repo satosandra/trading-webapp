@@ -3,7 +3,7 @@ name: KSBTECH Frontend Staging Deployment
 on:
   push:
     branches:
-      - main
+      - ksb-staging
   workflow_dispatch:
 
 jobs:
