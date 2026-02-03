@@ -13,8 +13,9 @@ import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
   const [showFilter, setShowFilter] = useState(false);
-  const { isPending: loading, data: giftcardTransactions } =
-    useGiftcardTransactions();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filters, setFilters] = useState({});
+  const { isPending: loading, data: giftcardTransactions } = useGiftcardTransactions(filters);
   const router = useRouter();
 
   const handleRowClick = (reference: string) => {
@@ -28,7 +29,10 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Trade giftcard
           </h2>
-          <SearchTable placeholder="Search transaction history" />
+          {/* <SearchTable 
+            placeholder="Search transaction history"
+            onSearch={(value) => setSearchQuery(value)}
+           /> */}
         </div>
 
         <div className="grid grid-cols-2 md:flex gap-2">
@@ -76,7 +80,8 @@ export default function Page() {
           type: `giftcard_${tx.tradeType}`,
           status: tx.status === "approved" ? "success" : tx.status === "rejected" ? "failed" : tx.status,
           purpose: tx.tradeType,
-          provider: tx.giftCardId?.name || "Unknown",  
+          provider: tx.giftCardId?.name || "Unknown", 
+          cardType: tx.cardType, 
           description: `${tx.quantity}x ${tx.giftCardId?.name || "Giftcard"} ${tx.cardType}`, 
           balanceBefore: 0,
           balanceAfter: 0,
@@ -85,11 +90,23 @@ export default function Page() {
           metadata: tx.meta
          })) || []} 
          onRowClick={handleRowClick}
+         showCardType={true}
         />
         </div>
       )}
 
-      <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
+      <FilterTable 
+         setShowFilter={setShowFilter} 
+         showFilter={showFilter} 
+         filterType="giftcard"
+         onFilter={(filterParams) => {
+           const cleanedFilters = Object.fromEntries(
+           Object.entries(filterParams).filter(([_, v]) => v !== undefined && v !== '')
+         );
+        setFilters(cleanedFilters);
+        }}
+        // onFilter={(filterParams) => setFilters(filterParams)}
+         />
     </div>
   );
 }

@@ -78,6 +78,11 @@ export default function Page() {
                <p className="text-base font-medium text-gray-900">{data?.data?.meta?.giftCardCurrency}</p>
           </div>
 
+          <div>
+             <p className="text-sm text-gray-500 mb-1">Card Type</p>
+             <p className="text-base capitalize text-gray-900">{data?.data?.cardType}</p>
+          </div>
+
           {/* Add more fields following this patterns */}
          </div>
 

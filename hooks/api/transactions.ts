@@ -39,8 +39,8 @@ export const useCryptoTransactionDetails = (reference: string) =>
 // --- GIFTCARD ---
 export const useGiftcardTransactions = (params?: Record<string, any>) => {
   const queryString = params 
-    ? `?${new URLSearchParams(params).toString}`
-    : "";
+     ? `?${new URLSearchParams(params).toString()}` 
+     : "";
   return useQuery<GiftcardTransactionListResponse>({
     queryKey: ["transaction-giftcard", params],
     queryFn: () => 

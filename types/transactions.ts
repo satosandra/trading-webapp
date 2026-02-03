@@ -10,6 +10,7 @@ export interface TransactionItem {
   purpose: string;
   provider: string;
   description: string;
+  cardType?: string;
   balanceBefore: number;
   balanceAfter: number;
   createdAt: string;
