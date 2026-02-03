@@ -67,8 +67,8 @@ jobs:
             mkdir -p logs
 
             # Stop the application if running
-            pm2 stop KSBTECH-frontend || true
-            pm2 delete KSBTECH-frontend || true
+            pm2 stop ksb-frontend || true
+            pm2 delete ksb-frontend || true
 
             # Start using ecosystem file
             pm2 start ecosystem.config.js --env production
