@@ -16,6 +16,12 @@ const nextConfig: NextConfig = {
         pathname: "/**",
       },
       {
+      protocol: "https",
+      hostname: "test.ksbtech.com.ng",  
+      port: "",
+      pathname: "/**",
+    },
+      {
         protocol: "http",
         hostname: "**",
         port: "",

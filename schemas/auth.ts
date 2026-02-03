@@ -169,7 +169,7 @@ export const toggle2FASchema = z.object({
 
 
 export const contactSupportSchema = z.object({
-  name: z.string(),
+  name: z.string().min(1, "Name is required"),
   email: emailSchema,
-  message: z.string(),
+  message: z.string().min(1, "Message is required"),
 });

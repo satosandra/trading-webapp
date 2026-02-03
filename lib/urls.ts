@@ -185,6 +185,8 @@ export const API_ENDPOINTS = {
     allCountries: "/reference/countries",
     getImageKitSignature: "/media/signature",
     getBanners: "/reference/banners",
-    faqs: "/faqs"
+    faqs: "/faqs",
+    contactForm: "/reference/contact-form",
+    supportContact: "/admin/support-contact",
   },
 };
