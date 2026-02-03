@@ -20,9 +20,11 @@ import { cn, currencyFormatter } from "@/lib/utils";
 export default function TransactionTable({
   transactions,
   onRowClick,
+  showCardType = false,
 }: {
   transactions: TransactionItem[];
   onRowClick?: (reference: string) => void;
+  showCardType?: boolean;
 }) {
   if (transactions.length < 1)
     return <EmptyTable message="No recent transactions" />;
@@ -51,7 +53,8 @@ export default function TransactionTable({
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
             <TableHead>Transaction Type</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead>Description</TableHead>
+            {/* <TableHead>Description</TableHead> */}
+            {showCardType && <TableHead>Card Type</TableHead> }
             <TableHead>Date | Time</TableHead>
             {/* <TableHead>Quantity</TableHead> */}
             <TableHead>Amount (₦)</TableHead>
@@ -91,9 +94,15 @@ export default function TransactionTable({
                 </Badge>
               </TableCell>
 
-              <TableCell className="max-w-[250px]">
+              {/* <TableCell className="max-w-[250px]">
                 <p className="text-sm truncate">{transaction.description}</p>
-              </TableCell>
+              </TableCell> */}
+
+             {showCardType && (
+               <TableCell className="max-w-[250px]">
+                   <p className="text-sm capitalize">{transaction.cardType || "N/A"}</p>
+               </TableCell>
+             )}
 
               <TableCell className="text-sm">
                {new Date(transaction.createdAt).toLocaleDateString()} |{" "}

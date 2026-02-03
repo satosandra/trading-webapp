@@ -6,6 +6,7 @@ import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { useCryptoTransactions } from "@/hooks/api/transactions";
 import { FilterParams } from "@/types/transactionFilter.types";
+import { entries } from "lodash";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
@@ -53,7 +54,7 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Trade cryptocurrency
           </h2>
-          <SearchTable placeholder="Search transaction history" />
+          {/* <SearchTable placeholder="Search transaction history" /> */}
         </div>
 
         <div className="grid grid-cols-2 md:flex gap-2">
@@ -88,6 +89,7 @@ export default function Page() {
           <TransactionTable 
              transactions={mappedTransactions} 
              onRowClick={handleRowClick}
+             showCardType={false}
              />
         </div>
       )}
@@ -95,7 +97,13 @@ export default function Page() {
       <FilterTable
          setShowFilter={setShowFilter} 
          showFilter={showFilter}
-         onFilter={setFilterParams}
+         filterType="crypto"
+         onFilter={(filterParams) => {
+          const cleanedFilters = Object.fromEntries(
+            Object.entries(filterParams).filter(([_, v]) => v !== undefined && v !== '')
+          );
+          setFilterParams(cleanedFilters);
+         }}
          />
     </div>
   );
