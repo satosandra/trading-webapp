@@ -187,6 +187,6 @@ export const API_ENDPOINTS = {
     getBanners: "/reference/banners",
     faqs: "/faqs",
     contactForm: "/reference/contact-form",
-    supportContact: "/admin/support-contact",
+    supportContact: "/reference/support",
   },
 };

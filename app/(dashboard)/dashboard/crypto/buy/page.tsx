@@ -556,31 +556,6 @@ const debouncedCalculateBreakdown = useCallback(
   )}
 />
 
-{/* <FormField
-  control={form.control}
-  name="price"
-  render={({ field }) => (
-    <FormItem className="-space-y-1 w-full">
-      <FormLabel className="text-content dark:text-white/80 text-sm">
-        Price
-      </FormLabel>
-      <FormControl>
-        <div className="h-[45px] w-full bg-form-input dark:bg-white/10 grid grid-cols-2 rounded overflow-hidden items-center p-2">
-          <div className="text-sm text-foreground">
-            ₦{nairaAmount.toLocaleString()}
-          </div>
-          <div className="text-right text-content dark:text-foreground/70 text-sm">
-            ${currentRate > 0 ? (nairaAmount / currentRate).toFixed(2) : "0.00"}
-          </div>
-        </div>
-      </FormControl>
-      <p className="text-content dark:text-white/80 text-sm mt-1">
-        $1 = ₦{currentRate.toLocaleString()}
-      </p>
-      <FormMessage />
-    </FormItem>
-  )}
-/> */}
               <FormField
                 control={form.control}
                 name="walletAddress"

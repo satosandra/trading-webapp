@@ -133,8 +133,8 @@ export default function Page() {
         asChild
       >
        <a
-        href={supportContact?.data?.phone
-          ? `https://wa.me/${supportContact.data.phone.replace(/\D/g, '')}`
+        href={supportContact?.data?.whatsappNumber
+          ? `https://wa.me/${supportContact.data.whatsappNumber.replace(/\D/g, '')}`
           : '#'}
           target="_blank"
           rel="noopener noreferrer"
