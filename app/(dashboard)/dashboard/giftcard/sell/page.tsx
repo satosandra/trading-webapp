@@ -26,9 +26,15 @@ import {
 import SelectDropdown from "@/components/forms/select-dropdown";
 import Image from "next/image";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
-import { useGetGiftcardCategories, useGiftcardBreakdown, useGiftcardTrade, useGetGiftcardsByType } from "@/hooks/api/trades";
+import { 
+  useGetGiftcardCategories, 
+  useGiftcardBreakdown, 
+  useGiftcardTrade, 
+  useGetGiftcardCountries,
+  useGetGiftcardsByType
+} from "@/hooks/api/trades";
 import { useGetUserBankAccounts } from "@/hooks/api/bankAccounts";
-import { useGetAllCountries, useUploadToImageKit } from "@/hooks/api/general";
+import { useUploadToImageKit } from "@/hooks/api/general";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import { Button } from "@/components/ui/button";
 import { RiFolderUploadFill } from "react-icons/ri";
@@ -47,20 +53,7 @@ export default function Page() {
     | "confirmation"
     | "receipt"
   >("details");
-  const [showSummary, setShowSummary] = useState(false);
-  const [giftcardData, setGiftcardData] = useState<any>(null);
-  const { data: countriesData, isPending: loadingCountries } = useGetAllCountries();
-  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("sell");
-  //const { data: countriesData, isPending: loadingCategories } = useGetAllCountries();
-  const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("sell");
-  const { data: bankAccounts, isPending: loadingBankAccounts } = useGetUserBankAccounts();
-  const [breakdown, setBreakdown] = useState<any>(null);
-  const [loadingBreakdown, setLoadingBreakdown] = useState(false);
-  const breakdownMutation = useGiftcardBreakdown();
-  const tradeMutation = useGiftcardTrade();
-  const uploadMutation = useUploadToImageKit();
-
-  const form = useForm<z.infer<typeof sellGiftcardSchema>>({
+   const form = useForm<z.infer<typeof sellGiftcardSchema>>({
     resolver: zodResolver(sellGiftcardSchema),
     defaultValues: {
       category: {
@@ -86,6 +79,22 @@ export default function Page() {
     },
     mode: "onChange",
   });
+    // Filter providers based on selected country 
+  const selectedCountryId = form.watch("country")?.id;
+  const selectedProviderId = form.watch("provider")?.id;
+  const [showSummary, setShowSummary] = useState(false);
+  const [giftcardData, setGiftcardData] = useState<any>(null);
+  const { data: countriesData, isPending: loadingCountries } = useGetGiftcardCountries("sell");
+  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("sell", selectedCountryId);
+  //const { data: countriesData, isPending: loadingCategories } = useGetAllCountries();
+  //const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("sell");
+  const { data: bankAccounts, isPending: loadingBankAccounts } = useGetUserBankAccounts();
+  const [breakdown, setBreakdown] = useState<any>(null);
+  const [loadingBreakdown, setLoadingBreakdown] = useState(false);
+  const breakdownMutation = useGiftcardBreakdown();
+  const tradeMutation = useGiftcardTrade();
+  const uploadMutation = useUploadToImageKit();
+
 
 
   const countryOptions = React.useMemo(() => {
@@ -99,8 +108,11 @@ export default function Page() {
     }));
   }, [countriesData]);
 
-  // Filter providers based on selected country 
-  const selectedCountryId = form.watch("country")?.id;
+  const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType(
+  "sell",
+  selectedCountryId,
+  selectedProviderId
+);
 
 const providerOptions = React.useMemo(() => {
   if (!categoriesData?.data || !selectedCountryId) return [];
