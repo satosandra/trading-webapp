@@ -29,7 +29,6 @@ import {
   CryptoBuyRequest,
   CryptoSellRequest,
 } from "@/types/trades";
-import { number, string } from "zod";
 
 // --- CRYPTO HOOKS ---
 export const useFetchCrypto = (params?: { page?: number; limit?: number}) => {
