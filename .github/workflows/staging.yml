@@ -40,6 +40,15 @@ jobs:
           NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: ${{ secrets.STAGING_NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY }}
         run: npm run build
 
+      - name: Clean old build on server
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.PROD_SSH_HOST }}
+          username: ${{ secrets.PROD_SSH_USER }}
+          key: ${{ secrets.PROD_SSH_KEY }}
+          port: ${{ secrets.PROD_SSH_PORT }}
+          script: rm -rf ${{ secrets.PROD_FRONTEND_PROJECT_PATH }}/.next
+
       - name: Deploy to Staging Server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -49,8 +58,8 @@ jobs:
           key: ${{ secrets.PROD_SSH_KEY }}
           source: "./*"
           target: ${{ secrets.PROD_FRONTEND_PROJECT_PATH }}
-          overwrite: true 
-          rm: false         
+          overwrite: true
+          rm: false
 
       - name: Restart Staging Application
         uses: appleboy/ssh-action@v0.1.10
@@ -66,15 +75,12 @@ jobs:
 
             mkdir -p logs
 
-            # Stop the application if running
+            # FIX 2: Install deps on server to avoid native module mismatches from CI-built node_modules
+            npm ci --omit=dev
+
             pm2 stop ksb-frontend || true
             pm2 delete ksb-frontend || true
 
-            # Start using ecosystem file
             pm2 start ecosystem.config.js --env production
 
-            # Save PM2 configuration
             pm2 save
-
-            # Setup PM2 to auto-start on system reboot
-            pm2 startup || true
