@@ -29,7 +29,6 @@ import {
   CryptoBuyRequest,
   CryptoSellRequest,
 } from "@/types/trades";
-import { number, string } from "zod";
 
 // --- CRYPTO HOOKS ---
 export const useFetchCrypto = (params?: { page?: number; limit?: number}) => {
@@ -92,13 +91,18 @@ export const useMarkCryptoAsTransferred = () =>
   });
 
 // --- GIFTCARD HOOKS ---
-export const useGetGiftcardCategories = (type?: "sell" | "buy") => {
-  const queryString = type ? `?type=${type}` : "";
+export const useGetGiftcardCategories = (type?: "sell" | "buy", countryId?: string) => {
+  const params = new URLSearchParams();
+  if (type) params.append("type", type);
+  if (countryId) params.append("countryId", countryId);
+
   return useQuery<{message: string; data: GiftcardCategory[]}>({
-    queryKey: ["giftcard-categories", type],
-    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getCategories}${queryString}`),
+    queryKey: ["giftcard-categories", type, countryId],
+    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getCategories}?${params.toString()}`),
+    enabled: !!countryId, // Only fetch when countryId is available 
   });
 };
+
 
 export const useGetGiftcardRates = () =>
   useQuery<{ message: string; data: GiftcardRate[] }>({
@@ -112,20 +116,55 @@ export const useGetGiftcards = () =>
     queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getGiftcards),
   });
 
+export const useGetGiftcardsByType = (type?: "sell" | "buy", countryId?: string, categoryId?: string) => {
+  const params = new URLSearchParams();
+  if (type) params.append("type", type);
+  if (countryId) params.append("countryId", countryId);
+  if (categoryId) params.append("categoryId", categoryId);
+  
+  return useQuery<GiftcardsByTypeResponse>({
+    queryKey: ["giftcards-by-type", type, countryId, categoryId],
+    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getGiftcards}?${params.toString()}`),
+    enabled: !!countryId, 
+  });
+};
 
- export const useGetGiftcardsByType = (type?: "sell" | "buy") => {
-     const queryString = type ? `?type=${type}` : "";
-     return useQuery<GiftcardsByTypeResponse>({
-      queryKey: ["giftcards-by-type", type],
-      queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getGiftcards}${queryString}`),
-     });
- };
+//  export const useGetGiftcardsByType = (type?: "sell" | "buy") => {
+//      const queryString = type ? `?type=${type}` : "";
+//      return useQuery<GiftcardsByTypeResponse>({
+//       queryKey: ["giftcards-by-type", type],
+//       queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getGiftcards}${queryString}`),
+//      });
+//  };
 
 export const useGetHottestGiftcards = () =>
   useQuery<{ message: string; data: Giftcard[] }>({
     queryKey: ["giftcards-hottest"],
     queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getHottest),
   });
+
+export const useGetGiftcardCountries = (type?: "sell" | "buy") => {
+  const queryString = type ? `?type=${type}` : "";
+  return useQuery<{
+   success: boolean;
+    message: string;
+    data: Array<{
+      giftCardCount: number;
+      _id: string;
+      id: number;
+      name: string;
+      iso2: string;
+      iso3: string;
+      flag: string;
+      currency: string;
+      currency_name: string;
+      currency_symbol: string;
+  }>;
+  }>({
+    queryKey: ["giftcard-countries", type],
+    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getCountries}${queryString}`),
+  });
+};
 
 export const useGiftcardBreakdown = () =>
   useMutation<GiftcardBreakdownResponse, unknown, GiftcardBreakdownRequest>({

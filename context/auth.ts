@@ -7,6 +7,7 @@ import Cookies from "js-cookie";
 import { AuthUser } from "@/types/user";
 import { API_ENDPOINTS } from "@/lib/urls";
 import { User } from "@/types/user";
+import { refresh } from "next/cache";
 
 interface AuthState {
   user: User | AuthUser | null;
@@ -25,25 +26,30 @@ interface AuthState {
 // Helper for scheduling auto logout
 let logoutTimeout: ReturnType<typeof setTimeout> | null = null;
 function scheduleAutoLogout(
-  token: string | null | undefined,
-  logoutFn: () => void
+ token: string | null | undefined,
+ logoutFn: () => void
 ) {
-  // Clear any previous timer
   if (logoutTimeout) clearTimeout(logoutTimeout);
   if (!token) return;
 
-  const decoded = decodeJWT(token);
-  if (!decoded || !decoded.exp) return;
-  const currentTime = Math.floor(Date.now() / 1000);
-  const msUntilExpiry = (decoded.exp - currentTime) * 1000;
-  if (msUntilExpiry <= 0) {
+  try {
+   const decoded = decodeJWT(token);
+   if (!decoded || !decoded.exp) return;
+
+   const currentTime = Math.floor(Date.now() / 1000);
+   const masUntilExpiry  = (decoded.exp - currentTime) * 1000;
+
+   if (masUntilExpiry <= 0) {
     logoutFn();
     return;
-  }
-  logoutTimeout = setTimeout(() => {
+   }
+
+   logoutTimeout = setTimeout(() => {
     logoutFn();
-    // Optionally, emit toast here if you want global UX
-  }, msUntilExpiry);
+   }, masUntilExpiry);
+  } catch (error) {
+   console.error("Error scheduling auto logout:", error);
+  }
 }
 
 export const useAuthStore = create<AuthState>()(
@@ -58,36 +64,53 @@ export const useAuthStore = create<AuthState>()(
       setUser: (user) => set({ user }),
 
       setTokens: (accessToken, refreshToken) => {
-        if (!accessToken) {
-          set({
-            accessToken: null,
-            refreshToken: null,
-            user: null,
-            isInitialized: true,
-          });
-          scheduleAutoLogout(null, () => get().logout());
-          return;
-        }
+       if (!accessToken) {
+        Cookies.remove("ksb_access_token");
+        Cookies.remove("refresh_token");
         set({
-          accessToken,
-          refreshToken: refreshToken || null,
-          isInitialized: true,
+          accessToken: null,
+          refreshToken: null,
+          user: null,
+          isInitialized: true
         });
-        // Will fetch/store user directly after login (no JWT parsing)
-        scheduleAutoLogout(accessToken, () => get().logout());
+        scheduleAutoLogout(null, () => get().logout());
+        return;
+       }
+
+       // Save to Cookies 
+       Cookies.set("ksb_access_token", accessToken, { expires: 1 });
+       if (refreshToken) {
+         Cookies.set("refresh_token", refreshToken, { expires: 7 });
+       }
+
+       set({
+        accessToken,
+        refreshToken: refreshToken || null,
+        isInitialized: true,
+       });
+       scheduleAutoLogout(accessToken, () => get().logout());
       },
 
       setAuthData: (user, accessToken, refreshToken) => {
         if (!accessToken) {
+          Cookies.remove("ksb_access_token");
+          Cookies.remove("refresh_token");
           set({
             accessToken: null,
             refreshToken: null,
             user: null,
-            isInitialized: true,
+            isInitialized: true
           });
           scheduleAutoLogout(null, () => get().logout());
           return;
         }
+
+        // Save to Cookies 
+        Cookies.set("ksb_access_token", accessToken, { expires: 1 });
+        if (refreshToken) {
+          Cookies.set("refresh_token", refreshToken, { expires: 7 });
+        }
+
         set({
           accessToken,
           refreshToken: refreshToken || null,
@@ -111,11 +134,27 @@ export const useAuthStore = create<AuthState>()(
       },
 
       initializeAuth: () => {
-        const { accessToken } = get();
+        let { accessToken } = get();
+
+        // If no token in state, try loading from cookies 
+        if (!accessToken) {
+          accessToken = Cookies.get("ksb_access_token") || null;
+          const refreshToken = Cookies.get("refresh_token") || null;
+
+          if (accessToken) {
+            set({
+              accessToken,
+              refreshToken,
+              isInitialized: true,
+            });
+          }
+        }
+
         if (!accessToken || isTokenExpired(accessToken)) {
           get().logout();
           return;
         }
+
         set({ isInitialized: true });
         scheduleAutoLogout(accessToken, () => get().logout());
       },

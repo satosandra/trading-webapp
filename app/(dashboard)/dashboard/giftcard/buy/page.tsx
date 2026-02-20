@@ -25,16 +25,18 @@ import {
 import SelectDropdown from "@/components/forms/select-dropdown";
 import Image from "next/image";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
-import MultiImageUpload from "@/components/forms/multiimage-uploader";
 import { Button } from "@/components/ui/button";
-import { useGetAllCountries } from "@/hooks/api/general";
 import { popup } from "@/hooks/custom-toast";
-import { RiFolderUploadFill } from "react-icons/ri";
 import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
-import { useBuyGiftcard, useGetGiftcardCategories, useGetGiftcardsByType, useGiftcardBreakdown, useGiftcardTrade } from "@/hooks/api/trades";
-import { BiCategory } from "react-icons/bi";
+import {
+  useBuyGiftcard, 
+  useGetGiftcardCategories, 
+  useGetGiftcardsByType, 
+  useGiftcardBreakdown,
+  useGetGiftcardCountries,
+} from "@/hooks/api/trades";
 
 export default function Page() {
   // const [step, setStep] = useState<
@@ -52,16 +54,6 @@ export default function Page() {
   | "status"
   | "receipt"
 >("details");
-  const [showSummary, setShowSummary] = useState(false);
-  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("buy");
-  const { data: countriesData, isPending: loadingCountries } = useGetAllCountries(); 
-  const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("buy");
-  const [breakdown, setBreakdown] = useState<any>(null);
-  const [loadingBreakdown, setLoadingBreakdown] = useState(false);
-  const [giftcardData, setGiftcardData] = useState<any>(null);
-  const breakdownMutation = useGiftcardBreakdown();
-   const  buyMutation = useBuyGiftcard();
-
   const form = useForm<z.infer<typeof buyGiftcardSchema>>({
     resolver: zodResolver(buyGiftcardSchema),
     defaultValues: {
@@ -86,6 +78,18 @@ export default function Page() {
     },
     mode: "onChange",
   });
+  const selectedCountryId = form.watch("country")?.id;
+const selectedProviderId = form.watch("provider")?.id;
+  const [showSummary, setShowSummary] = useState(false);
+  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("buy", selectedCountryId);
+  const { data: countriesData, isPending: loadingCountries } = useGetGiftcardCountries("buy"); 
+ // const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("buy");
+  const [breakdown, setBreakdown] = useState<any>(null);
+  const [loadingBreakdown, setLoadingBreakdown] = useState(false);
+  const [giftcardData, setGiftcardData] = useState<any>(null);
+  const breakdownMutation = useGiftcardBreakdown();
+   const  buyMutation = useBuyGiftcard();
+
 
  const countryOptions = React.useMemo(() => {
     if (!countriesData?.data) return [];
@@ -97,8 +101,6 @@ export default function Page() {
       iso2: country.iso2,
     }));
   }, [countriesData]);
-
-  const selectedCountryId = form.watch("country")?.id;
 
 const providerOptions = React.useMemo(() => {
   if (!categoriesData?.data || !selectedCountryId) return [];
@@ -118,20 +120,12 @@ const providerOptions = React.useMemo(() => {
     }));
 }, [categoriesData, selectedCountryId]);
 
-// const providerOptions = React.useMemo(() => {
-//   if (!categoriesData?.data || !selectedCountryId) return [];
 
-//   return categoriesData.data
-//     .filter(category => 
-//       category.countries.some(country => country._id === selectedCountryId)
-//     )
-//     .map(category => ({
-//       id: category._id,
-//       name: category.name,
-//       logo: category.icon,
-//     }));
-// }, [categoriesData, selectedCountryId]);
-
+ const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType(
+  "buy",
+  selectedCountryId,
+  selectedProviderId
+);
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -383,23 +377,10 @@ const providerOptions = React.useMemo(() => {
                         <SelectDropdown
                           id="category"
                           data={giftcardsData?.data
-                            ?.filter(card => {
-                              const matchesCategory = card.categoryId._id === form.watch("provider")?.id;
-                              const matchesCountry = card.countryId._id === form.watch("country")?.id;
-
-                              console.log('Filter check:', {
-                                cardName: card.name,
-                                categoryMatch: matchesCategory,
-                                countryMatch: matchesCountry,
-                                cardCategoryId: card.categoryId._id,
-                                selectedProviderId: form.watch("provider")?.id
-                              });
-                              return matchesCategory && matchesCountry;
-                            })
                             ?.map(card => ({
-                              id: card._id,
-                              label: card.name,
-                              value: card._id,
+                             id: card._id,
+                             label: card.name,
+                             value: card._id,
                             })) || []
                           }
                           placeholder={loadingGiftcards ? "Loading..." : "Select category"}

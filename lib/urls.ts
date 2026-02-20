@@ -40,7 +40,7 @@ export const API_ENDPOINTS = {
     updateProfile: "/profile",
     updateAvatar: "/user/avatar",
     toggleBiometrics: "/user/biometrics/toggle",
-    deactivate: "/auth/deactivate",
+    deactivate: "/profile/deactivate",
     identity: {
       getServiceCharge: "/user/identity/charge",
       checkStatus: "/user/identity/status",
@@ -137,6 +137,7 @@ export const API_ENDPOINTS = {
       getCategories: "/giftcards/categories",
       getRates: "/giftcard/rates",
       getGiftcards: "/giftcards",
+      getCountries: "/giftcards/countries",
       getHottest: "/giftcard/hottest",
       breakdown: "/giftcards/breakdown",
       trade: "/giftcards/sell",

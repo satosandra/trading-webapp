@@ -84,19 +84,19 @@ export const useToggleBiometrics = () => {
 };
 
 export const useDeactivateUser = () => {
-  const { logout } = useAuthStore();
-  const router = useRouter();
-  const queryClient = useQueryClient();
-  return useMutation<ApiResponse, unknown, void>({
-    mutationFn: () => apiUtils.post(API_ENDPOINTS.user.deactivate),
-    onSuccess: () => {
+   const { logout } = useAuthStore();
+   const router = useRouter();
+   const queryClient = useQueryClient();
+   return useMutation<ApiResponse, unknown, void>({
+     mutationFn: () => apiUtils.post(API_ENDPOINTS.user.deactivate),
+     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
       Cookies.remove("ksb_access_token");
       Cookies.remove("refresh_token");
       logout();
       router.push("/auth/signin");
-    },
-  });
+     },
+   });
 };
 
 export const useIdentityCharge = () => {
