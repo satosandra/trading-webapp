@@ -1,31 +1,27 @@
 name: KSBTECH Frontend Staging Deployment
-
 on:
   push:
     branches:
       - ksb-staging
   workflow_dispatch:
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
-
     if: github.event_name == 'push'
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js (Match Staging Version)
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "24.5.0"
+          node-version: "20.20.0"
           cache: "npm"
 
       - name: Install Dependencies
         run: npm ci
 
-      - name: Build KSBTECH Frontend Staging Project
+      - name: Build Project
         env:
           NEXT_PUBLIC_APP_BACKEND_BASE_URL: ${{ secrets.STAGING_NEXT_PUBLIC_APP_BACKEND_BASE_URL }}
           NEXT_PUBLIC_APP_BACKEND_STAGING_BASE_URL: ${{ secrets.STAGING_NEXT_PUBLIC_APP_BACKEND_STAGING_BASE_URL }}
@@ -49,7 +45,7 @@ jobs:
           port: ${{ secrets.PROD_SSH_PORT }}
           script: rm -rf ${{ secrets.PROD_FRONTEND_PROJECT_PATH }}/.next
 
-      - name: Deploy to Staging Server
+      - name: Deploy to Server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.PROD_SSH_HOST }}
@@ -61,7 +57,7 @@ jobs:
           overwrite: true
           rm: false
 
-      - name: Restart Staging Application
+      - name: Restart Application
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ secrets.PROD_SSH_HOST }}
@@ -69,18 +65,9 @@ jobs:
           key: ${{ secrets.PROD_SSH_KEY }}
           port: ${{ secrets.PROD_SSH_PORT }}
           script: |
-            export NVM_DIR="$HOME/.nvm"
-            source $NVM_DIR/nvm.sh
             cd ${{ secrets.PROD_FRONTEND_PROJECT_PATH }}
-
             mkdir -p logs
-
-            # FIX 2: Install deps on server to avoid native module mismatches from CI-built node_modules
-            npm ci --omit=dev
-
             pm2 stop ksb-frontend || true
             pm2 delete ksb-frontend || true
-
             pm2 start ecosystem.config.js --env production
-
             pm2 save
