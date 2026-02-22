@@ -73,20 +73,18 @@ export function useLogin() {
     onSuccess: (data, variables) => {
   const email = variables.email;
 
-  // Not verified
   if (!data.success && data.message?.includes("verify your email")) {
     popup.error(data.message);
     router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
     return;
   }
 
-  // 2FA required — no tokens yet
+
   if (!data.data?.accessToken) {
     router.push(`/auth/2fa-verify?email=${encodeURIComponent(email)}`);
     return;
   }
 
-  // ✅ Normal login — no 2FA
   if (variables.rememberMe) {
     localStorage.setItem("remembered_email", variables.email);
   } else {
@@ -108,10 +106,8 @@ export function useLogin() {
       const errorMessage = error?.response?.data?.message || 
                            error?.message || 
                            "Login failed";
-      // Handle email not verified error 
       if (error?.response?.data?.error === "EMAIL_NOT_VERIFIED") {
         popup.error(errorMessage);
-        // You can optionally redirect to verify email page 
         return;
       }
       popup.error(errorMessage);
