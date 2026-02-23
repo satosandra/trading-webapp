@@ -71,7 +71,7 @@ export default function CryptoTransactionDetailPage({
      </div>
 
      {/* Transaction Cards */}
-     <div className="bg-card dark:bg-foreground/5 rounded-lg p-6 space-y-6 max-w-[50%]">
+     <div className="bg-card dark:bg-foreground/5 rounded-lg p-6 space-y-6 max-w-[50%] mx-auto">
       {/* Status Badge */}
       <div className="flex items-center justify-between">
        <Badge className={getStatusColor(transaction.status)}>
