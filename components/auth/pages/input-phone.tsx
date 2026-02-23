@@ -52,7 +52,8 @@ export default function InputPhone({ form, setStepAction, step }: RegisterStepsP
   }
 
   const skipPhoneVerification = async () => {
-    window.location.href = "/dashboard";
+    setStepAction("setPIN");
+  //  window.location.href = "/dashboard";
   };
 
   return (

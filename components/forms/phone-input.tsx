@@ -51,7 +51,7 @@ export function PhoneInput({
     <div className="w-full gap-2 bg-none bg-transparent rounded flex overflow-hidden">
       <Select value={countryCode} onValueChange={handleCountryCodeChange}>
         <SelectTrigger
-          className="w-[100px] border-none bg-form-input dark:bg-white/10 h-[45px] shadow-none outline-none"
+          className="w-[100px] border-none bg-form-input dark:bg-white/10 h-[45px] shadow-none outline-none text-foreground dark:text-white"
           aria-label="Select country code"
         >
           <SelectValue placeholder="Select country" />
@@ -70,7 +70,7 @@ export function PhoneInput({
       <Input
         type="tel"
         placeholder={placeholder}
-        className="flex-grow border-none bg-form-input dark:bg-white/10 h-[45px] text-sm text-content outline-none shadow-none"
+        className="flex-grow border-none bg-form-input dark:bg-white/10 h-[45px] text-sm text-foreground dark:text-white placeholder:text-muted-foreground outline-none shadow-none"
         value={phoneNumber || ""}
         onChange={handleLocalNumberChange}
         aria-label="Phone number"
