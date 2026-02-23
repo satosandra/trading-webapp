@@ -1,5 +1,6 @@
 "use client";
-import { use } from 'react';
+import { use, useState } from 'react';
+import { IoCopyOutline, IoCheckmarkOutline } from 'react-icons/io5';
 import { useCryptoTransactionDetails } from "@/hooks/api/transactions";
 import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
@@ -15,8 +16,16 @@ export default function CryptoTransactionDetailPage({
  params: Promise<{ reference: string }>;
 }) {
   const router = useRouter();
+  const [copied, setCopied] = useState(false);
   const { reference } = use(params);
   const { data, isPending: loading } = useCryptoTransactionDetails(reference);
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(transaction.reference);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
 
   if (loading) return <LoadingComponent />;
 
@@ -62,15 +71,18 @@ export default function CryptoTransactionDetailPage({
      </div>
 
      {/* Transaction Cards */}
-     <div className="bg-card dark:bg-foreground/5 rounded-lg p-6 space-y-6">
+     <div className="bg-card dark:bg-foreground/5 rounded-lg p-6 space-y-6 max-w-[50%]">
       {/* Status Badge */}
       <div className="flex items-center justify-between">
        <Badge className={getStatusColor(transaction.status)}>
         {transaction.status}
        </Badge>
-       <span className="text-sm text-muted-foreground">
-        {transaction.reference}
-      </span>
+       <div className='flex items-center gap-1'>
+        <span className="text-sm text-muted-foreground">{transaction.reference}</span>
+        <button onClick={handleCopy}>
+          {copied ? <IoCheckmarkOutline className='text-green-500 text-sm' /> : <IoCopyOutline className="text-sm text-muted-foreground" />}
+        </button>
+       </div>
       </div>
 
       {/* Amount Section */}
@@ -79,22 +91,24 @@ export default function CryptoTransactionDetailPage({
          {transaction.tradeType === "sell" ? "Amount Received" : "Amount Paid"}
         </p>
         <h2 className="text-3xl font-bold text-primary">
-         {currencyFormatter(transaction.fiatAmount)}
+          {currencyFormatter(transaction.fiatAmount + (transaction.serviceFee || 0))}
         </h2>
         <p className="text-sm text-muted-foreground mt-2">
-         {transaction.cryptoAmount} {transaction.meta.cryptoCode}
+         ${transaction.cryptoAmount?.toLocaleString()} {transaction.meta?.cryptoCode}
         </p>
       </div>
 
       {/* Transaction Details Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <DetailRow label="Transaction Type" value={transaction.tradeType.toUpperCase()} />
-        <DetailRow label="Crypto" value={`${transaction.meta.cryptoName} (${transaction.meta.cryptoCode})`} />
-        <DetailRow label="Netowk" value={`${transaction.network.name} (${transaction.network.code})`} />
+        <DetailRow label="Asset Name" value={transaction.meta?.cryptoName || transaction.crypto?.name || "N/A"} />
+        <DetailRow label="Amount (₦)" value={currencyFormatter(transaction.fiatAmount)} />
+        <DetailRow label="Amount ($)" value={`$${transaction.cryptoAmount?.toLocaleString()}`} />
+        <DetailRow label="Network" value={`${transaction.network.name} (${transaction.network.code})`} />
         <DetailRow label="Wallet Address" value={transaction.walletAddress} mono />
         <DetailRow label="Exchange Rate" value={`₦${transaction.exchangeRate.toLocaleString()}`} />
         <DetailRow label="Service Fee" value={currencyFormatter(transaction.serviceFee)} />
-        <DetailRow label="Network Fee" value={`${transaction.networkFee} ${transaction.meta.cryptoCode}`} />
+        {/* <DetailRow label="Network Fee" value={`${transaction.networkFee} ${transaction.meta.cryptoCode}`} /> */}
         <DetailRow label="Total Amount" value={currencyFormatter(transaction.totalAmount)} />
         <DetailRow label="Balance Before" value={currencyFormatter(transaction.balanceBefore)} />
         <DetailRow label="Balance After" value={currencyFormatter(transaction.balanceAfter)} />

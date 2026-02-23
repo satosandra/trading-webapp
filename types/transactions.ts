@@ -13,6 +13,8 @@ export interface TransactionItem {
   cardType?: string;
   balanceBefore: number;
   balanceAfter: number;
+  iconUrl?: string | null;
+  amountUSD?: number | null;
   createdAt: string;
   updatedAt: string;
   metadata?: Record<string, any>;
@@ -163,6 +165,11 @@ export interface CryptoTransactionItem {
     explorerUrl: string;
     _id: string;
   };
+  crypto?: {
+     name: string;
+     code: string;
+     icon: string;
+  },
   walletAddress: string;
   cryptoAmount: number;
   fiatAmount: number;
@@ -177,6 +184,7 @@ export interface CryptoTransactionItem {
   meta: {
     cryptoName: string;
     cryptoCode: string;
+    cryptoIcon?: string;
     network: string;
     walletAddress: string;
     serviceCharge: number;

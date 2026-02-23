@@ -31,8 +31,8 @@ export default function FilterTable({
   const [minAmount, setMinAmount] = useState("");
   const [maxAmount, setMaxAmount] = useState("");
   const [status, setStatus] = useState("");
-  const [startDate, setStartDate] = useState<Date>();
-  const [endDate, setEndDate] = useState<Date>();
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
   return (
     <div>
       <Sheet open={showFilter} onOpenChange={setShowFilter}>
@@ -219,8 +219,11 @@ export default function FilterTable({
                     tradeType: tradeType || undefined,
                     cardType: cardType || undefined,
                     status: status || undefined,
-                    startDate: startDate?.toISOString().split('T')[0],
-                    endDate: endDate?.toISOString().split('T')[0],
+                    startDate: startDate ? `${startDate.getFullYear()}-${String(startDate.getMonth() +1).padStart(2, '0')}-${String(startDate.getDate()).padStart(2, '0')}` : undefined,
+                    endDate: endDate ? `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}` : undefined,
+                    //startDate: startDate?.toISOString().split('T')[0],
+                    //endDate: endDate ? new Date(endDate.setHours(23, 59, 59, 999)).toISOString().split('T')[0] : undefined,
+                  //  endDate: endDate?.toISOString().split('T')[0],
                     startAmount: minAmount || undefined,
                     endAmount: maxAmount || undefined,
                   });

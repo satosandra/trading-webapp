@@ -25,6 +25,13 @@ export const useCryptoTransactions = (params?: Record<string, any>) => {
   });
 };
 
+export const useGetCryptos = () => 
+   useQuery({
+    queryKey: ["cryptos"],
+    queryFn: () => apiUtils.get(API_ENDPOINTS.transactions.crypto.get),
+    staleTime: 10 * 60 * 1000,
+   })
+
 
 export const useCryptoTransactionDetails = (reference: string) => 
    useQuery<CryptoTransactionDetailResponse>({

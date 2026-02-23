@@ -6,17 +6,18 @@ import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { useCryptoTransactions } from "@/hooks/api/transactions";
 import { FilterParams } from "@/types/transactionFilter.types";
-import { entries } from "lodash";
 import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
   const router = useRouter();
+  const [search, setSearch] = useState("");
   const [filterParams, setFilterParams] = useState<FilterParams>({});
   const [showFilter, setShowFilter] = useState(false);
-  const { isPending: loadingBuy, data: buyTransactions } = useCryptoTransactions({ tradeType: "buy", ...filterParams });
-  const { isPending: loadingSell, data: sellTransactions } = useCryptoTransactions({ tradeType: "sell", ...filterParams  });
+  const { tradeType: _filterTradeType, ...restFilterParams } = filterParams;
+  const { isPending: loadingBuy, data: buyTransactions } = useCryptoTransactions({ tradeType: "buy", ...restFilterParams });
+  const { isPending: loadingSell, data: sellTransactions } = useCryptoTransactions({ tradeType: "sell",  ...restFilterParams  });
 
   const loading = loadingBuy || loadingSell;
 
@@ -29,11 +30,13 @@ export default function Page() {
        id: `${tx._tradeType}-${tx._id}`,
     reference: tx.reference,
     amount: tx.fiatAmount,
+    amountUSD: tx.cryptoAmount || null,
+    iconUrl: tx.crypto?.icon || null,
     direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT" as "CREDIT" | "DEBIT",
-    type: `crypto_${tx.tradeType}`,
+    type: tx.tradeType,
     status: (tx.status === "approved" || tx.status === "s.approved" ? "success" : tx.status) as "success" | "processing" | "failed" | "pending",
     purpose: `${tx.tradeType} ${tx.meta.cryptoName}`,
-    provider: tx.meta.cryptoName,
+    provider: tx.meta?.cryptoName || "Unknown",
     description: `${tx.tradeType.toUpperCase()} ${tx.cryptoAmount} ${tx.meta.cryptoCode}`,
     balanceBefore: tx.balanceBefore,
     balanceAfter: tx.balanceAfter,
@@ -41,6 +44,11 @@ export default function Page() {
     updatedAt: tx.updatedAt,
     metadata: tx.meta,
   }))
+    .filter((tx) => 
+      !search || 
+      tx.provider?.toLowerCase().includes(search.toLowerCase()) || 
+      tx.reference?.toLowerCase().includes(search.toLowerCase())
+    )
    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
    const handleRowClick = (reference: string) => {
@@ -54,7 +62,7 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Trade cryptocurrency
           </h2>
-          {/* <SearchTable placeholder="Search transaction history" /> */}
+          <SearchTable placeholder="Search transaction history" onSearch={(value) => setSearch(value)} />
         </div>
 
         <div className="grid grid-cols-2 md:flex gap-2">
@@ -90,6 +98,7 @@ export default function Page() {
              transactions={mappedTransactions} 
              onRowClick={handleRowClick}
              showCardType={false}
+             tableType="crypto"
              />
         </div>
       )}
