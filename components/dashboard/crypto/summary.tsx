@@ -52,7 +52,7 @@ export default function TransactionSummary({
                   you {transaction_type === "buy" ? "receive" : "send"}
                 </p>
                 <p className="text-primary font-semibold">
-                  {data.amount} worth of {data.asset.symbol}
+                  ${Number(data.amount).toLocaleString()} ({data.asset.name})
                 </p>
               </div>
 
@@ -68,38 +68,42 @@ export default function TransactionSummary({
               </div>
             </div>
 
-            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center gap-2">
-          
-<div className="grid grid-cols-2">
-  <p className="text-sm text-content dark:text-foreground/70">Rate</p>
-  <p className="text-sm text-foreground text-right">
-    1 USD = ₦{data.asset.sellRate || data.asset.buyRate}
-  </p>
-</div>
-<div className="grid grid-cols-2">
-  <p className="text-sm text-content dark:text-foreground/70">Amount</p>
-  <p className="text-sm text-foreground text-right">
-    ${data.amount}
-  </p>
-</div>
-<div className="grid grid-cols-2">
-  <p className="text-sm text-content dark:text-foreground/70">You'll receive</p>
-  <p className="text-sm text-foreground text-right">
-    ₦{data.price?.toLocaleString()}
-  </p>
-</div>
+            <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center gap-2">  
+             <div className="grid grid-cols-2">
+              <p className="text-sm text-content dark:text-foreground/70">Rate</p>
+               <p className="text-sm text-foreground text-right">
+                 1 USD = ₦{data.asset.sellRate || data.asset.buyRate}
+               </p>
+             </div>
+           <div className="grid grid-cols-2">
+            <p className="text-sm text-content dark:text-foreground/70">Amount</p>
+            <p className="text-sm text-foreground text-right">
+             ${Number(data.amount).toLocaleString()}
+           </p>
+        </div>
+
+        {data.asset?.serviceCharge > 0 && (
+          <div className="grid grid-cols-2">
+            <p className="text-sm text-content dark:text-foreground/70">Service Charge</p>
+            <p className="text-sm text-foreground text-right">
+               ₦{data.asset.serviceCharge?.toLocaleString()}
+            </p>
+          </div>
+        )}
+       <div className="grid grid-cols-2">
+           <p className="text-sm text-content dark:text-foreground/70">You'll receive</p>
+            <p className="text-sm text-foreground text-right">
+             ₦{data.price?.toLocaleString()}
+            </p>
+           </div>
             </div>
 
             {transaction_type === "buy" && (
               <div className="w-full bg-background dark:bg-foreground/10 rounded min-h-[80px] p-4 flex flex-col justify-center">
-                <div className="grid gap-2 md:grid-cols-2">
-                  <p className="text-sm text-content dark:text-foreground/70">
-                    Your wallet address
-                  </p>
-                  <p className="text-sm text-foreground md:text-right">
-                    {data.walletAddress}
-                  </p>
-                </div>
+                <div className="flex flex-col gap-1">
+                  <p className="text-sm text-content dark:text-foreground/70">Your wallet address</p>
+                  <p className="text-sm text-foreground break-all">{data.walletAddress}</p>
+                </div>       
               </div>
             )}
 

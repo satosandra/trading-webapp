@@ -420,7 +420,7 @@ const debouncedCalculateBreakdown = useCallback(
         </p>
       )}
       <p className="text-xs text-[#FFA500]">
-        Selecting wrong asset will result in asset loss!
+        Selecting the wrong asset could result in asset loss.
       </p>
       <FormMessage />
     </FormItem>
@@ -460,7 +460,7 @@ const debouncedCalculateBreakdown = useCallback(
             disabled={!form.watch("asset._id")}
           >
             <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-              <SelectValue placeholder="Select network" />
+              <SelectValue  placeholder={!form.watch("asset._id") ? "Please select an asset first" : "Select network"} />
             </SelectTrigger>
             <SelectContent className="bg-form-input dark:bg-content">
               {availableNetworks.map((network) => (
@@ -477,7 +477,7 @@ const debouncedCalculateBreakdown = useCallback(
           </p>
         )}
         <p className="text-xs text-[#FFA500] mt-1">
-          Selecting a wrong network will result in asset loss!
+          Selecting the wrong network could result in asset loss.
         </p>
         <FormMessage />
       </FormItem>
@@ -491,7 +491,7 @@ const debouncedCalculateBreakdown = useCallback(
   render={({ field }) => (
     <FormItem className="-space-y-1 w-full">
       <FormLabel className="text-content dark:text-white/80 text-sm">
-        Amount ({form.watch("asset").symbol})
+        Amount in USD
       </FormLabel>
       <FormControl>
         <div>
@@ -499,18 +499,16 @@ const debouncedCalculateBreakdown = useCallback(
             <input
               type="text"
               value={field.value}
-             onChange={(e) => {
-             const value = e.target.value; 
-             field.onChange(value);
-
-            if (value && form.watch("asset._id") && form.watch("network._id")) {
-             debouncedCalculateBreakdown(
-             value,
-              form.watch("asset._id"),
-              form.watch("network._id")
-            );
-         }
-        }}
+              onChange={(e) => {
+                const raw = e.target.value.replace(/,/g, "");
+                if (!/^\d*\.?\d*$/.test(raw)) return;
+                const formatted = raw ? Number(raw).toLocaleString() : "";
+                field.onChange(raw); // Store raw for calculation 
+                e.target.value = formatted;
+                if (raw && form.watch("asset._id") && form.watch("network._id")) {
+                  debouncedCalculateBreakdown(raw, form.watch("asset._id"), form.watch("network._id"));
+                }
+              }}
               className="h-full flex-1 w-full text-sm bg-transparent border-none outline-none text-primary placeholder:text-primary dark:placeholder:text-white/50"
               placeholder="0.00"
             />
@@ -534,7 +532,7 @@ const debouncedCalculateBreakdown = useCallback(
   render={({ field }) => (
     <FormItem className="-space-y-1 w-full">
       <FormLabel className="text-content dark:text-white/80 text-sm">
-        You Pay
+       Amount You'll get
       </FormLabel>
       <FormControl>
         <div className="space-y-2">
