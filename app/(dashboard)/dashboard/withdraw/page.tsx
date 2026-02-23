@@ -10,6 +10,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { useForm } from "react-hook-form";
+import { IoArrowBack } from "react-icons/io5";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import SubmitButton from "@/components/forms/submit-button";
@@ -382,13 +383,19 @@ export default function Page() {
         )}
           />
 
-              <SubmitButton
-                loading={form.formState.isSubmitting}
-                loadingText={"Processing"}
-                text="Next"
-              />
-            </form>
-          )}
+         <SubmitButton
+           loading={form.formState.isSubmitting}
+           loadingText={"Processing"}
+           text="Next"
+         />
+        <button
+          type="button"
+          onClick={() => window.history.back()}
+          className="flex items-center gap-1 text-sm text-content dark:text-white/60 hover:text-primary transition-colors mx-auto">
+           <IoArrowBack /> Go back
+         </button>
+        </form>
+        )}
 
           {step === "payoutDetails" && (
             <div className="space-y-4">
@@ -500,6 +507,14 @@ export default function Page() {
                 />
               </form>
 
+                <button
+                 type="button"
+                onClick={() => setStep("amount")}
+                className="flex items-center gap-1 text-sm text-content dark:text-white/60 hover:text-primary transition-colors mx-auto"
+                >
+                 <IoArrowBack /> Go back
+               </button>
+
               <div className="mt-8 md:mt-12 lg:mt-16 space-y-2 md:space-y-3">
                 <div className="flex gap-2 items-center text-sm md:text-base">
                   <hr className="flex-1 border-foreground/10" />
@@ -583,40 +598,47 @@ export default function Page() {
                   loadingText={"Processing..."}
                   text="Confirm"
                 />
-              </form>
-            </div>
-          )}
+
+               <button
+                type="button"
+                onClick={() => setStep("payoutDetails")}
+                className="flex items-center gap-1 text-sm text-content dark:text-white/60 hover:text-primary transition-colors mx-auto">
+                 <IoArrowBack /> Go back
+               </button>
+               </form>
+             </div>
+            )}
 
           {step === "status" && withdrawData && (
-  <div className="space-y-4">
-    <TransactionStatus
-      text={
-        withdrawData.data.status === "processing"
-          ? "Withdrawal Submitted!"
-          : withdrawData.data.status === "completed" || withdrawData.data.status === "success"
-          ? "Withdrawal Successful!"
-          : withdrawData.data.status === "failed"
-          ? "Withdrawal Failed"
-          : "Withdrawal " + withdrawData.data.status
-      }
-      subText={
-        withdrawData.data.status === "processing"
-          ? "Your withdrawal request has been submitted successfully. The funds have been deducted from your wallet and will be processed shortly."
-          : withdrawData.data.status === "completed" || withdrawData.data.status === "success"
-          ? `Funds sent successfully. Reference: ${withdrawData.data.reference}`
-          : withdrawData.data.status === "failed"
-          ? "Your withdrawal could not be completed. Please try again or contact support."
-          : `Reference: ${withdrawData.data.reference}`
-      }
-      status={
-        withdrawData.data.status === "processing" 
-          ? "pending" 
-          : withdrawData.data.status === "completed" || withdrawData.data.status === "success"
-          ? "successful"
-          : "failed"
-      }
-      displayReceipt={handleViewReceipt}
-    />
+           <div className="space-y-4">
+            <TransactionStatus
+              text={
+               withdrawData.data.status === "processing"
+                ? "Withdrawal Submitted!"
+                : withdrawData.data.status === "completed" || withdrawData.data.status === "success"
+                ? "Withdrawal Successful!"
+                : withdrawData.data.status === "failed"
+                ? "Withdrawal Failed"
+                : "Withdrawal " + withdrawData.data.status
+              }
+             subText={
+               withdrawData.data.status === "processing"
+                ? "Your withdrawal request has been submitted successfully. The funds have been deducted from your wallet and will be processed shortly."
+                : withdrawData.data.status === "completed" || withdrawData.data.status === "success"
+                ? `Funds sent successfully. Reference: ${withdrawData.data.reference}`
+                : withdrawData.data.status === "failed"
+                ? "Your withdrawal could not be completed. Please try again or contact support."
+                : `Reference: ${withdrawData.data.reference}`
+                }
+               status={
+                 withdrawData.data.status === "processing" 
+                 ? "pending" 
+                 : withdrawData.data.status === "completed" || withdrawData.data.status === "success"
+                 ? "successful"
+                : "failed"
+                }
+               displayReceipt={handleViewReceipt}
+              />
     
     {/* Transaction Details */}
     <div className="bg-card dark:bg-foreground/10 rounded-md p-4 space-y-2">
