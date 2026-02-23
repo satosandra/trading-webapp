@@ -134,15 +134,9 @@ export function useGoogleAuth() {
         data.data.refreshToken
       );
 
-      // Check if new user needs verification 
-      if (data.data.isNewUser) {
-        popup.success("Google sign-in successful! Please verify your email to continue.");
-        router.push(`/auth/verify-email-google?email=${encodeURIComponent(data.data.user.email)}`);
-      } else {
-        popup.success(data.message || "Login successful");
-        queryClient.clear();
-        window.location.href = "/dashboard";
-      }
+      popup.success(data.message || "Google Authentication successful");
+      queryClient.clear();
+      window.location.href = "/dashboard";
     },
     onError: (error: any) => {
       popup.error(

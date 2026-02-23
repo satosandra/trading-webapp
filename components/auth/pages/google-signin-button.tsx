@@ -26,17 +26,12 @@ export default function GoogleSignInButton() {
      //console.log("Firebase ID Token:", idToken);
 
      // Send to backend 
-     const response = await googleAuth({
+     await googleAuth({
         googleIdToken: idToken,
         fcmToken: "dkeoe+pop",
      });
 
-     // Check if user needs to set PIN (for new Google users)
-     if (response?.data?.isNewUser) {
-      router.push('/sign-up?step=setPIN&googleUser=true');
-     } else {
-       router.push('/dashboard');
-     }
+     router.push("/dashboard");
     } catch (error: any) {
      console.error("Google sign-in error:", error);
 
