@@ -7,6 +7,7 @@ import React, { useState } from "react";
 import { BiPlus } from "react-icons/bi";
 import { FaRegEye, FaRegEyeSlash } from "react-icons/fa";
 import { FiMinus } from "react-icons/fi";
+import { MdPayment } from "react-icons/md";
 
 export default function WalletBalance({ balance }: { balance: number }) {
   const router = useRouter();
@@ -29,7 +30,7 @@ export default function WalletBalance({ balance }: { balance: number }) {
           onClick={() => router.push("/dashboard/fund-wallet")}
           className="rounded-full h-[40px] min-w-[180px] cursor-pointer"
         >
-          <BiPlus /> Fund Wallet
+         <MdPayment /> Fund Wallet
         </Button>
         <Button
           variant={"outline"}

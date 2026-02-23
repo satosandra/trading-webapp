@@ -289,7 +289,8 @@ export default function Page() {
                         onValueChange={field.onChange}
                         className="w-full bg-card rounded-md dark:bg-foreground/10 p-4 divide-y-2 divide-foreground/10 space-y-2"
                       >
-                        <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
+                        <div className="space-y-1">
+                          <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
                           <RadioGroupItem
                             value="virtual"
                             id="virtual"
@@ -301,9 +302,15 @@ export default function Page() {
                           >
                             <div className="flex gap-1 items-center">
                               <MdAccountBalance className="text-xl" />
-                              Virtual account
+                             My KSB Personalized Account 
                             </div>
                           </Label>
+                        </div>
+                        {form.watch("method") === "virtual" && (
+                          <p className="text-sm text-yellow-600 dark:text-yellow-400 pb-1">
+                            Please verify your BVN to get a personalized bank account. 
+                          </p>
+                        )}
                         </div>
                          <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
                           <RadioGroupItem
@@ -353,9 +360,9 @@ export default function Page() {
       
           {step === "status" && (
             <TransactionStatus
-              text="Deposit received!"
+              text="Verifying payment..."
               subText={`Reference: ${fundingData?.data.reference || "N/A"}`}
-              status="successful"
+              status="pending"
               displayReceipt={handleViewReceipt}
             />
           )}

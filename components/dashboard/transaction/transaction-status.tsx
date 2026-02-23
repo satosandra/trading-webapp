@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+import { IoCopyOutline, IoCheckmarkOutline } from "react-icons/io5";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { FaTimes } from "react-icons/fa";
@@ -18,6 +20,14 @@ export default function TransactionStatus({
   displayReceipt?: () => void;
 }) {
   const router = useRouter();
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy =  () => {
+    navigator.clipboard.writeText(subText);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
     <div className="py-20">
       {status === "pending" && (
@@ -29,9 +39,14 @@ export default function TransactionStatus({
             <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
               {text}
             </h1>
-            <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
+            <div className="flex items-center gap-2 justify-center">
+             <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
               {subText}
-            </p>
+             </p>
+             <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
+                 {copied ? <IoCheckmarkOutline className="text-green-500" /> : <IoCopyOutline />}
+             </button>
+            </div>
           </div>
         </div>
       )}
@@ -45,9 +60,14 @@ export default function TransactionStatus({
             <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
               {text}
             </h1>
-            <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
+           <div className="flex items-center gap-2 justify-center">
+             <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
               {subText}
-            </p>
+             </p>
+             <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
+                 {copied ? <IoCheckmarkOutline className="text-green-500" /> : <IoCopyOutline />}
+             </button>
+            </div>
           </div>
           <div className="grid grid-cols-2 md:flex gap-2 items-center mt-4">
             <Button
@@ -76,9 +96,14 @@ export default function TransactionStatus({
             <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight text-center">
               {text}
             </h1>
-            <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
+             <div className="flex items-center gap-2 justify-center">
+             <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
               {subText}
-            </p>
+             </p>
+             <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
+                 {copied ? <IoCheckmarkOutline className="text-green-500" /> : <IoCopyOutline />}
+             </button>
+            </div>
           </div>
           <div className="grid grid-cols-2 md:flex gap-2 items-center mt-4">
             <Button className="rounded-full h-[50px] min-w-[150px] md:min-w-[180px] cursor-pointer">

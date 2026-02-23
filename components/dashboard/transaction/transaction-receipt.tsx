@@ -1,10 +1,11 @@
-
+'use client';
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { currencyFormatter } from "@/lib/utils";
 import Image from "next/image";
 import React from "react";
 import { FaCheck } from "react-icons/fa6";
-import { IoRepeat } from "react-icons/io5";
+import { IoCheckmarkOutline, IoCopyOutline, IoRepeat } from "react-icons/io5";
 
 export default function TransactionReceipt({
   receipt_header,
@@ -21,6 +22,30 @@ export default function TransactionReceipt({
   giftcardData?: any;
   cryptoData?: any;
 }) {
+  const [copiedTxId, setCopiedTxId] = useState(false);
+
+  const txId = fundingData?.data?.reference || withdrawData?.data?.reference || 
+               giftcardData?.data?.transaction?.reference || cryptoData?.reference || "N/A";
+
+
+  const handleCopyTxId = () => {
+    navigator.clipboard.writeText(txId);
+    setCopiedTxId(true);
+    setTimeout(() => setCopiedTxId(false), 2000);
+  };
+
+
+  const formateDate = (dateStr?: string) => {
+    if (!dateStr) return new Date().toLocaleDateString("en-US", {
+       day: "2-digit", month: "short", year: "numeric",
+       hour: "2-digit", minute: "2-digit", hour12: true
+    }).replace(",", " -");
+
+    const d = new Date(dateStr);
+    const date = d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric"});
+    const time = d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+    return `${date} - ${time}`;
+  };
 
   return (
     <div className="flex flex-col md:w-[500px] gap-2 md:gap-4 items-center justify-center">
@@ -136,7 +161,7 @@ export default function TransactionReceipt({
    
 
       {receipt_type === "funding" && (
-        <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">3
+        <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
          <div className="grid grid-cols-2">
            <p className="text-sm text-content dark:text-foreground/70">Service Charge</p>
            <p className="text-sm text-foreground text-right">
@@ -189,11 +214,15 @@ export default function TransactionReceipt({
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">Payment Method</p>
           <p className="text-sm text-foreground text-right capitalize">
-          {fundingData?.data?.paymentDetails?.expiresAt 
+            {fundingData?.data?.paymentDetails?.method || 
+              withdrawData?.data?.method || 
+              giftcardData?.data?.transaction?.paymentMethod || 
+            "N/A"}
+          {/* {fundingData?.data?.paymentDetails?.expiresAt 
             ? new Date(fundingData.data.paymentDetails.expiresAt).toLocaleString()
             : giftcardData?.data?.transaction?.createdAt
             ? new Date(giftcardData.data.transaction.createdAt).toLocaleString()
-            : new Date().toLocaleString()}
+            : new Date().toLocaleString()} */}
           </p>
         </div>
         <div className="grid grid-cols-2">
@@ -223,24 +252,22 @@ export default function TransactionReceipt({
           <p className="text-sm text-content dark:text-foreground/70">
             Transaction ID
           </p>
-          <p className="text-sm text-foreground text-right break-all">
-            {fundingData?.data?.reference || 
-              withdrawData?.data?.reference || 
-              giftcardData?.data?.transaction?.reference || 
-              cryptoData?.reference || 
-              "N/A"}
-            </p>
+          <div className="flex items-center justify-end gap-1">
+             <p className="text-sm text-foreground text-right break-all">{txId}</p>
+             <button onClick={handleCopyTxId}>
+              {copiedTxId ? <IoCheckmarkOutline /> : <IoCopyOutline />}
+             </button>
+          </div>
         </div>
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
             Date & Time
           </p>
           <p className="text-sm text-foreground text-right">
-           {fundingData?.data?.paymentDetails?.expiresAt 
-              ? new Date(fundingData.data.paymentDetails.expiresAt).toLocaleString()
-               : giftcardData?.data?.transaction?.createdAt
-               ? new Date(giftcardData.data.transaction.createdAt).toLocaleString()
-               : new Date().toLocaleString()}
+            {formateDate(
+              fundingData?.data?.paymentDetails?.expiresAt || 
+              giftcardData?.data?.transaction?.createdAt 
+            )}
           </p>
         </div>
       </div>
@@ -248,7 +275,7 @@ export default function TransactionReceipt({
         type="submit"
         className="h-[45px] w-full bg-foreground text-background font-semibold rounded-full mt-4 disabled:bg-primary/70"
       >
-        Save image
+        Share Transaction
       </Button>
     </div>
   );
