@@ -7,8 +7,7 @@ import LoadingComponent from "@/components/loader";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGetReferrals } from "@/hooks/api/referrals";
-import { RefreshCcw, RefreshCw } from "lucide-react";
-import React from "react";
+import {  RefreshCw } from "lucide-react";
 
 export default function Page() {
   const { isPending: loading, data: referralsData, refetch, isRefetching } = useGetReferrals();

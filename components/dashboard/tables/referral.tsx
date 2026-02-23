@@ -41,14 +41,14 @@ export default function ReferralTable({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {referrals.map((referral) => (
-            <TableRow key={referral._id}>
+          {referrals.filter((referral) => referral.refereeId).map((referral) => (
+              <TableRow key={referral._id}>
               <TableCell className="min-w-[200px] md:w-auto">
                 <div className="flex items-center gap-2">
                   <Image src="/rachel.png" height={50} width={50} alt="" />
                   <div>
                     <p className="text-sm text-foreground">
-                      {referral.referredId.firstname} {referral.referredId.lastname}
+                     {referral.referredId?.firstname ?? "Deleted User"} {referral.referredId?.lastname ?? ""}
                    </p>
                   </div>
                 </div>
@@ -62,12 +62,14 @@ export default function ReferralTable({
                   : "bg-yellow-600"
                  }
                  >
-                  {referral.referredId.status}
+                  {referral.referredId?.status ?? "N/A"}
                 </Badge>
               </TableCell>
-              <TableCell>{referral.referredId.email}</TableCell>
+              <TableCell>{referral.referredId?.email ?? "N/A"}</TableCell>
               <TableCell>
-                 {new Date(referral.referredId.createdAt).toLocaleDateString()}
+                 {referral.referredId?.createdAt 
+                  ? new Date(referral.referredId.createdAt).toLocaleDateString()
+                 : "N/A"}
                </TableCell>
               <TableCell>
                 {currencyFormatter(referral.totalAmount)}
