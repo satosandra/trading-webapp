@@ -27,7 +27,7 @@ import TransactionReceipt from "@/components/dashboard/transaction/transaction-r
 import {
   useAddBankAccount,
   useGetUserBankAccounts,
-  useVerifyBankAccount,
+  useVerifyBank
 } from "@/hooks/api/bankAccounts";
 import {
   useGetWalletBalance,
@@ -51,7 +51,7 @@ export default function Page() {
   const [withdrawData, setWithdrawData] = useState<WithdrawResponse | null>(null);
   const { isFetching, data: bankAccounts, refetch } = useGetUserBankAccounts();
   const { data: banksList } = useGetBankList();
-  const { isPending: verifying, mutateAsync: verify } = useVerifyBankAccount();
+  const { isPending: verifying, mutateAsync: verify } = useVerifyBank();
   const { isPending: adding, mutateAsync: addBank } = useAddBankAccount();
   const {
     isPending: withdrawing,
@@ -111,13 +111,13 @@ export default function Page() {
   const accountNumber = form.watch("accountDetails.accountNumber");
   const bank = form.watch("accountDetails.bank");
 
-  // useEffect(() => {
-  //   if (accountNumber?.length === 10 && bank) {
-  //     verifyBankAccountNumber();
-  //   } else if (accountNumber?.length !== 10) {
-  //     form.setValue("accountDetails.accountName", "");
-  //   }
-  // }, [accountNumber, bank]);
+  useEffect(() => {
+     if (accountNumber?.length === 10 && bank) {
+       verifyBankAccountNumber();
+     } else if (accountNumber?.length !== 10) {
+      form.setValue("accountDetails.accountName", "");
+     }
+  }, [accountNumber, bank]);
 
   useEffect(() => {
   const checkPinLock = () => {
@@ -161,12 +161,12 @@ export default function Page() {
 
     try {
       const response = await verify({
-        account_number: accNumber,
-        bank_id: bankId,
+       accountNumber: accNumber,
+       bankCode: bankId
       });
 
       popup.success("Account found");
-      form.setValue("accountDetails.accountName", response?.data.account_name);
+      form.setValue("accountDetails.accountName", response?.data.accountName);
     } catch (error: any) {
       popup.error(
         error?.response?.data?.message ||
@@ -490,7 +490,7 @@ export default function Page() {
                           type="text"
                           id="accountName"
                           placeholder=""
-                         // disabled
+                         disabled
                           {...field}
                         />
                       </FormControl>

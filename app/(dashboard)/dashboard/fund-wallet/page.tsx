@@ -17,31 +17,102 @@ import { FaNairaSign } from "react-icons/fa6";
 import SubmitButton from "@/components/forms/submit-button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { MdAccountBalance } from "react-icons/md";
+import { MdAccountBalance, MdCreditCard } from "react-icons/md";
 import PaymentInstruction from "@/components/dashboard/transaction/payment-instruction";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import { useFundWallet, useGetWalletBalance } from "@/hooks/api/wallet";
+import Image from "next/image";
 import { currencyFormatter } from "@/lib/utils";
 import { NumericInput } from "@/components/forms/numeric-input";
 import { FundWalletResponse } from "@/types/wallet";
 import { popup } from "@/hooks/custom-toast";
-import OTPInput from "@/components/forms/otp-input";
+
+// Maps UI option → what the backend expects
+const OPTION_MAP: Record<string, { method: string; provider: string }> = {
+  virtual:              { method: "bank_transfer", provider: "ksb" },
+  ksb_transfer:         { method: "bank_transfer", provider: "ksb" },
+  safeHaven_transfer:   { method: "bank_transfer", provider: "saveHaven" },
+  flutterwave_transfer: { method: "bank_transfer", provider: "flutterwave" },
+  flutterwave_card:     { method: "card",          provider: "flutterwave" },
+};
+
+const PAYMENT_OPTIONS = [
+  {
+    value: "virtual",
+    label: "My KSB Bank Account",
+    sub: "Your personalized KSB account number",
+    icon: (
+      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] font-bold shrink-0">
+        KSB
+      </div>
+    ),
+    warning: "Please verify your BVN to get a personalized bank account.",
+  },
+  {
+    value: "ksb_transfer",
+    label: "KSB Manual Transfer",
+    sub: "Transfer directly to KSB bank account",
+    icon: (
+      <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
+        <MdAccountBalance className="text-white text-base" />
+      </div>
+    ),
+  },
+  {
+    value: "safeHaven_transfer",
+    label: "Safe Haven Bank Transfer",
+    sub: "Powered by Safe Haven MFB",
+    icon: (
+      <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-[10px] font-bold shrink-0">
+        SH
+      </div>
+    ),
+  },
+  {
+    value: "flutterwave_transfer",
+    label: "Flutterwave Bank Transfer",
+    sub: "Powered by Flutterwave",
+    icon: (
+      <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-foreground/10 bg-white flex items-center justify-center p-1">
+    <Image
+      src="https://cdn.worldvectorlogo.com/logos/flutterwave-3.svg"
+      alt="Flutterwave"
+      width={32}
+      height={32}
+      className="w-full h-full object-contain"
+    />
+  </div>
+    ),
+  },
+  {
+    value: "flutterwave_card",
+    label: "Flutterwave Card Payment",
+    sub: "Pay with debit/credit card via Flutterwave",
+    icon: (
+      <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-foreground/10 bg-white flex items-center justify-center p-1">
+    <Image
+      src="https://cdn.worldvectorlogo.com/logos/flutterwave-3.svg"
+      alt="Flutterwave"
+      width={32}
+      height={32}
+      className="w-full h-full object-contain"
+    />
+  </div>
+    ),
+  },
+];
 
 export default function Page() {
-  // const [step, setStep] = useState<"amount" | "method" | "pin" | "status" | "receipt">(
-  //   "amount"
-  // );
-   const [step, setStep] = useState<"amount" | "method"  | "status" | "receipt">(
-    "amount"
-  );
+  const [step, setStep] = useState<"amount" | "method" | "status" | "receipt">("amount");
   const [fundingData, setFundingData] = useState<FundWalletResponse | null>(null);
   const { mutateAsync: fundWallet, isPending: isFunding } = useFundWallet();
   const { isFetching: fetching, data: balance } = useGetWalletBalance();
   const [showInstruction, setShowInstruction] = useState(false);
- // const [pinAttempts, setPinAttempts] = useState(0);
-  //const [isPinBlocked, setIsPinBlocked] = useState(false);
   const [serviceCharge, setServiceCharge] = useState(0);
+
+  // Separate local UI state — does NOT go to the backend directly
+  const [selectedOption, setSelectedOption] = useState<string>("safeHaven_transfer");
 
   const form = useForm<z.infer<typeof fundWalletSchema>>({
     resolver: zodResolver(fundWalletSchema),
@@ -49,7 +120,6 @@ export default function Page() {
       amount: "",
       method: "bank_transfer",
       provider: "saveHaven",
-      //pin: "",
     },
     mode: "onChange",
   });
@@ -65,18 +135,16 @@ export default function Page() {
           setFundingData(data);
           setServiceCharge(data.data.serviceCharge);
 
-          //Check if card payment or bank transfer 
           if (data.data.paymentDetails.method === "card") {
             setStep("status");
             popup.info("Checking your payment status...");
           } else {
-          setShowInstruction(true);
-          popup.info("You have a pending transaction. Please complete the payment.");
+            setShowInstruction(true);
+            popup.info("You have a pending transaction. Please complete the payment.");
           }
         } catch (error) {
-         // Clear invalid data 
-         localStorage.removeItem('pending_wallet_funding');
-         localStorage.removeItem('pending_wallet_data');
+          localStorage.removeItem("pending_wallet_funding");
+          localStorage.removeItem("pending_wallet_data");
         }
       }
     };
@@ -86,27 +154,26 @@ export default function Page() {
 
   const handleAmountSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
+    const isValid = await form.trigger("amount");
+    if (!isValid) return;
     setStep("method");
   };
 
   const handleMethodSubmission = async (e: React.FormEvent) => {
-     e.preventDefault();
+    e.preventDefault();
 
-     // Validate method selection 
-     const isValid = await form.trigger("method");
-     if (!isValid) return;
+    // Derive the correct method + provider from the UI selection
+    const { method, provider } = OPTION_MAP[selectedOption] ?? {
+       method: "bank_transfer" as const,
+       provider: "saveHaven",
+     };
 
-     // CHeck if PIN is blocked 
-     const formData = form.getValues();
+    const formData = form.getValues();
 
-     const method = form.getValues("method");
-
-     const provider = method === "card" ? "flutterwave" : "saveHaven";
-
-     await fundWallet(
+    await fundWallet(
       {
         amount: formData.amount,
-        method: method,
+        method: method as "bank_transfer" | "card",
         provider: provider,
       },
       {
@@ -114,13 +181,13 @@ export default function Page() {
           setFundingData(data);
           setServiceCharge(data.data.serviceCharge);
 
-          // recovery of app if app close 
-          localStorage.setItem('pending_wallet_funding', data.data.reference);
-          localStorage.setItem('pending_wallet_data', JSON.stringify(data));
+          // Recovery if app closes
+          localStorage.setItem("pending_wallet_funding", data.data.reference);
+          localStorage.setItem("pending_wallet_data", JSON.stringify(data));
 
-          // If card payment, open payment URL 
+          // If card payment, open payment URL
           if (method === "card" && data.data.paymentDetails.paymentUrl) {
-            window.open(data.data.paymentDetails.paymentUrl, '_blank');
+            window.open(data.data.paymentDetails.paymentUrl, "_blank");
             popup.success("Complete payment in the new window");
             setStep("status");
           } else {
@@ -130,73 +197,24 @@ export default function Page() {
         onError: (error: any) => {
           popup.error(
             error?.response?.data?.message ||
-            error?.response || 
-            "Failed to initialize payment"
+              error?.response ||
+              "Failed to initialize payment"
           );
         },
       }
-     );
+    );
   };
 
-  // const handlePinSubmission = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-
-  //   if (isPinBlocked) {
-  //     popup.error("Too many incorrect Pin attempts. Please verify your email to continue.");
-  //     return;
-  //   }
-
-  //   const isValid = await form.trigger("pin");
-  //   if (!isValid) return;
-
-  //   const formData = form.getValues();
-
-  //   await fundWallet(
-  //     {
-  //       amount: formData.amount,
-  //       method: formData.method,
-  //       provider: formData.provider || "saveHaven",
-  //       pin: formData.pin,
-  //     },
-  //     {
-  //       onSuccess: (data) => {
-  //       setFundingData(data);
-  //       setServiceCharge(data.data.serviceCharge);
-  //       setPinAttempts(0);
-
-  //       // Store for recovery if app closes 
-  //       localStorage.setItem('pending_wallet_funding', data.data.reference);
-  //       localStorage.setItem('pending_wallet_data', JSON.stringify(data));
-
-  //       setShowInstruction(true);
-  //     },
-  //     onError: (error: any) => {
-  //       popup.error(
-  //         error?.response?.data?.message || 
-  //         error?.message || 
-  //         "Failed to initialize payment"
-  //       );
-  //     },
-  //     }
-  //   );
-  // };
-
   const handlePaymentMade = async () => {
-    // Clear pending transaction when payment is confirmed 
-    localStorage.removeItem('pending_wallet_funding');
-    localStorage.removeItem('pending_wallet_data');
-
-
+    localStorage.removeItem("pending_wallet_funding");
+    localStorage.removeItem("pending_wallet_data");
     setShowInstruction(false);
     setStep("status");
   };
 
   const handleViewReceipt = async () => {
-    // clear on receipt view as transaction is complete 
-    localStorage.removeItem('pending_wallet_funding');
-    localStorage.removeItem('pending_wallet_data');
-
-    
+    localStorage.removeItem("pending_wallet_funding");
+    localStorage.removeItem("pending_wallet_data");
     setStep("receipt");
   };
 
@@ -231,34 +249,34 @@ export default function Page() {
                     </FormLabel>
                     <FormControl>
                       <div className="space-y-1">
-                       <NumericInput
-                         placeholder="0.00"
-                         id="amount"
-                         {...field}
-                         onBlur={(e) => {
-                          const val = e.target.value;
-                          if (val && !isNaN(parseFloat(val))) {
-                            const num = parseFloat(val);
-                            field.onChange(num.toString());
-                          }
-                         }}
-                       />
-                       <p className="text-content dark:text-white/80 text-sm mt-1">
-                         Available Balance :{" "}
-                         {fetching
-                           ? "Loading..."
-                           : currencyFormatter(balance?.data.balance || 0)}
-                       </p>
+                        <NumericInput
+                          placeholder="0.00"
+                          id="amount"
+                          {...field}
+                          onBlur={(e) => {
+                            const val = e.target.value;
+                            if (val && !isNaN(parseFloat(val))) {
+                              const num = parseFloat(val);
+                              field.onChange(num.toString());
+                            }
+                          }}
+                        />
+                        <p className="text-content dark:text-white/80 text-sm mt-1">
+                          Available Balance:{" "}
+                          {fetching
+                            ? "Loading..."
+                            : currencyFormatter(balance?.data.balance || 0)}
+                        </p>
                       </div>
-                    </FormControl>         
-                  <FormMessage />
+                    </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
 
               <SubmitButton
                 loading={form.formState.isSubmitting}
-                loadingText={"Processing"}
+                loadingText="Processing"
                 text="Next"
               />
             </form>
@@ -278,91 +296,56 @@ export default function Page() {
                 </p>
               </div>
 
-              <FormField
-                control={form.control}
-                name="method"
-                render={({ field }) => (
-                  <FormItem className="w-full">
-                    <FormControl>
-                      <RadioGroup
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        className="w-full bg-card rounded-md dark:bg-foreground/10 p-4 divide-y-2 divide-foreground/10 space-y-2"
-                      >
-                        <div className="space-y-1">
-                          <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
-                          <RadioGroupItem
-                            value="virtual"
-                            id="virtual"
-                            className="h-[25px] w-[25px]"
-                          />
-                          <Label
-                            htmlFor="virtual"
-                            className="flex-1 text-sm font-medium text-foreground"
-                          >
-                            <div className="flex gap-1 items-center">
-                              <MdAccountBalance className="text-xl" />
-                             My KSB Personalized Account 
-                            </div>
-                          </Label>
+              {/* RadioGroup is driven by selectedOption, NOT form field */}
+              <RadioGroup
+                value={selectedOption}
+                onValueChange={setSelectedOption}
+                className="w-full bg-card rounded-md dark:bg-foreground/10 p-4 divide-y-2 divide-foreground/10"
+              >
+                {PAYMENT_OPTIONS.map(({ value, label, sub, icon, warning }) => (
+                  <div key={value} className="py-3 first:pt-0 last:pb-0">
+                    <div className="flex flex-row-reverse items-center gap-3 min-h-[50px]">
+                      <RadioGroupItem
+                        value={value}
+                        id={value}
+                        className="h-[25px] w-[25px] shrink-0"
+                      />
+                      <Label htmlFor={value} className="flex-1 cursor-pointer">
+                        <div className="flex gap-3 items-center">
+                          {icon}
+                          <div>
+                            <p className="text-sm font-medium text-foreground">
+                              {label}
+                            </p>
+                            <p className="text-xs text-muted-foreground">{sub}</p>
+                          </div>
                         </div>
-                        {form.watch("method") === "virtual" && (
-                          <p className="text-sm text-yellow-600 dark:text-yellow-400 pb-1">
-                            Please verify your BVN to get a personalized bank account. 
-                          </p>
-                        )}
-                        </div>
-                         <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
-                          <RadioGroupItem
-                            value="bank_transfer"
-                            id="bank_transfer"
-                            className="h-[25px] w-[25px]"
-                          />
-                          <Label
-                            htmlFor="bank_transfer"
-                            className="flex-1 text-sm font-medium text-foreground"
-                          >
-                            <div className="flex gap-1 items-center">
-                              <MdAccountBalance className="text-xl" />
-                              Bank Transfer
-                            </div>
-                          </Label>
-                        </div>
-                        <div className="flex flex-row-reverse items-center gap-3 min-h-[50px] ">
-                          <RadioGroupItem
-                            value="card"
-                            id="card"
-                            className="h-[25px] w-[25px]"
-                          />
-                          <Label
-                            htmlFor="card"
-                            className="flex-1 text-sm font-medium text-foreground"
-                          >
-                           Card Payment
-                          </Label>
-                        </div>
-                      </RadioGroup>
-                    </FormControl>
+                      </Label>
+                    </div>
 
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                    {/* Warning shown only when this option is selected */}
+                    {warning && selectedOption === value && (
+                      <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1 pl-11">
+                        {warning}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </RadioGroup>
 
               <SubmitButton
-                loading={form.formState.isSubmitting}
-                loadingText={"Processing"}
+                loading={isFunding || form.formState.isSubmitting}
+                loadingText="Processing"
                 text="Next"
               />
             </form>
           )}
 
-      
           {step === "status" && (
             <TransactionStatus
-              text="Verifying payment..."
+              text="Successfull..."
               subText={`Reference: ${fundingData?.data.reference || "N/A"}`}
-              status="pending"
+              status="successful"
               displayReceipt={handleViewReceipt}
             />
           )}
@@ -374,6 +357,7 @@ export default function Page() {
               fundingData={fundingData}
             />
           )}
+
           <PaymentInstruction
             setShowInstruction={setShowInstruction}
             showInstruction={showInstruction}

@@ -75,11 +75,15 @@ export interface VerifyBankRequest {
 }
 
 export interface VerifyBankResponse {
+  success: boolean;
   message: string;
   data: {
     accountNumber: string;
     accountName: string;
+    bankCode: string;
   };
+  timestamp: string;
+  path: string;
 }
 
 export interface DeleteBankAccountRequest {
