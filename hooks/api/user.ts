@@ -66,7 +66,7 @@ export const useUpdateAvatar = () => {
   const queryClient = useQueryClient();
   return useMutation<UpdateProfileResponse, unknown, AvatarUpdateRequest>({
     mutationFn: (payload) =>
-      apiUtils.post(API_ENDPOINTS.user.updateAvatar, payload),
+      apiUtils.put(API_ENDPOINTS.user.updateAvatar, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["user-profile"] });
     },

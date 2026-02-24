@@ -39,9 +39,11 @@ export default function UserProfileCard({
         </Avatar>
 
         <div>
-          <h3 className="whitespace-nowrap text-foreground text-lg md:text-xl font-medium">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <h3 className="break-words text-foreground text-lg md:text-[20px] font-medium">
             {user?.firstname} {user?.lastname}
           </h3>
+          </div>
           <p className="text-sm text-content dark:text-white/70">
             {user?.email}
           </p>

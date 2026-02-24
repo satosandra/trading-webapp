@@ -11,18 +11,24 @@ import {
 } from "@/components/ui/form";
 import TextInput from "@/components/forms/text-input";
 import UsernameInput from "@/components/forms/username-input";
+import { BiLoader } from "react-icons/bi";
+import { MdEdit } from "react-icons/md";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { editProfileSchema } from "@/schemas/auth";
 import SubmitButton from "@/components/forms/submit-button";
-import { useGetUserProfile, useUpdateProfile } from "@/hooks/api/user";
+import { useGetUserProfile, useUpdateProfile, useUpdateAvatar } from "@/hooks/api/user";
 import { useCheckUsernameAvailability } from "@/hooks/api/general";
+import { useUploadToImageKit } from "@/hooks/api/general";
 import LoadingComponent from "@/components/loader";
 import { PhoneInput } from "@/components/forms/phone-input";
 import { popup } from "@/hooks/custom-toast";
 
 export default function Page() {
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
+  const [isUploading, setIsUploading] = useState(false);
+  const [currentFileName, setCurrentFileName]= useState<string | null>(null);
   const { isLoading, data: userdata } = useGetUserProfile();
   const { mutateAsync: checkUsername } = useCheckUsernameAvailability();
   const { isPending: updating, mutateAsync: update } = useUpdateProfile();
@@ -40,6 +46,8 @@ export default function Page() {
       lastName: "",
       phoneCode: "+234",
       phoneNumber: "",
+      username: "",
+      avatar: "",
     },
     mode: "onChange",
   });
@@ -52,11 +60,36 @@ export default function Page() {
         lastName: userdata?.data?.lastname || "",
         phoneCode: userdata?.data?.phoneCode || "",
         phoneNumber: userdata?.data?.phone || "",
+        username: userdata?.data?.username || "",
+        avatar: userdata?.data?.avatar || "",
       });
     }
   }, [userdata, form]);
 
- 
+ const { mutateAsync: uploadToImageKit } = useUploadToImageKit();
+ const { mutateAsync: updateAvatar } = useUpdateAvatar();
+
+
+ const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  setIsUploading(true);
+  try {
+    const urls = await uploadToImageKit([file]);
+    const imageUrl = urls[0];
+
+    // Update avatar via dedicated endpoint 
+    await updateAvatar({ avatar: imageUrl });
+
+    setAvatarUrl(imageUrl);
+    form.setValue("avatar", imageUrl);
+  } catch (error) {
+     popup.error("Failed to upload avatar");
+  } finally {
+    setIsUploading(false);
+  }
+ };
 
   
   const handleProfileUpdate = async (e: React.FormEvent) => {
@@ -73,6 +106,8 @@ export default function Page() {
       lastname: data.lastName,
       phone_code: data.phoneCode,
       phone: data.phoneNumber,
+      username: data.username,
+      avatar: data.avatar,
     });
 
     await update(
@@ -80,7 +115,8 @@ export default function Page() {
        firstname: data.firstName,
        lastname: data.lastName,
        phoneCode: data.phoneCode,
-       phone: data.phoneNumber
+       phone: data.phoneNumber,
+       username: data.username,
       },
       {
         onSuccess: () => popup.success("Account details updated"),
@@ -108,6 +144,60 @@ export default function Page() {
           onSubmit={handleProfileUpdate}
           className="space-y-3 md:space-y-6 w-full"
         >
+        {/* Avatar Upload */}
+        <div className="flex justify-center">
+           <div className="relative">
+             <div className="h-24 w-24 rounded-full overflow-hidden bg-muted border-2 border-border">
+               {(avatarUrl || form.watch("avatar")) ? (
+                <img 
+                  src={avatarUrl || form.watch("avatar")}
+                  alt="Avatar"
+                  className="h-full w-full object-cover"
+                />
+               ): (
+                <div className="h-full w-full flex items-center justify-center text-2xl font-bold text-muted-foreground">
+                  {userdata?.data?.firstname?.[0]?.toUpperCase()}
+                  {userdata?.data?.lastname?.[0]?.toUpperCase()}
+                </div>
+               )}
+             </div>
+             <label
+               htmlFor="avatar-upload"
+               className="absolute bottom-0 right-0 bg-primary text-white rounded-full p-1.5 cursor-pointer hover:bg-primary/80"
+             >
+              {isUploading ? (
+                <BiLoader className="text-sm animate-spin" />
+              ) : (
+                <MdEdit className="text-sm" />
+              )}
+             </label>
+             <input 
+              id="avatar-upload"
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleAvatarChange}
+              disabled={isUploading}
+             />
+           </div>
+        </div>
+
+        {/* Username */}
+        <FormField 
+           control={form.control}
+           name="username"
+           render={({ field }) => (
+            <FormItem className="-space-y-1 w-full">
+             <FormLabel className="text-content dark:text-white/80 text-sm">
+               Username 
+             </FormLabel>
+             <FormControl>
+               <TextInput type="text" id="username" placeholder="" {...field} />
+             </FormControl>
+             <FormMessage />
+            </FormItem>
+           )}
+        />
           <FormField
             control={form.control}
             name="firstName"

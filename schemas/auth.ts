@@ -114,6 +114,8 @@ export const editProfileSchema = z.object({
     }),
   email: emailSchema,
   phoneCode: z.string().min(1, "Phone code is required"),
+  username: z.string().optional(),
+  avatar: z.string().optional(),
   phoneNumber: z
     .string()
     .min(1, "Phone number is required")

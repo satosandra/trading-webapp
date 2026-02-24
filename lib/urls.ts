@@ -38,7 +38,7 @@ export const API_ENDPOINTS = {
   user: {
     get: "/profile",
     updateProfile: "/profile",
-    updateAvatar: "/user/avatar",
+    updateAvatar: "/profile/avatar",
     toggleBiometrics: "/user/biometrics/toggle",
     deactivate: "/profile/deactivate",
     identity: {

@@ -162,7 +162,7 @@ export function useLogout() {
       Cookies.remove("refresh_token");
       logout();
       queryClient.clear();
-      router.push("/auth/signup");
+      router.push("/auth/signin");
      },
      onError: (error: any) => {
       popup.error(
