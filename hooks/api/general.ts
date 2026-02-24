@@ -10,7 +10,8 @@ import {
   AllCountriesResponse,
   ImageKitSignatureResponse,
   GetBannerResponse,
-  GetFAQsResponse
+  GetFAQsResponse,
+  WalletProvidersResponse
 } from "@/types/general";
 
 export const useGetVirtualAccountProviders = () =>
@@ -65,6 +66,13 @@ export const useGetFAQ = () =>
      staleTime: 10 * 60 * 1000,
 });
 
+
+export const useGetWalletProviders = () => 
+    useQuery<WalletProvidersResponse>({
+       queryKey: ["wallet-providers"],
+       queryFn: () => apiUtils.get(API_ENDPOINTS.wallet.providers),
+       staleTime: 5 * 60 * 1000,
+});
 
 // Upload to ImageKit
 export const useUploadToImageKit = () => {

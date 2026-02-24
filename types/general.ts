@@ -116,3 +116,18 @@ export interface GetFAQsResponse {
   timestamp: string;
   path: string;
 }
+
+export interface WalletProvider {
+  name: string;
+  logo: string;
+  serviceTypeCode: string;
+  paymentOptions: string[]; // ["bank_transfer", "card"]
+}
+
+export interface WalletProvidersResponse {
+  success: boolean;
+  message: string;
+  data: WalletProvider[];
+  timestamp: string;
+  path: string;
+}

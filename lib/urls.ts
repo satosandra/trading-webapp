@@ -56,6 +56,7 @@ export const API_ENDPOINTS = {
     transfer: "/wallet/transfer",
     withdraw: "/wallet/withdraw",
     withdrawToBank: "/wallet/bank-transfer",
+    providers: "/wallet/providers",
     getVirtualAccounts: "/wallet/virtual-accounts",
     generateVirtualAccount: "/wallet/virtual-accounts", // POST
     fund: "/wallet/fund",

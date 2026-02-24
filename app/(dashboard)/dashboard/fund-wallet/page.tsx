@@ -22,101 +22,29 @@ import PaymentInstruction from "@/components/dashboard/transaction/payment-instr
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import { useFundWallet, useGetWalletBalance } from "@/hooks/api/wallet";
+import { useGetWalletProviders } from "@/hooks/api/general";
 import Image from "next/image";
 import { currencyFormatter } from "@/lib/utils";
 import { NumericInput } from "@/components/forms/numeric-input";
 import { FundWalletResponse } from "@/types/wallet";
 import { popup } from "@/hooks/custom-toast";
 
-// Maps UI option → what the backend expects
-const OPTION_MAP: Record<string, { method: string; provider: string }> = {
-  virtual:              { method: "bank_transfer", provider: "ksb" },
-  ksb_transfer:         { method: "bank_transfer", provider: "ksb" },
-  safeHaven_transfer:   { method: "bank_transfer", provider: "saveHaven" },
-  flutterwave_transfer: { method: "bank_transfer", provider: "flutterwave" },
-  flutterwave_card:     { method: "card",          provider: "flutterwave" },
-};
 
-const PAYMENT_OPTIONS = [
-  {
-    value: "virtual",
-    label: "My KSB Bank Account",
-    sub: "Your personalized KSB account number",
-    icon: (
-      <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] font-bold shrink-0">
-        KSB
-      </div>
-    ),
-    warning: "Please verify your BVN to get a personalized bank account.",
-  },
-  {
-    value: "ksb_transfer",
-    label: "KSB Manual Transfer",
-    sub: "Transfer directly to KSB bank account",
-    icon: (
-      <div className="w-8 h-8 rounded-full bg-green-600 flex items-center justify-center shrink-0">
-        <MdAccountBalance className="text-white text-base" />
-      </div>
-    ),
-  },
-  {
-    value: "safeHaven_transfer",
-    label: "Safe Haven Bank Transfer",
-    sub: "Powered by Safe Haven MFB",
-    icon: (
-      <div className="w-8 h-8 rounded-full bg-orange-500 flex items-center justify-center text-white text-[10px] font-bold shrink-0">
-        SH
-      </div>
-    ),
-  },
-  {
-    value: "flutterwave_transfer",
-    label: "Flutterwave Bank Transfer",
-    sub: "Powered by Flutterwave",
-    icon: (
-      <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-foreground/10 bg-white flex items-center justify-center p-1">
-    <Image
-      src="https://cdn.worldvectorlogo.com/logos/flutterwave-3.svg"
-      alt="Flutterwave"
-      width={32}
-      height={32}
-      className="w-full h-full object-contain"
-    />
-  </div>
-    ),
-  },
-  {
-    value: "flutterwave_card",
-    label: "Flutterwave Card Payment",
-    sub: "Pay with debit/credit card via Flutterwave",
-    icon: (
-      <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-foreground/10 bg-white flex items-center justify-center p-1">
-    <Image
-      src="https://cdn.worldvectorlogo.com/logos/flutterwave-3.svg"
-      alt="Flutterwave"
-      width={32}
-      height={32}
-      className="w-full h-full object-contain"
-    />
-  </div>
-    ),
-  },
-];
 
 export default function Page() {
   const [step, setStep] = useState<"amount" | "method" | "status" | "receipt">("amount");
   const [fundingData, setFundingData] = useState<FundWalletResponse | null>(null);
   const { mutateAsync: fundWallet, isPending: isFunding } = useFundWallet();
   const { isFetching: fetching, data: balance } = useGetWalletBalance();
+  const { data: providersData, isLoading: loadingProviders } = useGetWalletProviders();
   const [showInstruction, setShowInstruction] = useState(false);
   const [serviceCharge, setServiceCharge] = useState(0);
 
-  // Separate local UI state — does NOT go to the backend directly
-  const [selectedOption, setSelectedOption] = useState<string>("safeHaven_transfer");
+  const [selectedOption, setSelectedOption] = useState<string>("");
 
   const form = useForm<z.infer<typeof fundWalletSchema>>({
     resolver: zodResolver(fundWalletSchema),
-    defaultValues: {
+    defaultValues: { 
       amount: "",
       method: "bank_transfer",
       provider: "saveHaven",
@@ -162,11 +90,9 @@ export default function Page() {
   const handleMethodSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Derive the correct method + provider from the UI selection
-    const { method, provider } = OPTION_MAP[selectedOption] ?? {
-       method: "bank_transfer" as const,
-       provider: "saveHaven",
-     };
+    const [providerName, method] = selectedOption.split("--");
+    const matchedProvider = providersData?.data.find((p) => p.name === providerName);
+    const provider = matchedProvider?.name ?? "saveHaven";
 
     const formData = form.getValues();
 
@@ -302,35 +228,45 @@ export default function Page() {
                 onValueChange={setSelectedOption}
                 className="w-full bg-card rounded-md dark:bg-foreground/10 p-4 divide-y-2 divide-foreground/10"
               >
-                {PAYMENT_OPTIONS.map(({ value, label, sub, icon, warning }) => (
-                  <div key={value} className="py-3 first:pt-0 last:pb-0">
-                    <div className="flex flex-row-reverse items-center gap-3 min-h-[50px]">
-                      <RadioGroupItem
-                        value={value}
-                        id={value}
-                        className="h-[25px] w-[25px] shrink-0"
-                      />
-                      <Label htmlFor={value} className="flex-1 cursor-pointer">
-                        <div className="flex gap-3 items-center">
-                          {icon}
-                          <div>
-                            <p className="text-sm font-medium text-foreground">
-                              {label}
-                            </p>
-                            <p className="text-xs text-muted-foreground">{sub}</p>
-                          </div>
-                        </div>
-                      </Label>
-                    </div>
-
-                    {/* Warning shown only when this option is selected */}
-                    {warning && selectedOption === value && (
-                      <p className="text-sm text-yellow-600 dark:text-yellow-400 mt-1 pl-11">
-                        {warning}
-                      </p>
-                    )}
-                  </div>
-                ))}
+              {loadingProviders ? (
+                <p className="text-sm text-muted-foreground py-4 text-center">Loading providers...</p>
+              ): (
+                providersData?.data.flatMap((provider) => 
+                  provider.paymentOptions.map((option) => {
+                    const uniqueValue = `${provider.name}__${option}`;
+                    return (
+                      <div key={uniqueValue} className="py-3 first:pt-0 last:pb-0">
+                       <div className="flex flex-row-reverse items-center gap-3 min-h-[50px]">
+                         <RadioGroupItem
+                           value={uniqueValue}
+                           id={uniqueValue}
+                           className="h-[25px] w-[25px] shrink-0"
+                         />
+                         <Label htmlFor={uniqueValue} className="flex-1 cursor-pointer">
+                           <div className="flex gap-3 items-center">
+                             <div className="w-8 h-8 rounded-full overflow-hidden shrink-0 border border-foreground/10 bg-white flex items-center justify-center p-1">
+                               <Image
+                                 src={provider.logo}
+                                 alt={provider.name}
+                                 width={32}
+                                 height={32}
+                                 className="w-full h-full object-contain" 
+                               />
+                             </div>
+                             <div>
+                              <p className="text-sm font-medium text-foreground">{provider.name}</p>
+                              <p className="text-xs text-muted-foreground capitalize">
+                                {option.replace("-", " ")}
+                              </p>
+                             </div>
+                           </div>
+                         </Label>
+                       </div>
+                      </div>
+                    )
+                  })
+                )
+              )}
               </RadioGroup>
 
               <SubmitButton
