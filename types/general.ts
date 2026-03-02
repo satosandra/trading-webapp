@@ -119,10 +119,18 @@ export interface GetFAQsResponse {
 
 export interface WalletProvider {
   name: string;
+  code: string; // "saveHaven" | "monnify" | "flutterwave"
   logo: string;
   serviceTypeCode: string;
-  paymentOptions: string[]; // ["bank_transfer", "card"]
+  paymentOptions: string[];
 }
+
+// export interface WalletProvider {
+//   name: string;
+//   logo: string;
+//   serviceTypeCode: string;
+//   paymentOptions: string[]; 
+// }
 
 export interface WalletProvidersResponse {
   success: boolean;

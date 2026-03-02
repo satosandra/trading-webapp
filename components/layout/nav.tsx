@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 export default function Nav() {
   const pathname = usePathname();
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/auth"))
+  if (pathname.startsWith("/dashboard") || pathname.startsWith("/auth") || pathname === "/" || pathname === "/about-us" || pathname === "/contact-us" || pathname === "/privacy-policy" || pathname === "/terms" || pathname === "/faqs")
     return null;
   return (
     <div>

@@ -13,11 +13,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
 import { fundWalletSchema } from "@/schemas/wallet";
-import { FaNairaSign } from "react-icons/fa6";
 import SubmitButton from "@/components/forms/submit-button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { MdAccountBalance, MdCreditCard } from "react-icons/md";
 import PaymentInstruction from "@/components/dashboard/transaction/payment-instruction";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
@@ -90,9 +88,11 @@ export default function Page() {
   const handleMethodSubmission = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const [providerName, method] = selectedOption.split("--");
+    const [providerName, method] = selectedOption.split("__");
     const matchedProvider = providersData?.data.find((p) => p.name === providerName);
-    const provider = matchedProvider?.name ?? "saveHaven";
+    const provider = matchedProvider?.code ?? "saveHaven";
+  //  const matchedProvider = providersData?.data.find((p) => p.name === providerName);
+    //const provider = matchedProvider?.name ?? "saveHaven";
 
     const formData = form.getValues();
 
