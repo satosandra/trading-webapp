@@ -31,29 +31,20 @@ import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import {
-  useBuyGiftcard, 
-  useGetGiftcardCategories, 
-  useGetGiftcardsByType, 
+  useBuyGiftcard,
+  useGetGiftcardCategories,
+  useGetGiftcardsByType,
   useGiftcardBreakdown,
-  useGetGiftcardCountries,
 } from "@/hooks/api/trades";
 
 export default function Page() {
-  // const [step, setStep] = useState<
-  //   | "details"
-  //   | "payoutDetails"
-  //   | "proof"
-  //   | "transactionPIN"
-  //   | "status"
-  //   | "confirmation"
-  //   | "receipt"
-  // >("details");
   const [step, setStep] = useState<
-  | "details"
-  | "transactionPIN" 
-  | "status"
-  | "receipt"
->("details");
+    | "details"
+    | "transactionPIN"
+    | "status"
+    | "receipt"
+  >("details");
+
   const form = useForm<z.infer<typeof buyGiftcardSchema>>({
     resolver: zodResolver(buyGiftcardSchema),
     defaultValues: {
@@ -78,54 +69,46 @@ export default function Page() {
     },
     mode: "onChange",
   });
+
+  const selectedProviderId = form.watch("provider")?.id;
   const selectedCountryId = form.watch("country")?.id;
-const selectedProviderId = form.watch("provider")?.id;
+
   const [showSummary, setShowSummary] = useState(false);
-  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("buy", selectedCountryId);
-  const { data: countriesData, isPending: loadingCountries } = useGetGiftcardCountries("buy"); 
- // const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType("buy");
   const [breakdown, setBreakdown] = useState<any>(null);
   const [loadingBreakdown, setLoadingBreakdown] = useState(false);
   const [giftcardData, setGiftcardData] = useState<any>(null);
+
+  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("buy");
   const breakdownMutation = useGiftcardBreakdown();
-   const  buyMutation = useBuyGiftcard();
+  const buyMutation = useBuyGiftcard();
 
+  // Derive provider/category options from categories response
+  const providerOptions = React.useMemo(() => {
+    if (!categoriesData?.data) return [];
+    return categoriesData.data.map((category) => ({
+      id: category._id,
+      name: category.name,
+      logo: category.icon,
+    }));
+  }, [categoriesData]);
 
- const countryOptions = React.useMemo(() => {
-    if (!countriesData?.data) return [];
-
-    return countriesData.data.map(country => ({
+  // Derive country options from the selected provider's embedded countries
+  const countryOptions = React.useMemo(() => {
+    if (!categoriesData?.data || !selectedProviderId) return [];
+    const selectedCategory = categoriesData.data.find(
+      (c) => c._id === selectedProviderId
+    );
+    if (!selectedCategory) return [];
+    return selectedCategory.countries.map((country) => ({
       id: country._id,
       name: country.name,
       flag: country.flag,
       iso2: country.iso2,
     }));
-  }, [countriesData]);
+  }, [categoriesData, selectedProviderId]);
 
-const providerOptions = React.useMemo(() => {
-  if (!categoriesData?.data || !selectedCountryId) return [];
-
-  return categoriesData.data
-    .filter(category => {
-      // ✅ Show global categories for all countries
-      if (category.isGlobal) return true;
-      
-      // ✅ Show categories that include the selected country
-      return category.countries.some(country => country._id === selectedCountryId);
-    })
-    .map(category => ({
-      id: category._id,
-      name: category.name,
-      logo: category.icon,
-    }));
-}, [categoriesData, selectedCountryId]);
-
-
- const { data: giftcardsData, isPending: loadingGiftcards } = useGetGiftcardsByType(
-  "buy",
-  selectedCountryId,
-  selectedProviderId
-);
+  const { data: giftcardsData, isPending: loadingGiftcards } =
+    useGetGiftcardsByType("buy", selectedCountryId, selectedProviderId);
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,55 +126,50 @@ const providerOptions = React.useMemo(() => {
     setStep("transactionPIN");
   };
 
-  const handleProofSubmission = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStep("transactionPIN");
-  };
-
   const fetchBreakdown = async () => {
-     const quantity = form.watch("quantity");
-     const amount = form.watch("amount");
-     const categoryId = form.watch("category")?.id;
+    const quantity = form.watch("quantity");
+    const amount = form.watch("amount");
+    const categoryId = form.watch("category")?.id;
 
-     if (!quantity || !amount || !categoryId) return;
+    if (!quantity || !amount || !categoryId) return;
 
-     setLoadingBreakdown(true);
-     try {
+    setLoadingBreakdown(true);
+    try {
       const result = await breakdownMutation.mutateAsync({
         giftCardId: categoryId,
         quantity: quantity.toString(),
         amount: parseFloat(amount),
-        tradeType: "buy"
+        tradeType: "buy",
       });
       setBreakdown(result.data);
       form.setValue("breakdown", result.data);
-     } catch (error) {
-       console.error("Breakdown Error:", error);
-     } finally {
+    } catch (error) {
+      console.error("Breakdown Error:", error);
+    } finally {
       setLoadingBreakdown(false);
-     }
-  }
+    }
+  };
 
- const handlePINSubmission = async (e?: React.FormEvent) => {
-  e?.preventDefault();
-  
-  const formData = form.getValues();
-  
-  try {
-    const result = await buyMutation.mutateAsync({
-      giftCardId: formData.category.id,
-      quantity: formData.quantity.toString(),
-      pin: formData.transactionPIN,
-      amount: formData.amount,
-    });
-    
-    console.log("Buy Result:", result);
-    setGiftcardData(result);
-    setStep("status");
-  } catch (error: any) {
-    popup.error(error?.response?.data?.message || "Failed to buy giftcard");
-  }
-};
+  const handlePINSubmission = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+
+    const formData = form.getValues();
+
+    try {
+      const result = await buyMutation.mutateAsync({
+        giftCardId: formData.category.id,
+        quantity: formData.quantity.toString(),
+        pin: formData.transactionPIN,
+        amount: formData.amount,
+      });
+
+      console.log("Buy Result:", result);
+      setGiftcardData(result);
+      setStep("status");
+    } catch (error: any) {
+      popup.error(error?.response?.data?.message || "Failed to buy giftcard");
+    }
+  };
 
   const handleViewReceipt = async () => {
     setStep("receipt");
@@ -215,46 +193,7 @@ const providerOptions = React.useMemo(() => {
                 </p>
               </div>
 
-              <FormField
-                control={form.control}
-                name="country"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="country"
-                    >
-                      Choose Country
-                    </FormLabel>
-                    <FormControl>
-                      <Select
-                        onValueChange={(value) => {
-                          const selected = countryOptions.find(
-                            (country) => country.id === value
-                          );
-                          if (!selected) return;
-                          form.setValue("country", selected);
-                        }}
-                      >
-                        <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-                          <SelectValue placeholder={loadingCountries ? "Loading..." : "Select country"} />
-                        </SelectTrigger>
-                        <SelectContent className="bg-form-input dark:bg-content">
-                          {countryOptions?.map((country, index) => (
-                           <SelectItem key={country.id || index} value={country.id}>
-                            <img src={country.flag} alt={country.name} className="w-5 h-4 inline-block mr-2" />
-                            {country.name}
-                           </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </FormControl>
-
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
+              {/* STEP 1: Choose Provider first */}
               <FormField
                 control={form.control}
                 name="provider"
@@ -274,10 +213,17 @@ const providerOptions = React.useMemo(() => {
                           );
                           if (!selected) return;
                           form.setValue("provider", selected);
+                          // Reset country and category when provider changes
+                          form.setValue("country", { flag: "", id: "", name: "" });
+                          form.setValue("category", { id: "", name: "" });
                         }}
                       >
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
-                          <SelectValue placeholder={loadingCategories ? "Loading..." : "Select Provider"} />
+                          <SelectValue
+                            placeholder={
+                              loadingCategories ? "Loading..." : "Select Provider"
+                            }
+                          />
                         </SelectTrigger>
                         <SelectContent className="bg-form-input dark:bg-content">
                           {providerOptions?.map((provider, index) => (
@@ -285,27 +231,80 @@ const providerOptions = React.useMemo(() => {
                               key={provider.id || index}
                               value={provider.id}
                             >
-                            {provider.logo ? (
-                              <Image
-                                src={provider.logo}
-                                alt={provider.name}
-                                className="w-[40px] h-[40px] mr-2 inline-block"
-                                height={40}
-                                width={40}
-                              />
-                            ): (
-                              <div className="w-[40px] h-[40px] mr-2 inline-block bg-gray-200 rounded flex items-center justify-center">
-                                <span className="text-xs font-bold">{provider.name.charAt(0)}</span>
-                              </div>
-                            )}
-
+                              {provider.logo ? (
+                                <Image
+                                  src={provider.logo}
+                                  alt={provider.name}
+                                  className="w-[40px] h-[40px] mr-2 inline-block"
+                                  height={40}
+                                  width={40}
+                                />
+                              ) : (
+                                <div className="w-[40px] h-[40px] mr-2 inline-block bg-gray-200 rounded flex items-center justify-center">
+                                  <span className="text-xs font-bold">
+                                    {provider.name.charAt(0)}
+                                  </span>
+                                </div>
+                              )}
                               {provider.name}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
+              {/* STEP 2: Choose Country (filtered from selected provider's countries) */}
+              <FormField
+                control={form.control}
+                name="country"
+                render={({ field }) => (
+                  <FormItem className="-space-y-1 w-full">
+                    <FormLabel
+                      className="text-content dark:text-white/80 text-sm"
+                      htmlFor="country"
+                    >
+                      Choose Country
+                    </FormLabel>
+                    <FormControl>
+                      <Select
+                        disabled={!selectedProviderId}
+                        onValueChange={(value) => {
+                          const selected = countryOptions.find(
+                            (country) => country.id === value
+                          );
+                          if (!selected) return;
+                          form.setValue("country", selected);
+                          // Reset category when country changes
+                          form.setValue("category", { id: "", name: "" });
+                        }}
+                      >
+                        <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
+                          <SelectValue
+                            placeholder={
+                              !selectedProviderId
+                                ? "Select provider first"
+                                : "Select country"
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent className="bg-form-input dark:bg-content">
+                          {countryOptions?.map((country, index) => (
+                            <SelectItem key={country.id || index} value={country.id}>
+                              <img
+                                src={country.flag}
+                                alt={country.name}
+                                className="w-5 h-4 inline-block mr-2"
+                              />
+                              {country.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -334,26 +333,28 @@ const providerOptions = React.useMemo(() => {
                         onChange={field.onChange}
                       />
                     </FormControl>
-
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
-              <FormField 
+              <FormField
                 control={form.control}
                 name="amount"
                 render={({ field }) => (
                   <FormItem className="-space-y-1 w-full">
-                    <FormLabel className="text-content dark:text-white/80 text-sm" htmlFor="amount">
+                    <FormLabel
+                      className="text-content dark:text-white/80 text-sm"
+                      htmlFor="amount"
+                    >
                       Amount (USD)
                     </FormLabel>
                     <FormControl>
                       <TextInput
-                       id="amount"
-                      type="number"
-                      placeholder="Enter amount"
-                       {...field} 
+                        id="amount"
+                        type="number"
+                        placeholder="Enter amount"
+                        {...field}
                       />
                     </FormControl>
                     <FormMessage />
@@ -361,6 +362,7 @@ const providerOptions = React.useMemo(() => {
                 )}
               />
 
+              {/* STEP 3: Category (filtered by country + provider) */}
               <FormField
                 control={form.control}
                 name="category"
@@ -376,50 +378,63 @@ const providerOptions = React.useMemo(() => {
                       <div className="space-y-2">
                         <SelectDropdown
                           id="category"
-                          data={giftcardsData?.data
-                            ?.map(card => ({
-                             id: card._id,
-                             label: card.name,
-                             value: card._id,
+                          data={
+                            giftcardsData?.data?.map((card) => ({
+                              id: card._id,
+                              label: card.name,
+                              value: card._id,
                             })) || []
                           }
-                          placeholder={loadingGiftcards ? "Loading..." : "Select category"}
+                          placeholder={
+                            !selectedCountryId
+                              ? "Select country first"
+                              : loadingGiftcards
+                              ? "Loading..."
+                              : "Select category"
+                          }
                           value={field.value?.id}
                           onChange={(value) => {
-                            const selected = giftcardsData?.data?.find(card => card._id === value);
+                            const selected = giftcardsData?.data?.find(
+                              (card) => card._id === value
+                            );
                             if (selected) {
                               field.onChange({
                                 id: selected._id,
-                                name: selected.name
+                                name: selected.name,
                               });
                             }
                           }}
                         />
-              </div>
-            </FormControl>
-                    {field.value?.id && giftcardsData?.data && (() => {
-                         const selectedCard = giftcardsData.data.find(c => c._id === field.value.id);
-  
-                          // For buy giftcards with priceList
-                          if (selectedCard?.priceList && selectedCard.priceList.length > 0) {
-                           const minPrice = Math.min(...selectedCard.priceList);
-                           const maxPrice = Math.max(...selectedCard.priceList);
-                           return (
-                             <p className="text-xs text-foreground mt-1">
-                                MIN (${minPrice}) - MAX (${maxPrice})
-                             </p>
+                      </div>
+                    </FormControl>
+                    {field.value?.id && giftcardsData?.data &&
+                      (() => {
+                        const selectedCard = giftcardsData.data.find(
+                          (c) => c._id === field.value.id
                         );
-                      }
-                   return (
-                   <p className="text-xs text-foreground mt-1">
-                    Available amounts: ${selectedCard?.priceList?.join(', $') || 'N/A'}
-                  </p>
-                );
-                })()}
-            <FormMessage />
-            </FormItem>
-            )}
-          />
+                        if (
+                          selectedCard?.priceList &&
+                          selectedCard.priceList.length > 0
+                        ) {
+                          const minPrice = Math.min(...selectedCard.priceList);
+                          const maxPrice = Math.max(...selectedCard.priceList);
+                          return (
+                            <p className="text-xs text-foreground mt-1">
+                              MIN (${minPrice}) - MAX (${maxPrice})
+                            </p>
+                          );
+                        }
+                        return (
+                          <p className="text-xs text-foreground mt-1">
+                            Available amounts: $
+                            {selectedCard?.priceList?.join(", $") || "N/A"}
+                          </p>
+                        );
+                      })()}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
@@ -434,25 +449,29 @@ const providerOptions = React.useMemo(() => {
                     </FormLabel>
                     <FormControl>
                       <div className="flex gap-2">
-                        <TextInput 
-                         type="number"
-                         id="quantity"
-                         {...field}
-                         className="flex-1"
+                        <TextInput
+                          type="number"
+                          id="quantity"
+                          {...field}
+                          className="flex-1"
                         />
                         <Button
                           type="button"
                           onClick={fetchBreakdown}
-                          disabled={loadingBreakdown || !form.watch("amount") || !form.watch("category")?.id}
+                          disabled={
+                            loadingBreakdown ||
+                            !form.watch("amount") ||
+                            !form.watch("category")?.id
+                          }
                           className="h-[45px] px-4"
                         >
-                         {loadingBreakdown ? "Loading..." : "Get Rate"}
+                          {loadingBreakdown ? "Loading..." : "Get Rate"}
                         </Button>
                       </div>
                     </FormControl>
                     {breakdown && (
                       <p className="text-xs text-foreground mt-1">
-                        1 USD  ₦ {breakdown.exchangeRate?.toLocaleString() || "0"}  
+                        1 USD ₦ {breakdown.exchangeRate?.toLocaleString() || "0"}
                       </p>
                     )}
                     <FormMessage />
@@ -494,13 +513,12 @@ const providerOptions = React.useMemo(() => {
                           value={field.value}
                         />
                       </FormControl>
-
                       <FormMessage />
                     </FormItem>
                   )}
                 />
                 <SubmitButton
-                  loading={false}
+                  loading={buyMutation.isPending}
                   loadingText={"Processing..."}
                   text="Confirm"
                 />
@@ -523,7 +541,7 @@ const providerOptions = React.useMemo(() => {
               receipt_type="giftcard"
             />
           )}
-        </Form>{" "}
+        </Form>
         <GiftcardTransactionSummary
           transaction_type="buy"
           form={form}

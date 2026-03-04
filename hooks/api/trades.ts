@@ -91,15 +91,16 @@ export const useMarkCryptoAsTransferred = () =>
   });
 
 // --- GIFTCARD HOOKS ---
-export const useGetGiftcardCategories = (type?: "sell" | "buy", countryId?: string) => {
+export const useGetGiftcardCategories = (type?: "sell" | "buy") => {
   const params = new URLSearchParams();
   if (type) params.append("type", type);
-  if (countryId) params.append("countryId", countryId);
 
-  return useQuery<{message: string; data: GiftcardCategory[]}>({
-    queryKey: ["giftcard-categories", type, countryId],
-    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getCategories}?${params.toString()}`),
-    enabled: !!countryId, // Only fetch when countryId is available 
+  return useQuery<{ message: string; data: GiftcardCategory[] }>({
+    queryKey: ["giftcard-categories", type],
+    queryFn: () =>
+      apiUtils.get(
+        `${API_ENDPOINTS.trades.giftcard.getCategories}?${params.toString()}`
+      ),
   });
 };
 
@@ -143,10 +144,17 @@ export const useGetHottestGiftcards = () =>
     queryFn: () => apiUtils.get(API_ENDPOINTS.trades.giftcard.getHottest),
   });
 
-export const useGetGiftcardCountries = (type?: "sell" | "buy") => {
-  const queryString = type ? `?type=${type}` : "";
+
+  export const useGetGiftcardCountries = (
+  type?: "sell" | "buy",
+  categoryId?: string
+) => {
+  const params = new URLSearchParams();
+  if (type) params.append("type", type);
+  if (categoryId) params.append("categoryId", categoryId);
+
   return useQuery<{
-   success: boolean;
+    success: boolean;
     message: string;
     data: Array<{
       giftCardCount: number;
@@ -159,10 +167,14 @@ export const useGetGiftcardCountries = (type?: "sell" | "buy") => {
       currency: string;
       currency_name: string;
       currency_symbol: string;
-  }>;
+    }>;
   }>({
-    queryKey: ["giftcard-countries", type],
-    queryFn: () => apiUtils.get(`${API_ENDPOINTS.trades.giftcard.getCountries}${queryString}`),
+    queryKey: ["giftcard-countries", type, categoryId],
+    queryFn: () =>
+      apiUtils.get(
+        `${API_ENDPOINTS.trades.giftcard.getCountries}?${params.toString()}`
+      ),
+    enabled: !!categoryId, 
   });
 };
 
