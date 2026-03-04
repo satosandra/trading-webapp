@@ -139,6 +139,7 @@ export const API_ENDPOINTS = {
       getRates: "/giftcard/rates",
       getGiftcards: "/giftcards",
       getCountries: "/giftcards/countries",
+      getCategoryCountries: "/giftcards/categories/:categoryId/countries",
       getHottest: "/giftcard/hottest",
       breakdown: "/giftcards/breakdown",
       trade: "/giftcards/sell",

@@ -196,6 +196,31 @@ export const useGiftcardTrade = () =>
       apiUtils.post(API_ENDPOINTS.trades.giftcard.trade, payload),
   });
 
+  // For buy giftcard only — fetches countries for a specific category/provider
+export const useGetGiftcardCategoryCountries = (categoryId?: string) => {
+  return useQuery<{
+    success: boolean;
+    message: string;
+    data: Array<{
+      _id: string;
+      name: string;
+      iso2: string;
+      iso3: string;
+      flag: string;
+    }>;
+  }>({
+    queryKey: ["giftcard-category-countries", categoryId],
+    queryFn: () =>
+      apiUtils.get(
+        API_ENDPOINTS.trades.giftcard.getCategoryCountries.replace(
+          ":categoryId",
+          categoryId!
+        )
+      ),
+    enabled: !!categoryId,
+  });
+};
+
   // --- GET GIFT CARD RATES ---
   export const useGetGiftcardRatesByType = (params?: { page?: number; limit?: number; type?: "buy" | "sell" }) => {
      const queryString = params

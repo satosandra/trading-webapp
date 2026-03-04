@@ -35,6 +35,7 @@ import {
   useGetGiftcardCategories,
   useGetGiftcardsByType,
   useGiftcardBreakdown,
+  useGetGiftcardCategoryCountries,
 } from "@/hooks/api/trades";
 
 export default function Page() {
@@ -78,11 +79,18 @@ export default function Page() {
   const [loadingBreakdown, setLoadingBreakdown] = useState(false);
   const [giftcardData, setGiftcardData] = useState<any>(null);
 
-  const { data: categoriesData, isPending: loadingCategories } = useGetGiftcardCategories("buy");
+  const { data: categoriesData, isPending: loadingCategories } =
+    useGetGiftcardCategories("buy");
+
+  // Fetch countries for selected provider via dedicated endpoint
+  // GET /giftcards/categories/:categoryId/countries
+  const { data: categoryCountriesData, isPending: loadingCountries } =
+    useGetGiftcardCategoryCountries(selectedProviderId);
+
   const breakdownMutation = useGiftcardBreakdown();
   const buyMutation = useBuyGiftcard();
 
-  // Derive provider/category options from categories response
+  // Provider options from categories response
   const providerOptions = React.useMemo(() => {
     if (!categoriesData?.data) return [];
     return categoriesData.data.map((category) => ({
@@ -92,20 +100,16 @@ export default function Page() {
     }));
   }, [categoriesData]);
 
-  // Derive country options from the selected provider's embedded countries
+  // Country options from dedicated /giftcards/categories/:categoryId/countries endpoint
   const countryOptions = React.useMemo(() => {
-    if (!categoriesData?.data || !selectedProviderId) return [];
-    const selectedCategory = categoriesData.data.find(
-      (c) => c._id === selectedProviderId
-    );
-    if (!selectedCategory) return [];
-    return selectedCategory.countries.map((country) => ({
+    if (!categoryCountriesData?.data) return [];
+    return categoryCountriesData.data.map((country) => ({
       id: country._id,
       name: country.name,
       flag: country.flag,
       iso2: country.iso2,
     }));
-  }, [categoriesData, selectedProviderId]);
+  }, [categoryCountriesData]);
 
   const { data: giftcardsData, isPending: loadingGiftcards } =
     useGetGiftcardsByType("buy", selectedCountryId, selectedProviderId);
@@ -193,7 +197,7 @@ export default function Page() {
                 </p>
               </div>
 
-              {/* STEP 1: Choose Provider first */}
+              {/* STEP 1: Choose Provider */}
               <FormField
                 control={form.control}
                 name="provider"
@@ -257,7 +261,7 @@ export default function Page() {
                 )}
               />
 
-              {/* STEP 2: Choose Country (filtered from selected provider's countries) */}
+              {/* STEP 2: Choose Country - fetched from /giftcards/categories/:categoryId/countries */}
               <FormField
                 control={form.control}
                 name="country"
@@ -287,6 +291,8 @@ export default function Page() {
                             placeholder={
                               !selectedProviderId
                                 ? "Select provider first"
+                                : loadingCountries
+                                ? "Loading..."
                                 : "Select country"
                             }
                           />
@@ -338,29 +344,6 @@ export default function Page() {
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="amount"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="amount"
-                    >
-                      Amount (USD)
-                    </FormLabel>
-                    <FormControl>
-                      <TextInput
-                        id="amount"
-                        type="number"
-                        placeholder="Enter amount"
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
               {/* STEP 3: Category (filtered by country + provider) */}
               <FormField
@@ -407,7 +390,8 @@ export default function Page() {
                         />
                       </div>
                     </FormControl>
-                    {field.value?.id && giftcardsData?.data &&
+                    {/* {field.value?.id &&
+                      giftcardsData?.data &&
                       (() => {
                         const selectedCard = giftcardsData.data.find(
                           (c) => c._id === field.value.id
@@ -430,7 +414,31 @@ export default function Page() {
                             {selectedCard?.priceList?.join(", $") || "N/A"}
                           </p>
                         );
-                      })()}
+                      })()} */}
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+               <FormField
+                control={form.control}
+                name="amount"
+                render={({ field }) => (
+                  <FormItem className="-space-y-1 w-full">
+                    <FormLabel
+                      className="text-content dark:text-white/80 text-sm"
+                      htmlFor="amount"
+                    >
+                      Amount (USD)
+                    </FormLabel>
+                    <FormControl>
+                      <TextInput
+                        id="amount"
+                        type="number"
+                        placeholder="Enter amount"
+                        {...field}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
