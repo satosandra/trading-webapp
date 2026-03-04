@@ -33,9 +33,9 @@ export default function LandingFooter() {
             <Logo />
           </div>
 
-          <ul className='grid grid-cols-2 lg:flex lg:flex-row lg:items-center gap-6 lg:gap-10 w-full lg:w-auto'>
+          <ul className='grid grid-cols-2 lg:flex lg:flex-row lg:items-center gap-6 lg:gap-10 w-full lg:w-auto list-none'>
             {footerLinks?.map((item, index) => (
-              <li key={index}>
+              <li className='list-none' key={index}>
                 <Link href={item.path} className='text-[14px] font-normal text-[#42484D] transition-colors'>
                   {item.title}
                 </Link>

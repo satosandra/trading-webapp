@@ -40,7 +40,7 @@ const LandingNavbar = ({ isLoggedIn }: { isLoggedIn?: boolean }) => {
 					{/* Desktop Navigation */}
 					<ul className='hidden lg:flex items-center gap-x-5'>
 						{navlinks.map((link) => (
-							<li key={link.path}>
+							<li className='list-none' key={link.path}>
 								<Link
 									href={link.path}
 									className={cn('text-[14px] text-[#284473]', {
