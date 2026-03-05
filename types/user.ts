@@ -13,6 +13,7 @@ export interface User {
   country?: string | null;
   refCode?: string;
   state?: string  | null;
+  hasPin?: boolean;
   status: string;
   emailVerifiedAt?: string;
   phoneVerifiedAt?: string;
@@ -33,6 +34,7 @@ export interface AuthUser {
   authType: string;
   createdAt: string;
   updatedAt: string;
+  hasPin?: boolean;
    twofactorEnabled?: boolean; 
   avatar?: string;
 }

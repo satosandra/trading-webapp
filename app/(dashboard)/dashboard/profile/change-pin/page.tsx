@@ -16,11 +16,14 @@ import { changePINSchema } from "@/schemas/auth";
 import SubmitButton from "@/components/forms/submit-button";
 import OTPInput from "@/components/forms/otp-input";
 import { useChangePin } from "@/hooks/api/auth";
+import { useAuthStore } from "@/context/auth";
 import { popup } from "@/hooks/custom-toast";
 import Link from "next/link";
 
 export default function Page() {
   const { isPending: changing, mutateAsync: changePIN } = useChangePin();
+
+  const { user } = useAuthStore();
 
   const form = useForm<z.infer<typeof changePINSchema>>({
     resolver: zodResolver(changePINSchema),
@@ -119,7 +122,8 @@ export default function Page() {
       </Form>
 
       <div className="text-content dark:text-foreground/70 space-y-2">
-        <p>
+        {!user?.hasPin && (
+          <p>
           Don't have a PIN yet?{" "}
           <Link
             href="/dashboard/profile/set-pin"
@@ -128,6 +132,7 @@ export default function Page() {
             Set PIN
           </Link>
         </p>
+        )}
         <p>
           Forgot PIN?{" "}
           <Link

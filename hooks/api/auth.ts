@@ -288,9 +288,17 @@ export const useChangePin = () =>
       apiUtils.put(API_ENDPOINTS.auth.pin.change,  payload),
   });
 
-export const useResetPin = () =>
-  useMutation<PinResponse, unknown, { token: string; new_pin: string }>({
-    mutationFn: (payload) =>
+
+export const useResetPin = () => 
+  useMutation<PinResponse, unknown, { newPin: string; otp: string }>({
+    mutationFn: (payload) => 
       apiUtils.post(API_ENDPOINTS.auth.pin.reset, payload),
-  });
+});
+
+export const useResendPinOtp = () => 
+   useMutation({
+    mutationFn: () => apiUtils.post(API_ENDPOINTS.auth.pin.resendOtp)
+   })
+ 
+
 
