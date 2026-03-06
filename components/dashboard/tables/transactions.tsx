@@ -81,7 +81,7 @@ export default function TransactionTable({
             {tableType === "crypto" && <TableHead>Asset Name</TableHead>}
 
             {/* Col 2 - Type */}
-            <TableHead>Type</TableHead>
+            <TableHead>Transaction Type</TableHead>
 
             {/* Col 3 - Transaction ID (crypto only) */}
             {tableType === "crypto" && (
@@ -152,7 +152,10 @@ export default function TransactionTable({
               {/* Col 2 - Type */}
               <TableCell>
                 <p className="text-sm capitalize">
-                  {transaction.type.replace(/_/g, " ")}
+                 {transaction.type
+                   .replace(/_/g, " ")
+                   .toLowerCase()
+                   .replace(/\b\w/g, (c) => c.toUpperCase())}
                 </p>
               </TableCell>
 
@@ -224,10 +227,7 @@ export default function TransactionTable({
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onRowClick?.(transaction.reference);
-                  }}
+                  onClick={() =>  onRowClick?.(transaction.reference)}
                   className="rounded-full text-xs h-[30px] px-3"
                 >
                   View

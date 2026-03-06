@@ -18,6 +18,7 @@ export default function CryptoTransactionDetailPage({
   const router = useRouter();
   const [copied, setCopied] = useState(false);
   const { reference } = use(params);
+  const [zoomedImage, setZoomedImage] = useState<string | null>(null);
   const { data, isPending: loading } = useCryptoTransactionDetails(reference);
 
   const handleCopy = () => {
@@ -126,16 +127,30 @@ export default function CryptoTransactionDetailPage({
 
       {/* Proof Image */}
       {transaction.proof && transaction.proof !== "" && (
-        <div className="space-y-2">
-            <p className="text-sm font-medium">Proof of Transaction</p>
-            <img 
-             src={transaction.proof}
-             alt="Transaction Proof"
-             className="w-full max-w-md rounded-lg border"
-            />
+        <div className='space-y-2'>
+          <p className='text-sm font-medium'>Proof of Transaction</p>
+          <img 
+            src={transaction.proof}
+            alt="Transaction Proof"
+            className='rounded-lg w-full h-[150px] object-cover cursor-pointer hover:opacity-90 transition-opacity'
+            onClick={() => setZoomedImage(transaction.proof)}
+          />
         </div>
       )}
      </div>
+
+     {zoomedImage && (
+        <div
+          className='fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4'
+          onClick={() => setZoomedImage(null)}
+        >
+         <img 
+           src={zoomedImage}
+           alt="Zoomed proof"
+           className='max-w-full max-h-[90vh] object-contain rounded-lg'
+         />
+        </div>
+     )}
    </div>
   );
 }

@@ -8,9 +8,13 @@ import { popup } from "@/hooks/custom-toast";
 import { useAuthStore } from "@/context/auth";
 import { IoMdCheckmark } from "react-icons/io";
 
+
+
 export default function UserReferralCode() {
   const { user } = useAuthStore();
   const [copied, setCopied] = useState(false);
+
+  const referralLink = `https://staging-site.ksbtech.com.ng/auth/signup?ref=${user?.refCode}`;
 
   const handleCopy = async () => {
      if (!user?.refCode) {
@@ -29,6 +33,12 @@ export default function UserReferralCode() {
       popup.error("Failed to copy referral code");
      }
   };
+
+  const handleCopyLink = async () => {
+  await navigator.clipboard.writeText(referralLink);
+  popup.success("Referral link copied!");
+};
+
 
    return (
     <div className="w-full min-h-[130px] bg-primary dark:bg-foreground space-y-2 md:space-y-3 rounded p-4">
@@ -60,6 +70,11 @@ export default function UserReferralCode() {
          )}
         </Button>
       </div>
+       <div className="flex justify-end">
+         <button onClick={handleCopyLink} className="text-white/70 text-xs underline mt-1">
+          Copy referral link
+        </button>
+       </div>
     </div>
   );
 }

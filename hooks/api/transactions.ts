@@ -109,3 +109,13 @@ export const useYearlyVolume = () =>
      queryFn: () => apiUtils.get(API_ENDPOINTS.transactions.yearlyVolume),
      staleTime: 10 * 60 * 1000, // 10 minutes 
 });
+
+export const useGetTransactionDetails = (reference: string) => 
+   useQuery<TransactionDetailResponse>({
+     queryKey: ["transaction-detail", reference],
+     queryFn: () => 
+        apiUtils.getWithParams(API_ENDPOINTS.transactions.getDetails, {
+          reference: String(reference),
+        }),
+        enabled: !!reference,
+   });

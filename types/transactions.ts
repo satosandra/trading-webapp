@@ -119,6 +119,9 @@ export interface GiftcardTransactionDetailRespsonse {
     reference: string;
     tradeType: "sell" | "buy";
     cardType: "physical" | "ecode" | "virtual";
+    direction: "DEBIT" | "CREDIT";       
+    totalDeduction: number;           
+     reviewNote?: string;  
     cards: string[];
     comment: string;
     bankAccountId: string;

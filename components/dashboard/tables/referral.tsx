@@ -45,30 +45,36 @@ export default function ReferralTable({
               <TableRow key={referral._id}>
               <TableCell className="min-w-[200px] md:w-auto">
                 <div className="flex items-center gap-2">
-                  <Image src="/rachel.png" height={50} width={50} alt="" />
-                  <div>
-                    <p className="text-sm text-foreground">
-                     {referral.referredId?.firstname ?? "Deleted User"} {referral.referredId?.lastname ?? ""}
-                   </p>
+                  <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden flex-shrink-0">
+                    {referral?.referredId?.avatar ? (
+                      <img src={referral.referredId.avatar} className="h-full w-full object-cover" alt="" />
+                    ): (
+                     <span className="text-xs font-bold text-primary">
+                       {referral.referredId?.firstname?.[0]?.toUpperCase()}
+                     </span>
+                    )}
                   </div>
+                  <p className="text-sm text-foreground">
+                  {referral.referredId?.username || referral.referredId?.firstname || "Deleted User"}
+                  </p>
                 </div>
               </TableCell>
               <TableCell>
                 <Badge 
                  variant="default" 
-                 className={
-                  referral.status === "paid"
-                  ? "bg-green-600"
-                  : "bg-yellow-600"
-                 }
+                 className={referral.referredId?.status === "active" ? "!bg-greed-600 text-white" : "!bg-yellow-600 text-white"}
                  >
                   {referral.referredId?.status ?? "N/A"}
                 </Badge>
               </TableCell>
               <TableCell>{referral.referredId?.email ?? "N/A"}</TableCell>
               <TableCell>
-                 {referral.referredId?.createdAt 
-                  ? new Date(referral.referredId.createdAt).toLocaleDateString()
+                 {referral.referredId?.createdAt
+                   ? new Date(referral.referredId.createdAt).toLocaleDateString("en-US", {
+                     month: "short", day: "2-digit", year: "numeric"
+                    }) + " - " + new Date(referral.referredId.createdAt).toLocaleTimeString("en-US", {
+                    hour: "2-digit", minute: "2-digit", hour12: true
+                  })
                  : "N/A"}
                </TableCell>
               <TableCell>

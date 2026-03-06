@@ -5,6 +5,7 @@ import WalletBalance from "@/components/dashboard/stats/wallet-balanace";
 import PaginationComponent from "@/components/dashboard/tables/pagination";
 import TransactionTable from "@/components/dashboard/tables/transactions";
 import LoadingComponent from "@/components/loader";
+import { useRouter } from "next/navigation";
 import { useGetLeaderboard } from "@/hooks/api/leaderboard";
 import { useGetWalletBalance, useGetWalletTransactions } from "@/hooks/api/wallet";
 import { useGetBanners } from "@/hooks/api/general";
@@ -15,6 +16,7 @@ import React from "react";
 import { FiArrowRightCircle } from "react-icons/fi";
 
 export default function Page() {
+  const router = useRouter();
   const { isPending: loading, data: wallet } = useGetWalletBalance();
   const { data: bannersData } = useGetBanners();
   const { isPending: loadingTransactions, data: transactionsData } = useGetWalletTransactions({ limit: 5 });
@@ -132,25 +134,6 @@ export default function Page() {
             </>
           )}
         </div>
-        {/* <div className="space-y-2">
-          <p className="text-content text-sm md:text-base dark:text-white/70">
-            Promos
-          </p>
-          <Image
-            width={300}
-            height={150}
-            alt="Promos"
-            src="/promo-1.jpg"
-            className="w-full h-[170px] object-center object-cover rounded"
-          />
-          <Image
-            width={300}
-            height={150}
-            alt="Promos"
-            src="/promo-2.jpg"
-            className="w-full h-[170px] object-center object-cover rounded"
-          />
-        </div> */}
       </div>
 
       {/* Table */}
@@ -172,7 +155,10 @@ export default function Page() {
           {loadingTransactions ? (
             <LoadingComponent />
           ) : (
-           <TransactionTable transactions={transactionsData?.data?.data || []} />
+           <TransactionTable 
+             transactions={transactionsData?.data?.data || []} 
+             onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
+             />
           )}
           {/* <PaginationComponent currentPage={} itemPerPage={} paginate={} totalItems={}/> */}
         </div>

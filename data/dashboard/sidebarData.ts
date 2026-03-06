@@ -13,24 +13,12 @@ export const sidebarMenu = [
     icon: FiHome,
   },
   {
-    id: 2,
-    text: "Referral",
-    link: "/dashboard/referrals",
-    icon: TbUsers,
-  },
-  {
-    id: 3,
-    text: "Leaderboard",
-    link: "/dashboard/leaderboard",
-    icon: RiClapperboardAiFill,
-  },
-  {
     id: 4,
     text: "Gift Cards",
     link: "/dashboard/giftcard",
     icon: MdOutlineCardGiftcard,
   },
-  {
+   {
    id: 5,
    text: "Crypto",
    link: "/dashboard/crypto",
@@ -41,5 +29,17 @@ export const sidebarMenu = [
    text: "Transactions",
    link: "/dashboard/transactions",
    icon: LuHistory
-  }
+  },
+   {
+    id: 3,
+    text: "Leaderboard",
+    link: "/dashboard/leaderboard",
+    icon: RiClapperboardAiFill,
+  },
+  {
+    id: 2,
+    text: "Referral",
+    link: "/dashboard/referrals",
+    icon: TbUsers,
+  },
 ];

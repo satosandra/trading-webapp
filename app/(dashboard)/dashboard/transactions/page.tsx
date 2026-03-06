@@ -5,11 +5,13 @@ import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
 import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
 import { useGetWalletTransactions } from "@/hooks/api/wallet";
 import React, { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
+  const router = useRouter();
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
@@ -37,8 +39,10 @@ export default function Page() {
         <LoadingComponent />
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
-            <TransactionTable transactions={transactions?.data?.data || []} />
-          {/* <TransactionTable transactions={transactions?.data!} /> */}
+            <TransactionTable 
+            transactions={transactions?.data?.data || []} 
+            onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
+            />
         </div>
       )}
 
