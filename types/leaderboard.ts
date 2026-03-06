@@ -6,6 +6,7 @@ export interface LeaderboardEntry {
     lastname: string;
     email: string;
     phone?: string;
+    username?: string;
   };
   totalAmount: number;
   transactionCount: number;

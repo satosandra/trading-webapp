@@ -41,7 +41,7 @@ export default function LeaderboardTable({
             <TableRow key={entry.user.id}>
               <TableCell>#{entry.rank}</TableCell>
               <TableCell>
-                {entry.user.firstname} {entry.user.lastname}
+               {entry.user.username}
               </TableCell>
               <TableCell>{entry.transactionCount}</TableCell>
               <TableCell>

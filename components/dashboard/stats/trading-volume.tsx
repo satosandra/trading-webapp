@@ -20,9 +20,9 @@ export default function TradingVolume({
       </p>
       <div className="flex gap-2 items-center my-1">
         <h2 className="text-primary font-bold text-lg md:text-xl lg:text-3xl tracking-tight">
-          {displayAmount
+          {displayAmount 
             ? currencyFormatter(tradeVolume ?? 0)
-            : "₦ *** **** ****"}{" "}
+            : "₦" + "*".repeat(String(Math.round(tradeVolume ?? 0)).length)}
         </h2>{" "}
         <button onClick={() => setDisplayAmount(!displayAmount)}>
           {displayAmount ? <FaRegEyeSlash /> : <FaRegEye />}

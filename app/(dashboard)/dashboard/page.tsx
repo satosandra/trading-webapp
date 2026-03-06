@@ -103,21 +103,6 @@ export default function Page() {
                 }}
                 className="w-full h-[170px] object-center object-cover rounded"
               />
-              // <Image 
-              //   key={banner._id}
-              //   width={300}
-              //   height={150}
-              //   alt="Promo"
-              //   src={banner.featuredImageUrl}
-              //   onError={(e) => {
-              //     // Fallback to placeholde on error 
-              //     const target = e.target as HTMLImageElement;
-              //     target.src = bannersData.data.indexOf(banner) === 0
-              //     ? "/promo-1.jpg"
-              //     : "/promo-2.jpg";
-              //   }}
-              //   className="w-full h-[170px] object-center object-cover rounded"
-              // />
             ))
           ): (
             <>
@@ -160,7 +145,6 @@ export default function Page() {
              onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
              />
           )}
-          {/* <PaginationComponent currentPage={} itemPerPage={} paginate={} totalItems={}/> */}
         </div>
       </div>
     </div>
