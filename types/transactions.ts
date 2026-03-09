@@ -45,7 +45,19 @@ export interface GiftcardTransactionItem {
   giftCardId: {
     _id: string;
     name: string;
-  };
+    logo?: string;
+    type?: string;
+    categoryId?: {
+      _id: string;
+      name: string;
+      icon: string;
+    },
+    countryId?: {
+      _id: string;
+      name: string;
+      flag: string;
+    };
+  } | null;
   userId: {
     _id: string;
     email: string;
@@ -75,6 +87,8 @@ export interface GiftcardTransactionItem {
   originalAmount: number;
   meta: {
     cardImages: string[];
+    giftCardName?: string;
+    giftCardCurrency?: string;
   };
   createdAt: string;
   updatedAt: string;

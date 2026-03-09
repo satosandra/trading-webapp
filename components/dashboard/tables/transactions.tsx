@@ -1,4 +1,3 @@
-// TransactionTable.jsx
 "use client";
 
 import React, { useState } from "react";
@@ -72,163 +71,212 @@ export default function TransactionTable({
     return { date, time };
   };
 
+  const isGiftcard = tableType === "giftcard" || showCardType;
+  const isCrypto = tableType === "crypto";
+
   return (
-    <div>
-      <Table className="rounded-md">
+    <div className="w-full overflow-x-auto">
+      <Table className="rounded-md table-fixed min-w-[700px]">
         <TableHeader>
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
-            {/* Col 1 - Asset Name */}
-            {tableType === "crypto" && <TableHead>Asset Name</TableHead>}
 
-            {/* Col 2 - Type */}
-            <TableHead>Transaction Type</TableHead>
+            {/* Giftcard: Logo + Name */}
+            {isGiftcard && <TableHead className="w-[160px]">Giftcard</TableHead>}
 
-            {/* Col 3 - Transaction ID (crypto only) */}
-            {tableType === "crypto" && (
-              <TableHead>Transaction ID</TableHead>
+            {/* Crypto: Asset Name */}
+            {isCrypto && <TableHead className="w-[120px]">Asset Name</TableHead>}
+
+            {/* Giftcard: Quantity */}
+            {isGiftcard && <TableHead className="w-[80px]">Qty</TableHead>}
+
+            {/* Giftcard: Giftcard Type (buy/sell) */}
+            {isGiftcard && <TableHead className="w-[110px]">Type</TableHead>}
+
+            {/* Default + Crypto: Transaction Type */}
+            {!isGiftcard && <TableHead className="w-[100px]">Transaction Type</TableHead>}
+
+            {!isGiftcard && !isCrypto && (
+              <TableHead className="w-[150px]">Transaction ID</TableHead>
             )}
 
-            {/* Col 4 - Amount NGN */}
-            <TableHead>Amount (₦)</TableHead>
+            {/* Crypto: Transaction ID */}
+            {isCrypto && <TableHead className="w-[120px]">Transaction ID</TableHead>}
 
-            {/* Col 5 - Amount USD (crypto only) */}
-            {tableType === "crypto" && (
-              <TableHead>Amount ($)</TableHead>
-            )}
+            {/* All: Amount NGN */}
+            <TableHead className="w-[110px]">Amount (₦)</TableHead>
 
-            {/* Col 6 - Card Type (giftcard only) */}
-            {showCardType && (
-              <TableHead>Card Type</TableHead>
-            )}
+            {/* Crypto: Amount USD */}
+            {isCrypto && <TableHead className="w-[80px]">Amount ($)</TableHead>}
 
-            {/* Col 7 - Date & Time */}
-            <TableHead>Date & Time</TableHead>
+            {/* All: Date & Time */}
+            <TableHead className="w-[100px]">Date & Time</TableHead>
 
-            {/* Col 8 - Status */}
-            <TableHead>Status</TableHead>
+            {/* All: Status */}
+            <TableHead className="w-[80px]">Status</TableHead>
 
-            {/* Col 9 - Action */}
-            <TableHead>Action</TableHead>
+            {/* All: Action */}
+            <TableHead className="w-[60px]">Action</TableHead>
           </TableRow>
         </TableHeader>
 
         <TableBody>
           {transactions.map((transaction) => (
-            <TableRow
-              key={transaction.id}
-              className="cursor-pointer hover:bg-muted/50"
-            >
-              {/* Col 1 - Asset Name + Icon */}
-             {tableType === "crypto" && (
-               <TableCell>
-                <div className="flex items-center gap-2">
-                  {transaction.iconUrl ? (
-                    <Image
-                      src={transaction.iconUrl}
-                      height={32}
-                      width={32}
-                      alt="Asset Logo"
-                      className="rounded-full"
-                    />
-                  ) : (
-                    <div className={cn(
-                      "h-8 w-8 rounded-full flex items-center justify-center flex-shrink-0",
-                      transaction.direction === "CREDIT"
-                        ? "bg-green-100"
-                        : "bg-red-100"
-                    )}>
-                      <span className="text-base">
-                        {transaction.direction === "CREDIT" ? "↓" : "↑"}
-                      </span>
-                    </div>
-                  )}
-                  <p className="text-sm font-medium text-foreground capitalize">
-                    {transaction.provider}
+            <TableRow key={transaction.id} className="hover:bg-muted/50">
+
+              {/* Giftcard: Logo + Name cell */}
+              {isGiftcard && (
+                <TableCell className="py-2">
+                  <div className="flex items-center gap-2">
+                    {transaction.iconUrl ? (
+                      <img
+                        src={transaction.iconUrl}
+                        className="h-6 w-6 rounded-full object-cover flex-shrink-0"
+                        alt=""
+                      />
+                    ) : (
+                      <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                        <span className="text-xs">🎁</span>
+                      </div>
+                    )}
+                    <p className="text-xs font-medium capitalize truncate">
+                      {transaction.provider}
+                    </p>
+                  </div>
+                </TableCell>
+              )}
+
+              {/* Crypto: Asset Name + Icon cell */}
+              {isCrypto && (
+                <TableCell className="py-2">
+                  <div className="flex items-center gap-2">
+                    {transaction.iconUrl ? (
+                      <Image
+                        src={transaction.iconUrl}
+                        height={28}
+                        width={28}
+                        alt="Asset Logo"
+                        className="rounded-full flex-shrink-0"
+                      />
+                    ) : (
+                      <div className={cn(
+                        "h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0",
+                        transaction.direction === "CREDIT" ? "bg-green-100" : "bg-red-100"
+                      )}>
+                        <span className="text-sm">
+                          {transaction.direction === "CREDIT" ? "↓" : "↑"}
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-xs font-medium text-foreground capitalize truncate">
+                      {transaction.provider}
+                    </p>
+                  </div>
+                </TableCell>
+              )}
+
+              {/* Giftcard: Quantity cell */}
+              {isGiftcard && (
+                <TableCell className="py-2 text-xs">
+                  {transaction.description || "1"}
+                </TableCell>
+              )}
+
+              {/* Giftcard: Type cell (buy/sell) */}
+              {isGiftcard && (
+                <TableCell className="py-2">
+                  <p className="text-xs capitalize">
+                   {transaction.purpose || transaction.type}
                   </p>
-                </div>
-              </TableCell>
-             )}
+                </TableCell>
+              )}
 
-              {/* Col 2 - Type */}
-              <TableCell>
-                <p className="text-sm capitalize">
-                 {transaction.type
-                   .replace(/_/g, " ")
-                   .toLowerCase()
-                   .replace(/\b\w/g, (c) => c.toUpperCase())}
-                </p>
-              </TableCell>
+              {/* Default + Crypto: Transaction Type cell */}
+              {!isGiftcard && (
+                <TableCell className="py-2">
+                  <p className="text-xs capitalize">
+                    {transaction.type
+                      .replace(/_/g, " ")
+                      .toLowerCase()
+                      .replace(/\b\w/g, (c) => c.toUpperCase())}
+                  </p>
+                </TableCell>
+              )}
 
-              {/* Col 3 - Transaction ID with copy (crypto only) */}
-              {tableType === "crypto" && (
-                <TableCell>
+              {!isGiftcard && !isCrypto && (
+                <TableCell className="py-2">
                   <div className="flex items-center gap-1">
                     <p className="text-xs text-foreground truncate max-w-[100px]">
                       {transaction.reference}
                     </p>
                     <button onClick={(e) => handleCopy(e, transaction.reference)}>
+                       {copiedId === transaction.reference ? (
+                        <IoCheckmarkOutline className="text-green-500 text-xs" />
+                       ): (
+                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-xs" />
+                       )}
+                    </button>
+                  </div>
+                </TableCell>
+              )}
+
+              {/* Crypto: Transaction ID with copy */}
+              {isCrypto && (
+                <TableCell className="py-2">
+                  <div className="flex items-center gap-1">
+                    <p className="text-xs text-foreground truncate max-w-[80px]">
+                      {transaction.reference}
+                    </p>
+                    <button onClick={(e) => handleCopy(e, transaction.reference)}>
                       {copiedId === transaction.reference ? (
-                        <IoCheckmarkOutline className="text-green-500 text-sm" />
+                        <IoCheckmarkOutline className="text-green-500 text-xs" />
                       ) : (
-                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-sm" />
+                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-xs" />
                       )}
                     </button>
                   </div>
                 </TableCell>
               )}
 
-              {/* Col 4 - Amount NGN */}
-              <TableCell className="font-semibold">
-                <span
-                  className={
-                    transaction.direction === "CREDIT"
-                      ? "text-green-600"
-                      : "text-red-600"
-                  }
-                >
+              {/* All: Amount NGN */}
+              <TableCell className="py-2 font-semibold">
+                <span className={transaction.direction === "CREDIT" ? "text-green-600 text-xs" : "text-red-600 text-xs"}>
                   {transaction.direction === "CREDIT" ? "+" : "-"}
                   {currencyFormatter(transaction.amount)}
                 </span>
               </TableCell>
 
-              {/* Col 5 - Amount USD (crypto only) */}
-              {tableType === "crypto" && (
-                <TableCell className="text-sm">
-                  {transaction.amountUSD 
+              {/* Crypto: Amount USD */}
+              {isCrypto && (
+                <TableCell className="py-2 text-xs">
+                  {transaction.amountUSD
                     ? `$${transaction.amountUSD.toLocaleString()}`
                     : "N/A"}
                 </TableCell>
               )}
 
-              {/* Col 6 - Card Type (giftcard only) */}
-              {showCardType && (
-                <TableCell>
-                  <p className="text-sm capitalize">
-                    {transaction.cardType || "N/A"}
-                  </p>
-                </TableCell>
-              )}
 
-              {/* Col 7 - Date & Time */}
-              <TableCell className="text-sm">
+              {/* All: Date & Time */}
+              <TableCell className="py-2 text-xs">
                 <p>{formatDate(transaction.createdAt).date}</p>
-                <p className="text-content dark:text-white/50 text-xs">{formatDate(transaction.createdAt).time}</p>
+                <p className="text-content dark:text-white/50 text-[10px]">
+                  {formatDate(transaction.createdAt).time}
+                </p>
               </TableCell>
 
-              {/* Col 8 - Status */}
-              <TableCell>
-                <Badge className={getStatusColor(transaction.status as any)}>
+              {/* All: Status */}
+              <TableCell className="py-2">
+                <Badge className={`${getStatusColor(transaction.status as any)} text-[10px] px-2 py-0.5`}>
                   {transaction.status}
                 </Badge>
               </TableCell>
 
-              {/* Col 9 - View Button */}
-              <TableCell>
+              {/* All: View Button */}
+              <TableCell className="py-2">
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() =>  onRowClick?.(transaction.reference)}
-                  className="rounded-full text-xs h-[30px] px-3"
+                  onClick={() => onRowClick?.(transaction.reference)}
+                  className="rounded-full text-xs h-[26px] px-2"
                 >
                   View
                 </Button>

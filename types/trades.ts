@@ -330,7 +330,7 @@ export interface GiftcardTradeRequest {
   cards: string[];
   pin: string;
   comment?: string;
-  bankAccountId: string;
+  bankAccountId?: string;
 }
 export interface GiftcardTradeResponse {
   message: string;

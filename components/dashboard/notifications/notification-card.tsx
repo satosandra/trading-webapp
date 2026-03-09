@@ -29,49 +29,54 @@ export default function NotificationCard({
   }
 
   return (
-    <div
-      className={cn(
-        !notification.read ? "bg-card dark:bg-foreground/10" : "",
-        "min-h-[140px] p-5 w-full flex gap-3 justify-between cursor-pointer hover:bg-card/50 dark:hover:bg-foreground/5 transition-colors"
-      )}
-      onClick={() => router.push(`/dashboard/notification/${notification._id}`)}
-    >
-    <div className="h-[36px] w-[36px] bg-background aspect-square flex justify-center items-center rounded-full">
-      <GoBell className="text-2xl" />
-    </div>
-    <div className="flex-1 space-y-3">
-     <div className="space-y-1">
-     <p className="text-content dark:text-foreground/70 text-xs self-start mt-1 whitespace-nowrap">
-      {new Date(notification.createdAt).toLocaleString()}
-     </p>
-    <h3 className="text-sm md:text-base font-semibold text-primary">
-      {notification.title}
-    </h3>
-    <p className="text-xs md:text-sm text-content dark:text-foreground/70 line-clamp-2 leading-relaxed">
-      {notification.message}
-    </p>
+   <div
+  className={cn(
+    !notification.read ? "bg-card dark:bg-foreground/10" : "",
+    "p-3 w-full flex gap-3 cursor-pointer hover:bg-card/50 dark:hover:bg-foreground/5 transition-colors relative"
+  )}
+  onClick={() => router.push(`/dashboard/notification/${notification._id}`)}
+>
+  {/* Unread dot */}
+  {!notification.read && (
+    <span className="absolute top-3 left-3 h-2 w-2 rounded-full bg-red-900" />
+  )}
+
+  <div className="h-[32px] w-[32px] bg-background aspect-square flex justify-center items-center rounded-full flex-shrink-0">
+    <GoBell className="text-lg" />
   </div>
-  <div className="flex gap-4 items-center">
-    {!notification.read && (
-      <Button 
-        className="px-0 text-[#FFA500]"
-        variant={"link"}
-        onClick={handleMarkAsRead}
-        disabled={markAsReadMutation.isPending}
+
+  <div className="flex-1 space-y-1 min-w-0">
+    <div className="flex items-start justify-between gap-2">
+      <h3 className="text-sm font-semibold text-primary leading-tight">{notification.title}</h3>
+      {/* Delete moved to top right */}
+      <button
+        onClick={handleDelete}
+        disabled={deleteMutation.isPending}
+        className="text-red-500 text-xs shrink-0 hover:underline"
       >
-        Mark as read
-      </Button>
-    )} 
-    <Button 
-      className="px-0 text-red-500" 
-      variant={"link"}
-      onClick={handleDelete}
-      disabled={deleteMutation.isPending}
-    >
-      Delete
-    </Button>
+        Delete
+      </button>
+    </div>
+    <p className="text-xs text-content dark:text-foreground/70 line-clamp-2">{notification.message}</p>
+    <div className="flex items-center justify-between">
+      <p className="text-[10px] text-content dark:text-foreground/70">
+        {new Date(notification.createdAt).toLocaleDateString("en-US", {
+          month: "short", day: "2-digit", year: "numeric"
+        })} - {new Date(notification.createdAt).toLocaleTimeString("en-US", {
+          hour: "2-digit", minute: "2-digit", hour12: true
+        })}
+      </p>
+      {!notification.read && (
+        <button
+          onClick={handleMarkAsRead}
+          disabled={markAsReadMutation.isPending}
+          className="text-[10px] text-[#FFA500] hover:underline"
+        >
+          Mark as read
+        </button>
+      )}
+    </div>
   </div>
-   </div>
-  </div>
+</div>
   );
 }

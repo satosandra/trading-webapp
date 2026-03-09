@@ -15,7 +15,24 @@ export default function Page() {
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
-  const { isPending: loading, data: transactions } = useGetWalletTransactions({ page, limit });
+  const [filterParams, setFilterParams] = useState<Record<string, any>>({});
+  const { isPending: loading, data: transactions } = useGetWalletTransactions({
+      page, 
+      limit,
+      ...filterParams
+    });
+
+   const handleFilter = (filters: any) => {
+    const params: Record<string, any> = {};
+    if (filters.status) params.status = filters.status;
+    if (filters.type) params.type = filters.type;
+    if (filters.startDate) params.startDate = filters.startDate;
+    if (filters.endDate) params.endDate = filters.endDate;
+    if (filters.startAmount) params.startAmount = filters.startAmount;
+    if (filters.endAmount) params.endAmount = filters.endAmount;
+    setFilterParams(params);
+    setPage(1); // reset to page 1 on filter 
+   }
 
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
@@ -46,7 +63,11 @@ export default function Page() {
         </div>
       )}
 
-      <FilterTable setShowFilter={setShowFilter} showFilter={showFilter} />
+      <FilterTable 
+        setShowFilter={setShowFilter} 
+        showFilter={showFilter} 
+        onFilter={handleFilter}
+      />
     </div>
   );
 }

@@ -24,12 +24,15 @@ import {
 } from "@/components/ui/select";
 import SelectDropdown from "@/components/forms/select-dropdown";
 import Image from "next/image";
+import { ChevronLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
 import GiftcardTransactionSummary from "@/components/dashboard/giftcard/summary";
 import { Button } from "@/components/ui/button";
 import { popup } from "@/hooks/custom-toast";
 import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
+import { cn } from "@/lib/utils";
 import {
   useBuyGiftcard,
   useGetGiftcardCategories,
@@ -39,7 +42,8 @@ import {
 } from "@/hooks/api/trades";
 
 export default function Page() {
-  const [step, setStep] = useState<
+  const router = useRouter();
+ const [step, setStep] = useState<
     | "details"
     | "transactionPIN"
     | "status"
@@ -49,23 +53,11 @@ export default function Page() {
   const form = useForm<z.infer<typeof buyGiftcardSchema>>({
     resolver: zodResolver(buyGiftcardSchema),
     defaultValues: {
-      category: {
-        id: "",
-        name: "",
-      },
-      country: {
-        flag: "",
-        id: "",
-        name: "",
-      },
-      provider: {
-        id: "",
-        name: "",
-        logo: "",
-      },
+      category: { id: "", name: "" },
+      country: { flag: "", id: "", name: "" },
+      provider: { id: "", name: "", logo: "" },
       amount: "",
       quantity: 1,
-      type: "physical",
       transactionPIN: "",
     },
     mode: "onChange",
@@ -82,46 +74,53 @@ export default function Page() {
   const { data: categoriesData, isPending: loadingCategories } =
     useGetGiftcardCategories("buy");
 
-  // Fetch countries for selected provider via dedicated endpoint
-  // GET /giftcards/categories/:categoryId/countries
   const { data: categoryCountriesData, isPending: loadingCountries } =
     useGetGiftcardCategoryCountries(selectedProviderId);
 
   const breakdownMutation = useGiftcardBreakdown();
   const buyMutation = useBuyGiftcard();
 
-  // Provider options from categories response
   const providerOptions = React.useMemo(() => {
     if (!categoriesData?.data) return [];
-    return categoriesData.data.map((category) => ({
+    return categoriesData.data.map((category: any) => ({
       id: category._id,
       name: category.name,
       logo: category.icon,
     }));
   }, [categoriesData]);
 
-  // Country options from dedicated /giftcards/categories/:categoryId/countries endpoint
   const countryOptions = React.useMemo(() => {
     if (!categoryCountriesData?.data) return [];
-    return categoryCountriesData.data.map((country) => ({
+    return categoryCountriesData.data.map((country: any) => ({
       id: country._id,
       name: country.name,
       flag: country.flag,
-      iso2: country.iso2,
+      iso2: country.iso2 || "",
+      currency: country.currency || "USD",
     }));
   }, [categoryCountriesData]);
 
   const { data: giftcardsData, isPending: loadingGiftcards } =
     useGetGiftcardsByType("buy", selectedCountryId, selectedProviderId);
 
+  // Derived state
+  const selectedCard = giftcardsData?.data?.find(
+    (c: any) => c._id === form.watch("category")?.id
+  );
+  const currencyCode =
+    countryOptions.find((c) => c.id === form.watch("country")?.id)?.currency ||
+    "USD";
+  const priceList: number[] = selectedCard?.priceList || [];
+  const hasFixedPrices = priceList.length > 0;
+  const minPrice = hasFixedPrices ? Math.min(...priceList) : null;
+  const maxPrice = hasFixedPrices ? Math.max(...priceList) : null;
+
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
-
     if (!breakdown) {
       popup.error("Please get the rate first by clicking 'Get Rate' button");
       return;
     }
-
     setShowSummary(true);
   };
 
@@ -130,35 +129,39 @@ export default function Page() {
     setStep("transactionPIN");
   };
 
-  const fetchBreakdown = async () => {
-    const quantity = form.watch("quantity");
-    const amount = form.watch("amount");
-    const categoryId = form.watch("category")?.id;
+const fetchBreakdown = async () => {
+  const quantity = form.watch("quantity");
+  const amount = form.watch("amount");
+  const providerId = form.watch("provider")?.id;
+  const countryId = form.watch("country")?.id;
 
-    if (!quantity || !amount || !categoryId) return;
+  // Get the first (or selected) giftcard for this provider+country
+  const giftcard = giftcardsData?.data?.[0];
+  if (!quantity || !amount || !providerId || !countryId || !giftcard) return;
 
-    setLoadingBreakdown(true);
-    try {
-      const result = await breakdownMutation.mutateAsync({
-        giftCardId: categoryId,
-        quantity: quantity.toString(),
-        amount: parseFloat(amount),
-        tradeType: "buy",
-      });
-      setBreakdown(result.data);
-      form.setValue("breakdown", result.data);
-    } catch (error) {
-      console.error("Breakdown Error:", error);
-    } finally {
-      setLoadingBreakdown(false);
-    }
-  };
+  setLoadingBreakdown(true);
+  try {
+    const result = await breakdownMutation.mutateAsync({
+      giftCardId: giftcard._id,   
+      quantity: quantity.toString(),
+      amount: parseFloat(amount),
+      tradeType: "buy",
+    });
+    console.log("Breakdown result:", result);
+    console.log("Breakdown data:", result.data)
+    setBreakdown(result.data);
+    form.setValue("breakdown", result.data);
+    form.setValue("category", { id: giftcard._id, name: giftcard.name });
+  } catch (error) {
+    console.error("Breakdown Error:", error);
+  } finally {
+    setLoadingBreakdown(false);
+  }
+};
 
   const handlePINSubmission = async (e?: React.FormEvent) => {
     e?.preventDefault();
-
     const formData = form.getValues();
-
     try {
       const result = await buyMutation.mutateAsync({
         giftCardId: formData.category.id,
@@ -166,8 +169,6 @@ export default function Page() {
         pin: formData.transactionPIN,
         amount: formData.amount,
       });
-
-      console.log("Buy Result:", result);
       setGiftcardData(result);
       setStep("status");
     } catch (error: any) {
@@ -188,6 +189,14 @@ export default function Page() {
               onSubmit={initiateTransaction}
               className="space-y-4 md:space-y-6 w-full"
             >
+              <button
+                type="button"
+                onClick={() => router.back()}
+                className="flex items-center gap-1 text-content dark:text-foreground/70 text-sm"
+              >
+                <ChevronLeft className="h-4 w-4" /> Go back
+              </button>
+
               <div>
                 <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
                   Buy giftcard
@@ -197,27 +206,23 @@ export default function Page() {
                 </p>
               </div>
 
-              {/* STEP 1: Choose Provider */}
+              {/* Giftcard Category or Product */}
               <FormField
                 control={form.control}
                 name="provider"
                 render={({ field }) => (
                   <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="provider"
-                    >
-                      Choose Provider
+                    <FormLabel className="text-content dark:text-white/80 text-sm">
+                      Giftcard Category or Product
                     </FormLabel>
                     <FormControl>
                       <Select
                         onValueChange={(value) => {
                           const selected = providerOptions.find(
-                            (provider) => provider.id === value
+                            (p) => p.id === value
                           );
                           if (!selected) return;
                           form.setValue("provider", selected);
-                          // Reset country and category when provider changes
                           form.setValue("country", { flag: "", id: "", name: "" });
                           form.setValue("category", { id: "", name: "" });
                         }}
@@ -225,32 +230,29 @@ export default function Page() {
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
                           <SelectValue
                             placeholder={
-                              loadingCategories ? "Loading..." : "Select Provider"
+                              loadingCategories ? "Loading..." : "Select category or product"
                             }
                           />
                         </SelectTrigger>
                         <SelectContent className="bg-form-input dark:bg-content">
                           {providerOptions?.map((provider, index) => (
-                            <SelectItem
-                              key={provider.id || index}
-                              value={provider.id}
-                            >
-                              {provider.logo ? (
-                                <Image
-                                  src={provider.logo}
-                                  alt={provider.name}
-                                  className="w-[40px] h-[40px] mr-2 inline-block"
-                                  height={40}
-                                  width={40}
-                                />
-                              ) : (
-                                <div className="w-[40px] h-[40px] mr-2 inline-block bg-gray-200 rounded flex items-center justify-center">
-                                  <span className="text-xs font-bold">
-                                    {provider.name.charAt(0)}
-                                  </span>
-                                </div>
-                              )}
-                              {provider.name}
+                            <SelectItem key={provider.id || index} value={provider.id}>
+                              <div className="flex items-center gap-2">
+                                {provider.logo ? (
+                                  <img
+                                    src={provider.logo}
+                                    alt={provider.name}
+                                    className="w-8 h-8 rounded-full object-contain bg-white flex-shrink-0"
+                                  />
+                                ) : (
+                                  <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center flex-shrink-0">
+                                    <span className="text-xs font-bold">
+                                      {provider.name.charAt(0)}
+                                    </span>
+                                  </div>
+                                )}
+                                <span>{provider.name}</span>
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -261,36 +263,33 @@ export default function Page() {
                 )}
               />
 
-              {/* STEP 2: Choose Country - fetched from /giftcards/categories/:categoryId/countries */}
+              {/* Giftcard Country */}
               <FormField
                 control={form.control}
                 name="country"
                 render={({ field }) => (
                   <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="country"
-                    >
-                      Choose Country
+                    <FormLabel className="text-content dark:text-white/80 text-sm">
+                      Giftcard Country
                     </FormLabel>
                     <FormControl>
                       <Select
                         disabled={!selectedProviderId}
                         onValueChange={(value) => {
                           const selected = countryOptions.find(
-                            (country) => country.id === value
+                            (c) => c.id === value
                           );
                           if (!selected) return;
                           form.setValue("country", selected);
-                          // Reset category when country changes
                           form.setValue("category", { id: "", name: "" });
+                          setBreakdown(null);
                         }}
                       >
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
                           <SelectValue
                             placeholder={
                               !selectedProviderId
-                                ? "Select provider first"
+                                ? "Select category first"
                                 : loadingCountries
                                 ? "Loading..."
                                 : "Select country"
@@ -300,12 +299,14 @@ export default function Page() {
                         <SelectContent className="bg-form-input dark:bg-content">
                           {countryOptions?.map((country, index) => (
                             <SelectItem key={country.id || index} value={country.id}>
-                              <img
-                                src={country.flag}
-                                alt={country.name}
-                                className="w-5 h-4 inline-block mr-2"
-                              />
-                              {country.name}
+                              <div className="flex items-center gap-2">
+                                <img
+                                  src={country.flag}
+                                  alt={country.name}
+                                  className="w-5 h-4 object-cover flex-shrink-0"
+                                />
+                                <span>{country.name}</span>
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -316,143 +317,80 @@ export default function Page() {
                 )}
               />
 
+              {/* Amount */}
               <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="type"
-                    >
-                      Type
-                    </FormLabel>
-                    <FormControl>
-                      <SelectDropdown
-                        id="type"
-                        data={[
-                          { id: 1, label: "Physical", value: "physical" },
-                          { id: 2, label: "E-code", value: "ecode" },
-                        ]}
-                        placeholder="Select type"
-                        value={field.value}
-                        onChange={field.onChange}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-
-              {/* STEP 3: Category (filtered by country + provider) */}
-              <FormField
-                control={form.control}
-                name="category"
-                render={({ field }) => (
-                  <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="category"
-                    >
-                      Category
-                    </FormLabel>
-                    <FormControl>
-                      <div className="space-y-2">
-                        <SelectDropdown
-                          id="category"
-                          data={
-                            giftcardsData?.data?.map((card) => ({
-                              id: card._id,
-                              label: card.name,
-                              value: card._id,
-                            })) || []
-                          }
-                          placeholder={
-                            !selectedCountryId
-                              ? "Select country first"
-                              : loadingGiftcards
-                              ? "Loading..."
-                              : "Select category"
-                          }
-                          value={field.value?.id}
-                          onChange={(value) => {
-                            const selected = giftcardsData?.data?.find(
-                              (card) => card._id === value
-                            );
-                            if (selected) {
-                              field.onChange({
-                                id: selected._id,
-                                name: selected.name,
-                              });
-                            }
-                          }}
-                        />
-                      </div>
-                    </FormControl>
-                    {/* {field.value?.id &&
-                      giftcardsData?.data &&
-                      (() => {
-                        const selectedCard = giftcardsData.data.find(
-                          (c) => c._id === field.value.id
-                        );
-                        if (
-                          selectedCard?.priceList &&
-                          selectedCard.priceList.length > 0
-                        ) {
-                          const minPrice = Math.min(...selectedCard.priceList);
-                          const maxPrice = Math.max(...selectedCard.priceList);
-                          return (
-                            <p className="text-xs text-foreground mt-1">
-                              MIN (${minPrice}) - MAX (${maxPrice})
-                            </p>
-                          );
-                        }
-                        return (
-                          <p className="text-xs text-foreground mt-1">
-                            Available amounts: $
-                            {selectedCard?.priceList?.join(", $") || "N/A"}
-                          </p>
-                        );
-                      })()} */}
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-               <FormField
                 control={form.control}
                 name="amount"
                 render={({ field }) => (
                   <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="amount"
-                    >
-                      Amount (USD)
+                    <FormLabel className="text-content dark:text-white/80 text-sm">
+                      Amount ({currencyCode})
                     </FormLabel>
                     <FormControl>
-                      <TextInput
-                        id="amount"
-                        type="number"
-                        placeholder="Enter amount"
-                        {...field}
-                      />
+                      <div className="w-full">
+                        {/* If fixed price list with 8 or fewer — show badges */}
+                        {hasFixedPrices && priceList.length <= 8 ? (
+                          <div className="flex flex-wrap gap-2 mt-1">
+                            {priceList.map((price) => (
+                              <button
+                                key={price}
+                                type="button"
+                                onClick={() =>
+                                  form.setValue("amount", price.toString())
+                                }
+                                className={cn(
+                                  "px-3 py-1 rounded-full text-xs border transition-colors",
+                                  form.watch("amount") === price.toString()
+                                    ? "bg-primary text-white border-primary"
+                                    : "border-foreground/20 text-content hover:border-primary"
+                                )}
+                              >
+                                {currencyCode} {price}
+                              </button>
+                            ))}
+                          </div>
+                        ) : hasFixedPrices ? (
+                          // More than 8 fixed prices — show as dropdown
+                          <SelectDropdown
+                            id="amount-select"
+                            data={priceList.map((p) => ({
+                              id: p,
+                              label: `${currencyCode} ${p}`,
+                              value: p.toString(),
+                            }))}
+                            placeholder="Select amount"
+                            value={form.watch("amount")}
+                            onChange={(val) => form.setValue("amount", val)}
+                          />
+                        ) : (
+                          // Free input
+                          <TextInput
+                            id="amount"
+                            type="number"
+                            placeholder="Enter amount"
+                            {...field}
+                          />
+                        )}
+                      </div>
                     </FormControl>
+                    {/* Range hint for free input */}
+                    {!hasFixedPrices && minPrice && maxPrice && (
+                      <p className="text-xs text-content dark:text-foreground/70 mt-1">
+                        Range: {currencyCode} {minPrice} – {currencyCode} {maxPrice}
+                      </p>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}
               />
 
+              {/* Quantity + Get Rate */}
               <FormField
                 control={form.control}
                 name="quantity"
                 render={({ field }) => (
                   <FormItem className="-space-y-1 w-full">
-                    <FormLabel
-                      className="text-content dark:text-white/80 text-sm"
-                      htmlFor="quantity"
-                    >
+                    <FormLabel className="text-content dark:text-white/80 text-sm">
                       Quantity
                     </FormLabel>
                     <FormControl>
@@ -469,7 +407,9 @@ export default function Page() {
                           disabled={
                             loadingBreakdown ||
                             !form.watch("amount") ||
-                            !form.watch("category")?.id
+                            !form.watch("provider")?.id || 
+                            !form.watch("country")?.id || 
+                            !giftcardsData?.data?.length
                           }
                           className="h-[45px] px-4"
                         >
@@ -478,8 +418,8 @@ export default function Page() {
                       </div>
                     </FormControl>
                     {breakdown && (
-                      <p className="text-xs text-foreground mt-1">
-                        1 USD ₦ {breakdown.exchangeRate?.toLocaleString() || "0"}
+                      <p className="text-xs text-content dark:text-foreground/70 mt-1">
+                        Rate: 1 {currencyCode} = ₦{breakdown.exchangeRate?.toLocaleString() || "0"}
                       </p>
                     )}
                     <FormMessage />
@@ -499,7 +439,7 @@ export default function Page() {
             <div className="space-y-4">
               <div>
                 <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
-                  Transaction PIN step
+                  Transaction PIN
                 </h1>
                 <p className="text-content dark:text-foreground/70 text-sm md:text-base md:text-center">
                   Enter your pin to confirm transaction
@@ -550,12 +490,14 @@ export default function Page() {
             />
           )}
         </Form>
+
         <GiftcardTransactionSummary
           transaction_type="buy"
           form={form}
           processTransaction={processTransaction}
           setShowSummary={setShowSummary}
           showSummary={showSummary}
+          currencyCode={currencyCode}
         />
       </div>
     </div>

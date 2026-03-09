@@ -21,7 +21,7 @@ export const buyGiftcardSchema = z.object({
     name: z.string(),
     id: z.string(),
   }),
-  type: z.enum(["physical", "ecode"]),
+ // type: z.enum(["physical", "ecode"]),
   category: z.object({
     name: z.string(),
     id: z.string(),

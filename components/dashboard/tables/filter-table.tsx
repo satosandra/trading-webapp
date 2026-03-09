@@ -2,10 +2,8 @@ import React, { useState } from "react";
 import {
   Sheet,
   SheetContent,
-  SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet";
 import { DatePicker } from "./date-picker";
 import { FaNairaSign } from "react-icons/fa6";
@@ -80,94 +78,36 @@ export default function FilterTable({
               <DatePicker date={endDate} onDateChangeAction={setEndDate} />
             </div>
 
-            {/* Status */}
-            {/* <div className="space-y-2">
-              <p className="text-content text-sm dark:text-white/70">Status</p>
-              <div className="flex items-center gap-3">
-                <Checkbox id="successful" />
-                <Label
-                  className="font-normal text-sm md:text-base"
-                  htmlFor="successful"
-                >
-                  Successful
-                </Label>
-              </div>
-              <div className="flex items-center gap-3">
-                <Checkbox id="pending" />
-                <Label
-                  className="font-normal text-sm md:text-base"
-                  htmlFor="pending"
-                >
-                  Pending
-                </Label>
-              </div>
-              <div className="flex items-center gap-3">
-                <Checkbox id="failed" />
-                <Label
-                  className="font-normal text-sm md:text-base"
-                  htmlFor="failed"
-                >
-                  Failed
-                </Label>
-              </div>
-              <div className="flex items-center gap-3">
-                <Checkbox id="reversed" />
-                <Label
-                  className="font-normal text-sm md:text-base"
-                  htmlFor="reversed"
-                >
-                  Reversed
-                </Label>
-              </div>
-            </div> */}
             <div className="space-y-2">
                <p className="text-content text-sm dark:text-white/70">Status</p>
-               {["pending", "approved", "rejected", "s.approved"].map((statusItem) => (
-                 <div key={statusItem} className="flex items-center gap-3">
-                   <Checkbox 
-                     id={statusItem}
-                     checked={status === statusItem}
-                     onCheckedChange={(checked) => {
-                       setStatus(checked ? statusItem : "");
-                     }}
-                   />
-                   <Label className="font-normal text-sm md:text-base" htmlFor={statusItem}>
-                     {statusItem.charAt(0).toUpperCase() + statusItem.slice(1)}
-                   </Label>
-                 </div>
+               {["success", "pending", "failed", "reversed"].map((statusItem) => (
+                <div key={statusItem} className="flex items-center gap-3">
+                  <Checkbox 
+                    id={`status-${statusItem}`}
+                    checked={status === statusItem}
+                    onCheckedChange={(checked) => setStatus(checked ? statusItem : "")}
+                  />
+                  <Label className="font-normal text-sm md:text-base" htmlFor={`status-${statusItem}`}>
+                    {statusItem.charAt(0).toUpperCase() + statusItem.slice(1)}
+                  </Label> 
+                </div>
                ))}
             </div>
 
-            {/* Services */}
-            {/* <div className="space-y-2">
-              <p className="text-content text-sm dark:text-white/70">Service</p>
-              {["Cryptocurrency", "Giftcard", "Funding", "Withdrawal"].map(
-                (service, index) => (
-                  <div
-                    key={index}
-                    className="bg-card dark:bg-foreground/10 h-[40px] md:h-[50px] p-2 flex justify-center items-center text-sm"
-                  >
-                    {service}
-                  </div>
-                )
-              )}
-            </div> */}
-           {filterType !== "crypto" && (
+           {!filterType  && (
              <div className="space-y-2">
               <p className="text-content text-sm dark:text-white/70">Transaction Type</p>
-              {["bank_transfer", "wallet_funded"].map((typeItem) => (
+              {["giftcard", "crypto", "deposit", "withdrawal"].map((typeItem) => (
                 <div key={typeItem} className="flex items-center gap-3">
                   <Checkbox
                     id={typeItem}
                     checked={type === typeItem}
-                    onCheckedChange={(checked) => {
-                      setType(checked ? typeItem : "");
-                    }}
+                    onCheckedChange={(checked) => setType(checked ? typeItem : "")} 
                   />
                   <Label className="font-normal text-sm md:text-base" htmlFor={typeItem}>
-                    {typeItem.replace(/_/g, " ").charAt(0).toUpperCase() + typeItem.replace(/_/g, " ").slice(1)}
+                    {typeItem.charAt(0).toUpperCase() + typeItem.slice(1)}
                   </Label>
-                </div>
+                 </div>
               ))}
             </div>
            )}
@@ -178,13 +118,16 @@ export default function FilterTable({
               {["sell", "buy"].map((typeItem) => (
                 <div key={typeItem} className="flex items-center gap-3">
                   <Checkbox
-                    id={typeItem}
+                    //id={typeItem}
+                    id={`trade-${typeItem}`}
                     checked={tradeType === typeItem}
                     onCheckedChange={(checked) => {
                       setTradeType(checked ? typeItem : "");
                     }}
                    />
-                   <Label className="font-normal text-sm md:text-base" htmlFor={typeItem}>
+                   <Label 
+                    htmlFor={`trade-${typeItem}`}
+                    className="font-normal text-sm md:text-base">
                      {typeItem.charAt(0).toUpperCase()  + typeItem.slice(1)}
                    </Label>
                 </div>
@@ -216,14 +159,12 @@ export default function FilterTable({
               <Button
                 onClick={() => {
                   onFilter?.({
+                    type: type || undefined,
                     tradeType: tradeType || undefined,
                     cardType: cardType || undefined,
                     status: status || undefined,
                     startDate: startDate ? `${startDate.getFullYear()}-${String(startDate.getMonth() +1).padStart(2, '0')}-${String(startDate.getDate()).padStart(2, '0')}` : undefined,
                     endDate: endDate ? `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, '0')}-${String(endDate.getDate()).padStart(2, '0')}` : undefined,
-                    //startDate: startDate?.toISOString().split('T')[0],
-                    //endDate: endDate ? new Date(endDate.setHours(23, 59, 59, 999)).toISOString().split('T')[0] : undefined,
-                  //  endDate: endDate?.toISOString().split('T')[0],
                     startAmount: minAmount || undefined,
                     endAmount: maxAmount || undefined,
                   });

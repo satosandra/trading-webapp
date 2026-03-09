@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useCryptoTransactions } from "@/hooks/api/transactions";
 import { FilterParams } from "@/types/transactionFilter.types";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
@@ -16,40 +16,36 @@ export default function Page() {
   const [filterParams, setFilterParams] = useState<FilterParams>({});
   const [showFilter, setShowFilter] = useState(false);
   const { tradeType: _filterTradeType, ...restFilterParams } = filterParams;
-  const { isPending: loadingBuy, data: buyTransactions } = useCryptoTransactions({ tradeType: "buy", ...restFilterParams });
-  const { isPending: loadingSell, data: sellTransactions } = useCryptoTransactions({ tradeType: "sell",  ...restFilterParams  });
-
-  const loading = loadingBuy || loadingSell;
+  const { isPending: loading, data: cryptoTransactions } = useCryptoTransactions({
+     ...filterParams
+  });
 
   // Mapping function 
-  const mappedTransactions = [
-    ...(buyTransactions?.data || []).map(tx => ({ ...tx, _tradeType: 'buy' })),
-    ...(sellTransactions?.data || []).map(tx => ({ ...tx, _tradeType: 'sell' })),
-  ]
-  .map((tx) => ({
-       id: `${tx._tradeType}-${tx._id}`,
-    reference: tx.reference,
-    amount: tx.fiatAmount,
-    amountUSD: tx.cryptoAmount || null,
-    iconUrl: tx.crypto?.icon || null,
-    direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT" as "CREDIT" | "DEBIT",
-    type: tx.tradeType,
-    status: (tx.status === "approved" || tx.status === "s.approved" ? "success" : tx.status) as "success" | "processing" | "failed" | "pending",
-    purpose: `${tx.tradeType} ${tx.meta.cryptoName}`,
-    provider: tx.meta?.cryptoName || "Unknown",
-    description: `${tx.tradeType.toUpperCase()} ${tx.cryptoAmount} ${tx.meta.cryptoCode}`,
-    balanceBefore: tx.balanceBefore,
-    balanceAfter: tx.balanceAfter,
-    createdAt: tx.createdAt,
-    updatedAt: tx.updatedAt,
-    metadata: tx.meta,
-  }))
-    .filter((tx) => 
+ const mappedTransactions = (cryptoTransactions?.data || [])
+   .map((tx: any) => ({
+     id: tx._id,
+     reference: tx.reference,
+     amount: tx.fiatAmount,
+     amountUSD: tx.cryptoAmount || null,
+     iconUrl: tx.crypto?.icon || null,
+     direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT" as "CREDIT" | "DEBIT",
+     type: tx.tradeType,
+     status: (tx.status === "approved" || tx.status === "s.approved" ? "success" : tx.status) as "success" | "processing" | "failed" | "pending",
+    purpose: `${tx.tradeType} ${tx.meta?.cryptoName}`,
+    provider: tx.meta?.cryptoName || "unknown",
+     description:   `${tx.tradeType?.toUpperCase()} ${tx.cryptoAmount} ${tx.meta?.cryptoCode}`,
+     balanceBefore: tx.balanceBefore,
+     balanceAfter: tx.balanceAfter,
+     createdAt: tx.createdAt,
+     updatedAt: tx.updatedAt,
+     metadata: tx.meta
+   }))
+    .filter((tx: any) => 
       !search || 
       tx.provider?.toLowerCase().includes(search.toLowerCase()) || 
       tx.reference?.toLowerCase().includes(search.toLowerCase())
-    )
-   .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      )
+      .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
    const handleRowClick = (reference: string) => {
     router.push(`/dashboard/crypto/${reference}`);
@@ -93,7 +89,7 @@ export default function Page() {
       {loading ? (
         <LoadingComponent />
       ) : (
-        <div className="w-full max-w-[92vw] overflow-x-auto">
+        <div className="w-full overflow-x-auto overflow-y-hidden">
           <TransactionTable 
              transactions={mappedTransactions} 
              onRowClick={handleRowClick}
