@@ -12,8 +12,11 @@ export default function NotificationList() {
   const totalPages = notifications?.pagination?.totalPages || 1;
 
   return (
-    <div className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full">
-        <div className="flex items-center justify-between">
+    <div 
+      //className="space-y-4 md:space-y-6 lg:space-y-8 w-full h-full"
+      className="w-full h-full flex flex-col gap-4"
+      >
+        <div className="flex items-center justify-between sticky top-0 bg-background z-10 py-1">
        <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
         Notifications ({notifications?.pagination?.total || 0})
        </h2>

@@ -50,7 +50,7 @@ export default function NotificationLayout({
     <div className="p-4 md:p-6 lg:p-8 min-h-0">
       <div className="flex flex-col md:grid w-full md:divide-x-2 divide-foreground/10 md:grid-cols-3 gap-4">
         <div className="w-full flex">
-          <div className="max-w-[400px] w-full space-y-2">
+          <div className="max-w-[400px] w-full space-y-2 md:h-[calc(100vh-160px)] md:overflow-y-auto md:pr-2">
             {isMobile && !showMenuMobile && (
               <button
                 onClick={toggleMenuMobile}
