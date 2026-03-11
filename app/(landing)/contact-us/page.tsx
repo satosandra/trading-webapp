@@ -28,7 +28,6 @@ const contactFormSchema = z.object({
 type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 export default function ContactUs() {
-  //  const submitContactForm = useSubmitContactForm();
     const form = useForm<ContactFormValues>({
         resolver: zodResolver(contactFormSchema),
         defaultValues: {
@@ -46,52 +45,51 @@ export default function ContactUs() {
     return (
         <main> 
             <section className="relative overflow-hidden py-4 md:py-8">
-              <div
-                 className='z-10 pt-5 md:pt-5 pb-8 md:pb-12'
-                 style={{
-                  background: 'linear-gradient(to bottom, #FFFFFF 0%, #FFFBED 100%)',
-                }}>
+              <div className="hero-gradient z-10 pt-5 md:pt-5 pb-8 md:pb-12">
 				  <div className="container mx-auto px-4 md:px-6">
                     <div className="max-w-7xl ml-8 md:ml-12 lg:ml-16">
                         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+
                             {/* Left Column - Contact Info */}
                             <div className="space-y-3">
                                 {/* Contact Us Label */}
                                 <div className="flex justify-center lg:justify-start">
-                                  <span className="text-[#FFB114] font-normal text-[12px] bg-white rounded-[20px] h-[28px] w-[97px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_2px_2px_0_#C4056140]">
+                                  <span className="text-[#FFB114] font-normal text-[12px] bg-white dark:bg-white/10 rounded-[20px] h-[28px] w-[97px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_2px_2px_0_#C4056140]">
                                     CONTACT US
                                    </span>
 								</div>
 
                                 {/* Heading */}
-                                <h1 className="text-4xl md:text-5xl lg:text-6xl text-center lg:text-left font-black text-[#142035] md:mb-4">
+                                <h1 className="text-4xl md:text-5xl lg:text-6xl text-center lg:text-left font-black text-[#142035] dark:text-white md:mb-4">
                                     Get In Touch
                                 </h1>
 
                                 {/* Description */}
-                                <p className="text-[#42484D] font-normal  text-[14px] md:text-[16px] text-center lg:text-left leading-relaxed">
+                                <p className="text-[#42484D] dark:text-white/70 font-normal text-[14px] md:text-[16px] text-center lg:text-left leading-relaxed">
                                     Have a question, need assistance, or just want to share feedback
                                 </p>
 
-								<div className="mt-8 border-b border-[#F0F0F0]"></div>
+								<div className="mt-8 border-b border-[#F0F0F0] dark:border-white/10"></div>
 
                                 {/* Contact Methods */}
-                                <div className="mt-5 divide-y divide-[#F0F0F0]">
+                                <div className="mt-5 divide-y divide-[#F0F0F0] dark:divide-white/10">
+
                                     {/* Give Us a Call */}
                                     <div className="flex gap-4 items-start py-8">
-                                        <div className="flex-shrink-0 w-[36px] h-[36px] rounded-full bg-white flex items-center justify-center shadow-[0_4px_10px_#A5A5A580]">
+                                        <div className="flex-shrink-0 w-[36px] h-[36px] rounded-full bg-white dark:bg-white/10 flex items-center justify-center shadow-[0_4px_10px_#A5A5A580]">
                                             <Image 
                                                 src={'/landing/phone-icon.svg'}
                                                 alt="Phone"
                                                 width={20}
                                                 height={20}
+                                                className="dark:invert dark:opacity-80"
                                             />
                                         </div>
                                         <div>
-                                            <h3 className="text-lg md:text-[20px] font-medium text-[#070A09] mb-2">
+                                            <h3 className="text-lg md:text-[20px] font-medium text-[#070A09] dark:text-white mb-2">
                                                 Give Us a Call
                                             </h3>
-                                            <p className="text-[#42484D] font-normal text-[14px] md:text-[16px] leading-relaxed">
+                                            <p className="text-[#42484D] dark:text-white/70 font-normal text-[14px] md:text-[16px] leading-relaxed">
                                                 Kindly make a phone call to us via{" "}
                                                 <span className="text-gradient-pink font-semibold">
                                                     +234 813- (197-7963){" "}
@@ -104,19 +102,20 @@ export default function ContactUs() {
 
                                     {/* Chat with us on Whatsapp */}
                                     <div className="flex gap-4 items-start py-8">
-                                        <div className="flex-shrink-0 w-[36px] h-[36px] rounded-full bg-white flex items-center justify-center shadow-[0_4px_10px_#A5A5A580]">
+                                        <div className="flex-shrink-0 w-[36px] h-[36px] rounded-full bg-white dark:bg-white/10 flex items-center justify-center shadow-[0_4px_10px_#A5A5A580]">
                                             <Image 
                                                 src={'/landing/whatapp-icon-touch.svg'}
                                                 alt="WhatsApp"
                                                 width={20}
                                                 height={20}
+                                                className="dark:invert dark:opacity-80"
                                             />
                                         </div>
                                         <div>
-                                            <h3 className="text-lg md:text-[20px] font-medium text-[#070A09] mb-2">
+                                            <h3 className="text-lg md:text-[20px] font-medium text-[#070A09] dark:text-white mb-2">
                                                 Chat with us on Whatsapp
                                             </h3>
-                                            <p className="text-[#42484D] font-normal text-[14px] md:text-[16px] leading-relaxed">
+                                            <p className="text-[#42484D] dark:text-white/70 font-normal text-[14px] md:text-[16px] leading-relaxed">
                                                 Kindly make a chat with us via{" "}
                                                 <span className="text-gradient-pink font-semibold">
                                                     +234 813- (197-7963)
@@ -126,22 +125,22 @@ export default function ContactUs() {
                                         </div>
                                     </div>
 
-						
                                     {/* Send us an Email */}
                                     <div className="flex gap-4 items-start py-8">
-                                        <div className="flex-shrink-0 w-[36px] h-[36px] rounded-full bg-white flex items-center justify-center shadow-[0_4px_10px_#A5A5A580]">
+                                        <div className="flex-shrink-0 w-[36px] h-[36px] rounded-full bg-white dark:bg-white/10 flex items-center justify-center shadow-[0_4px_10px_#A5A5A580]">
                                             <Image 
                                                 src={'/landing/email-icon-new.svg'}
                                                 alt="Email"
                                                 width={20}
                                                 height={20}
+                                                className="dark:invert dark:opacity-80"
                                             />
                                         </div>
                                         <div>
-                                            <h3 className="text-lg md:text-[20px] font-medium text-[#070A09] mb-2">
+                                            <h3 className="text-lg md:text-[20px] font-medium text-[#070A09] dark:text-white mb-2">
                                                 Send us an Email
                                             </h3>
-                                            <p className="text-[#42484D] font-normal text-[14px] md:text-[16px] leading-relaxed">
+                                            <p className="text-[#42484D] dark:text-white/70 font-normal text-[14px] md:text-[16px] leading-relaxed">
                                                 Kindly send us an email via{" "}
                                                 <span className="text-gradient-pink font-semibold">
                                                     support@KSBTech.com
@@ -157,12 +156,12 @@ export default function ContactUs() {
 
                             {/* Right Column - Form */}
                             <div className="w-full">
-                                <div className="bg-[#FCFEFF] rounded-[40px] p-8 md:p-10 shadow-[0_0_4px_0_rgba(0,0,0,0.25)] w-full max-w-[507px] mx-auto overflow-hidden">
-                                    <h2 className="text-[18px] md:text-[24px] font-bold text-[#142035] mb-8">
+                                <div className="bg-[#FCFEFF] dark:bg-white/5 dark:border dark:border-white/10 rounded-[40px] p-8 md:p-10 shadow-[0_0_4px_0_rgba(0,0,0,0.25)] w-full max-w-[507px] mx-auto overflow-hidden">
+                                    <h2 className="text-[18px] md:text-[24px] font-bold text-[#142035] dark:text-white mb-8">
                                         Submit a Request Form
                                     </h2>
 
-									<div className="border-t border-[#2844730F] -mx-6 md:-mx-10 mb-8"></div>
+									<div className="border-t border-[#2844730F] dark:border-white/10 -mx-6 md:-mx-10 mb-8"></div>
 
                                     <Form {...form}>
                                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -232,7 +231,7 @@ export default function ContactUs() {
                                                         <FormControl>
                                                             <Textarea
                                                                 placeholder=""
-                                                                className="min-h-[120px] resize-none rounded-[20px] border-[#E8E8E8] focus-visible:ring-[#122536]"
+                                                                className="min-h-[120px] resize-none rounded-[20px] border-[#E8E8E8] dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder:text-white/40 focus-visible:ring-[#122536]"
                                                                 {...field}
                                                             />
                                                         </FormControl>
@@ -242,11 +241,11 @@ export default function ContactUs() {
                                             />
 
                                             {/* Submit Button */}
-                                             <div className="flex justify-center">
-                                            <Button className="w-[330px] md:w-[447px] h-[56px] rounded-[123px]">
-                                                Submit 
-                                            </Button>
-                                             </div>
+                                            <div className="flex justify-center">
+                                                <Button className="w-[330px] md:w-[447px] h-[56px] rounded-[123px]">
+                                                    Submit 
+                                                </Button>
+                                            </div>
                                         </form>
                                     </Form>
                                 </div>

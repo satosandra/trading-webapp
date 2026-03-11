@@ -273,6 +273,8 @@ export interface GiftcardByType {
   sellRate: number;
   sellMinAmount: number;
   sellMaxAmount: number;
+  buyMinAmount: number;
+  buyMaxAmount: number;
   priceList: any[];
   ngnPriceList: any[];
   saleActivated: boolean;

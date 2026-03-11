@@ -39,6 +39,7 @@ import TransactionStatus from "@/components/dashboard/transaction/transaction-st
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
 import { popup } from "@/hooks/custom-toast";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 export default function Page() {
   const router = useRouter();
@@ -142,6 +143,13 @@ export default function Page() {
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const amountVal = parseFloat(form.getValues("amount"));
+    if (selectedCard && (amountVal < selectedCard.sellMinAmount || amountVal > selectedCard.sellMaxAmount)) {
+      popup.error(`Amount must be between. $${selectedCard.sellMinAmount} and $${selectedCard.sellMaxAmount}`);
+      return;
+    }
+
     if (!breakdown) {
       popup.error("Please select a giftcard product to get the rate first");
       return;
@@ -380,15 +388,9 @@ export default function Page() {
                             Getting rate...
                           </p>
                         )}
-                        {breakdown && !loadingBreakdown && (
+                        {breakdown && !loadingBreakdown && !form.watch("amount") && (
                           <p className="text-xs text-content dark:text-foreground/70">
-                            Rate: 1 {currencyCode} = ₦{Number(breakdown.exchangeRate || breakdown.rate || 0).toLocaleString()}
-                          </p>
-                        )}
-                        {/* Range */}
-                        {field.value?.id && selectedCard && (
-                          <p className="text-xs text-content dark:text-foreground/70">
-                            Range: {currencyCode} {selectedCard.sellMinAmount} – {currencyCode} {selectedCard.sellMaxAmount}
+                            Rate 1: {currencyCode} =  ₦{Number(breakdown.exchangeRate || breakdown.rate || 0).toLocaleString()}
                           </p>
                         )}
                       </div>
@@ -431,7 +433,7 @@ export default function Page() {
                 render={({ field }) => (
                   <FormItem className="-space-y-1 w-full">
                     <FormLabel className="text-content dark:text-white/80 text-sm">
-                      Amount ({currencyCode})
+                      Amount ($)
                     </FormLabel>
                     <FormControl>
                       <TextInput
@@ -441,16 +443,27 @@ export default function Page() {
                         {...field}
                         onChange={(e) => {
                           field.onChange(e);
-                          const catId = form.watch("category")?.id;
-                          if (catId) fetchBreakdown(catId);
+                          const val = parseFloat(e.target.value);
+                          if (selectedCard && val >= selectedCard.sellMinAmount && val <= selectedCard.sellMaxAmount) {
+                            const catId = form.watch("category")?.id;
+                            if (catId) fetchBreakdown(catId);
+                          }
                         }}
                       />
                     </FormControl>
-                    {selectedCard && (
-                      <p className="text-xs text-content dark:text-foreground/70 mt-1">
-                        Range: {currencyCode} {selectedCard.sellMinAmount} – {currencyCode} {selectedCard.sellMaxAmount}
+                     {selectedCard && (
+                      <p className={cn(
+                        "text-xs mt-1",
+                        form.watch("amount") && (
+                          parseFloat(form.watch("amount")) < selectedCard.sellMinAmount || 
+                          parseFloat(form.watch("amount")) > selectedCard.sellMaxAmount
+                        )
+                         ? "text-red-500"
+                         : "text-content dark:text-foreground/70"
+                      )}>
+                       Range: ${selectedCard.sellMinAmount.toLocaleString()} - ${selectedCard.sellMaxAmount.toLocaleString()}    
                       </p>
-                    )}
+                     )}
                     <FormMessage />
                   </FormItem>
                 )}

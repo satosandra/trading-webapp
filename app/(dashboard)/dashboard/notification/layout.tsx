@@ -47,7 +47,7 @@ export default function NotificationLayout({
   };
 
   return (
-    <div className="p-4 md:p-6 lg:p-8 min-h-full">
+    <div className="p-4 md:p-6 lg:p-8 min-h-0">
       <div className="flex flex-col md:grid w-full md:divide-x-2 divide-foreground/10 md:grid-cols-3 gap-4">
         <div className="w-full flex">
           <div className="max-w-[400px] w-full space-y-2">
@@ -66,13 +66,7 @@ export default function NotificationLayout({
           </div>
         </div>
 
-        <div
-          className={`${
-            isMobile && !showMenuMobile
-              ? "block"
-              : "hidden md:block md:col-span-2"
-          }`}
-        >
+        <div className={`${isMobile && !showMenuMobile ? "block" : "hidden md:block md:col-span-2"}`}>
           <div className="w-full min-h-[500px] flex flex-col">{children}</div>
         </div>
       </div>

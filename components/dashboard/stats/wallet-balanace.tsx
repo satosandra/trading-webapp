@@ -21,7 +21,7 @@ export default function WalletBalance({ balance }: { balance: number }) {
         <h2 className="text-primary font-bold text-lg md:text-xl lg:text-2xl tracking-tight">
           {displayAmount 
             ? currencyFormatter(balance ?? 0)
-              : "*".repeat(String(Math.round(balance ?? 0)).length)}
+              : "*".repeat(String(balance ?? 0).replace(/[^0-9]/g, "").length)}
         </h2>{" "}
         <button onClick={() => setDisplayAmount(!displayAmount)}>
           {displayAmount ? <FaRegEyeSlash /> : <FaRegEye />}

@@ -2,23 +2,20 @@
 
 import { createContext, useContext, useEffect, useState } from "react";
 
-// Define the shape of the context value
 interface ThemeContextType {
-  theme: "light" | "dark";
-  toggleTheme: () => void;
+  theme: "light" | "dark" | "system";
+  setTheme: (theme: "light" | "dark" | "system") => void;
 }
 
-// Create context with an initial undefined value
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [themeState, setThemeState] = useState<"light" | "dark" | "system">("system");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
 
-    // Safely access localStorage
     let storedTheme: string | null = null;
     try {
       storedTheme = localStorage.getItem("theme");
@@ -26,57 +23,63 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
       console.warn("localStorage is not available:", error);
     }
 
-    // Determine initial theme
-    const prefersDark = window.matchMedia(
-      "(prefers-color-scheme: dark)"
-    ).matches;
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+
     const initialTheme =
-      storedTheme === "light" || storedTheme === "dark"
-        ? storedTheme
-        : prefersDark
-        ? "dark"
-        : "light";
+      storedTheme === "light" || storedTheme === "dark" || storedTheme === "system"
+        ? (storedTheme as "light" | "dark" | "system")
+        : "system";
 
-    setTheme(initialTheme);
-    document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    setThemeState(initialTheme);
 
-    // Listen for system theme changes
+    if (initialTheme === "system") {
+      document.documentElement.classList.toggle("dark", prefersDark);
+    } else {
+      document.documentElement.classList.toggle("dark", initialTheme === "dark");
+    }
+
+    // Listen for system theme changes — only applies when theme is "system"
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
     const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-      const newTheme = e.matches ? "dark" : "light";
-      setTheme(newTheme);
-      document.documentElement.classList.toggle("dark", newTheme === "dark");
+      let currentStored: string | null = null;
+      try {
+        currentStored = localStorage.getItem("theme");
+      } catch {}
+      if (!currentStored || currentStored === "system") {
+        document.documentElement.classList.toggle("dark", e.matches);
+        setThemeState("system");
+      }
     };
 
     mediaQuery.addEventListener("change", handleSystemThemeChange);
-
-    // Cleanup listener on unmount
-    return () =>
-      mediaQuery.removeEventListener("change", handleSystemThemeChange);
+    return () => mediaQuery.removeEventListener("change", handleSystemThemeChange);
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
+  const setTheme = (newTheme: "light" | "dark" | "system") => {
+    setThemeState(newTheme);
     try {
       localStorage.setItem("theme", newTheme);
     } catch (error) {
       console.warn("Could not save theme to localStorage:", error);
     }
-    document.documentElement.classList.toggle("dark", newTheme === "dark");
+
+    if (newTheme === "system") {
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", prefersDark);
+    } else {
+      document.documentElement.classList.toggle("dark", newTheme === "dark");
+    }
   };
 
-  // Avoid rendering until mounted to prevent hydration mismatch
   if (!mounted) return null;
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: themeState, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );
 };
 
-// Custom hook with better error handling
 export const useTheme = (): ThemeContextType => {
   const context = useContext(ThemeContext);
   if (!context) {

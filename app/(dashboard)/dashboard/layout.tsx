@@ -13,9 +13,9 @@ export default function DashboardLayout({
       <div className="min-h-screen flex w-full">
         <AppSidebar />
 
-        <div className="flex-1 h-full flex flex-col">
+        <div className="flex-1 flex flex-col overflow-hidden">
           <DashboardNav />
-          <div className="flex-1">{children}</div>
+          <main className="flex-1 overflow-y-auto">{children}</main>
         </div>
       </div>
     </SidebarProvider>

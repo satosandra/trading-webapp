@@ -15,6 +15,7 @@ export default function Page() {
   const [showFilter, setShowFilter] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
+  const [searchQuery, setSearchQuery] = useState("");
   const [filterParams, setFilterParams] = useState<Record<string, any>>({});
   const { isPending: loading, data: transactions } = useGetWalletTransactions({
       page, 
@@ -41,7 +42,10 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Recent transactions
           </h2>
-          <SearchTable placeholder="Search transaction history" />
+          <SearchTable 
+            placeholder="Search transaction history" 
+            onSearch={(value) => setSearchQuery(value)}
+            />
         </div>
         <Button
           onClick={() => setShowFilter(true)}
@@ -57,7 +61,13 @@ export default function Page() {
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
             <TransactionTable 
-            transactions={transactions?.data?.data || []} 
+            transactions={(transactions?.data?.data || []).filter((tx: any) => 
+              !searchQuery || 
+               tx.reference?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+               tx.type?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+               tx.amount?.toString().includes(searchQuery) ||
+               tx.purpose?.toLowerCase().includes(searchQuery.toLowerCase())
+            )} 
             onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
             />
         </div>

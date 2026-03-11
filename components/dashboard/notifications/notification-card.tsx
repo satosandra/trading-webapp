@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Notification } from "@/types/notification";
-import { useMarkNotificationAsRead, useDeleteNotification } from "@/hooks/api/notification";
+import { useMarkNotificationAsRead } from "@/hooks/api/notification";
 import { useRouter } from "next/navigation";
 import React from "react";
 import { GoBell } from "react-icons/go";
@@ -15,7 +15,6 @@ export default function NotificationCard({
 }) {
   const router = useRouter();
   const markAsReadMutation = useMarkNotificationAsRead();
-  const deleteMutation = useDeleteNotification();
 
 
   const handleMarkAsRead = (e: React.MouseEvent) => {
@@ -23,10 +22,6 @@ export default function NotificationCard({
     markAsReadMutation.mutate({ id: notification._id });
   };
 
-  const handleDelete = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    deleteMutation.mutate({ id: notification._id });
-  }
 
   return (
    <div
@@ -48,14 +43,6 @@ export default function NotificationCard({
   <div className="flex-1 space-y-1 min-w-0">
     <div className="flex items-start justify-between gap-2">
       <h3 className="text-sm font-semibold text-primary leading-tight">{notification.title}</h3>
-      {/* Delete moved to top right */}
-      <button
-        onClick={handleDelete}
-        disabled={deleteMutation.isPending}
-        className="text-red-500 text-xs shrink-0 hover:underline"
-      >
-        Delete
-      </button>
     </div>
     <p className="text-xs text-content dark:text-foreground/70 line-clamp-2">{notification.message}</p>
     <div className="flex items-center justify-between">

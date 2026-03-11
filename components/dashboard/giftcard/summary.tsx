@@ -28,10 +28,8 @@ export default function GiftcardTransactionSummary({
 }) {
   const breakdown = form.watch("breakdown");
   const currency = currencyCode || "USD";
-
-  console.log("Summary breakdown:", breakdown);
-console.log("payableAmount:", breakdown?.payableAmount);
-console.log("rate:", breakdown?.rate);
+  const effectiveRate = breakdown?.exchangeRate || breakdown?.rate || 0;
+  const giftCardAmount = breakdown?.giftCardAmount || parseFloat(form.watch("amount") || "0");
 
   return (
     <div>
@@ -43,35 +41,39 @@ console.log("rate:", breakdown?.rate);
             </SheetTitle>
           </SheetHeader>
 
-          <div className="p-4 space-y-4 md:space-y-6 bg-form-input dark:bg-background md:flex flex-col justify-end h-full">
+          <div className="p-4 space-y-4 md:space-y-6 bg-form-input dark:bg-background md:flex flex-col justify-end h-auto">
 
             {/* Top card */}
             <div className="w-full bg-background dark:bg-foreground/10 rounded p-4 flex flex-col justify-center text-center items-center gap-2">
               {form.watch("provider")?.logo &&
               (form.watch("provider").logo.startsWith("http") ||
                 form.watch("provider").logo.startsWith("/")) ? (
-                <Image
+                <div className="w-20 h-20  bg-white flex items-center justify-center mb-2 overflow-hidden flex-shrink-0">
+                  <Image
                   src={form.watch("provider").logo}
                   height={72}
                   width={72}
                   alt=""
-                  className="rounded-full object-contain bg-white mb-2"
+                  className="object-contain w-full h-full p-1 rounded-lg"
                 />
+                </div>
               ) : (
                 <div className="w-16 h-16 mb-2 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center">
                   <span className="text-3xl">🎁</span>
                 </div>
               )}
 
-              {/* Amount to pay */}
+              {/* Top value — Giftcard Amount for sell, Amount to pay for buy */}
               <p className="text-xs text-content dark:text-foreground/70 uppercase tracking-wide">
-                Amount to pay
+                {transaction_type === "sell" ? "Giftcard Amount" : "Amount to pay"}
               </p>
               <p className="text-primary font-bold text-2xl">
-                ₦{Number(breakdown?.totalNGN || 0).toLocaleString("en-NG", {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                })}
+                {transaction_type === "sell"
+                  ? `${currency} ${breakdown?.giftCardAmount || form.watch("amount")}`
+                  : `₦${Number(breakdown?.totalNGN || 0).toLocaleString("en-NG", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`}
               </p>
 
               {/* Convert icon */}
@@ -79,12 +81,17 @@ console.log("rate:", breakdown?.rate);
                 <ArrowDownUp className="h-4 w-4 text-primary" />
               </div>
 
-              {/* Giftcard to receive */}
+              {/* Bottom value — Amount you'll get for sell, Giftcard to receive for buy */}
               <p className="text-xs text-content dark:text-foreground/70 uppercase tracking-wide">
-                Giftcard to receive
+                {transaction_type === "sell" ? "Amount you'll get" : "Giftcard to receive"}
               </p>
               <p className="text-primary font-bold text-2xl">
-                {currency} {breakdown?.giftCardAmount || form.watch("amount")}
+                {transaction_type === "sell"
+                  ? `₦${Number(breakdown?.totalNGN || 0).toLocaleString("en-NG", {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}`
+                  : `${currency} ${breakdown?.giftCardAmount || form.watch("amount")}`}
               </p>
             </div>
 
@@ -96,6 +103,14 @@ console.log("rate:", breakdown?.rate);
                 <p className="text-sm text-content dark:text-foreground/70">Category</p>
                 <p className="text-sm text-foreground text-right">
                   {form.watch("provider")?.name || "—"}
+                </p>
+              </div>
+
+              {/* Product */}
+              <div className="grid grid-cols-2">
+                <p className="text-sm text-content dark:text-foreground/70">Product</p>
+                <p className="text-sm text-foreground text-right">
+                  {form.watch("category")?.name || "—"}
                 </p>
               </div>
 
@@ -119,7 +134,18 @@ console.log("rate:", breakdown?.rate);
               <div className="grid grid-cols-2">
                 <p className="text-sm text-content dark:text-foreground/70">Rate</p>
                 <p className="text-sm text-foreground text-right">
-                  1 {currency} = ₦{Number(breakdown?.exchangeRate || 0).toLocaleString()}
+                  1 {currency} = ₦{Number(effectiveRate).toLocaleString()}
+                </p>
+              </div>
+
+              {/* Amount in Naira */}
+              <div className="grid grid-cols-2">
+                <p className="text-sm text-content dark:text-foreground/70">Amount in Naira</p>
+                <p className="text-sm text-foreground text-right">
+                  ₦{Number(giftCardAmount * effectiveRate).toLocaleString("en-NG", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
               </div>
 
@@ -143,7 +169,7 @@ console.log("rate:", breakdown?.rate);
               <div className="grid grid-cols-2 border-t border-foreground/10 pt-2 mt-1">
                 <p className="text-sm font-semibold text-primary">Total</p>
                 <p className="text-sm font-semibold text-primary text-right">
-                  ₦{Number( breakdown?.totalAmount ||  0).toLocaleString("en-NG", {
+                  ₦{Number(breakdown?.totalAmount || 0).toLocaleString("en-NG", {
                     minimumFractionDigits: 2,
                   })}
                 </p>

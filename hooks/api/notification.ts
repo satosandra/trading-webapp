@@ -14,6 +14,9 @@ export const useGetNotifications = (page = 1, limit = 10) => {
      queryKey: ["notifications", page, limit],
      queryFn: () => 
        apiUtils.get(`${API_ENDPOINTS.notifications.get}?page=${page}&limit=${limit}`),
+      refetchInterval: 30000,
+      refetchOnWindowFocus: true,
+      staleTime: 10000,
   });
 };
 

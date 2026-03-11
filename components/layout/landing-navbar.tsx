@@ -16,15 +16,14 @@ const LandingNavbar = ({ isLoggedIn }: { isLoggedIn?: boolean }) => {
 
 	return (
 		<header 
-		 className='sticky z-[1000] top-0 left-0 w-full text-secondary-foreground bg-transparent'
+		 className='nav-gradient  sticky z-[1000] top-0 left-0 w-full text-secondary-foreground bg-transparent'
             style={{
-			background: 'linear-gradient(to bottom, #FFFBED, #FFFFFF)',
 			 height: '120px',
 			 paddingTop: '20px',
 			 paddingBottom: '8px'
 			}}>
 			<div className='container'>
-				<div className='flex items-center justify-between gap-x-4 bg-white rounded-full px-4 md:px-8 py-3 border'
+				<div className='flex items-center justify-between gap-x-4 bg-white dark:bg-foreground/10 dark:border-white/10 rounded-full px-4 md:px-8 py-3 border'
 					style={{
 						boxShadow: '0px 0px 1px 0px #00000026',
 						borderWidth: 1,
@@ -43,8 +42,8 @@ const LandingNavbar = ({ isLoggedIn }: { isLoggedIn?: boolean }) => {
 							<li className='list-none' key={link.path}>
 								<Link
 									href={link.path}
-									className={cn('text-[14px] text-[#284473]', {
-										'text-[#122536] font-bold':
+									className={cn('text-[14px] text-[#284473] dark:text-white/70', {
+										'text-[#122536] dark:text-white font-bold':
 											(pathname.includes(link.path) && link.path !== '/') ||
 											pathname === link.path,
 									})}
@@ -67,7 +66,7 @@ const LandingNavbar = ({ isLoggedIn }: { isLoggedIn?: boolean }) => {
 						<div className='gap-x-6 hidden lg:flex items-center'>
 							<Link
 								href="/auth/signin"
-								className='text-[#122536] text-[14px] font-bold'
+								className='text-[#122536] dark:text-white text-[14px] font-bold'
 							>
 								Sign In
 							</Link>

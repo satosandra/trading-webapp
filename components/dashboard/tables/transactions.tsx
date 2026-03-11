@@ -76,46 +76,47 @@ export default function TransactionTable({
 
   return (
     <div className="w-full overflow-x-auto">
-      <Table className="rounded-md table-fixed min-w-[700px]">
+      <Table className="rounded-md table-auto w-full min-w-max">
         <TableHeader>
           <TableRow className="bg-card dark:bg-foreground/10 h-[45px]">
 
             {/* Giftcard: Logo + Name */}
-            {isGiftcard && <TableHead className="w-[160px]">Giftcard</TableHead>}
+            {isGiftcard && <TableHead className="min-w-[160px]">Giftcard</TableHead>}
 
             {/* Crypto: Asset Name */}
-            {isCrypto && <TableHead className="w-[120px]">Asset Name</TableHead>}
+            {isCrypto && <TableHead className="min-w-[140px]">Asset Name</TableHead>}
 
             {/* Giftcard: Quantity */}
-            {isGiftcard && <TableHead className="w-[80px]">Qty</TableHead>}
+            {isGiftcard && <TableHead className="min-w-[80px]">Qty</TableHead>}
 
             {/* Giftcard: Giftcard Type (buy/sell) */}
-            {isGiftcard && <TableHead className="w-[110px]">Type</TableHead>}
+            {isGiftcard && <TableHead className="min-w-[110px]">Type</TableHead>}
 
             {/* Default + Crypto: Transaction Type */}
-            {!isGiftcard && <TableHead className="w-[100px]">Transaction Type</TableHead>}
+            {!isGiftcard && <TableHead className="min-w-[130px]">Transaction Type</TableHead>}
 
+            {/* Default: Transaction ID */}
             {!isGiftcard && !isCrypto && (
-              <TableHead className="w-[150px]">Transaction ID</TableHead>
+              <TableHead className="min-w-[220px]">Transaction ID</TableHead>
             )}
 
             {/* Crypto: Transaction ID */}
-            {isCrypto && <TableHead className="w-[120px]">Transaction ID</TableHead>}
+            {isCrypto && <TableHead className="min-w-[220px]">Transaction ID</TableHead>}
 
             {/* All: Amount NGN */}
-            <TableHead className="w-[110px]">Amount (₦)</TableHead>
+            <TableHead className="min-w-[120px]">Amount (₦)</TableHead>
 
             {/* Crypto: Amount USD */}
-            {isCrypto && <TableHead className="w-[80px]">Amount ($)</TableHead>}
+            {isCrypto && <TableHead className="min-w-[100px]">Amount ($)</TableHead>}
 
             {/* All: Date & Time */}
-            <TableHead className="w-[100px]">Date & Time</TableHead>
+            <TableHead className="min-w-[110px]">Date & Time</TableHead>
 
             {/* All: Status */}
-            <TableHead className="w-[80px]">Status</TableHead>
+            <TableHead className="min-w-[90px]">Status</TableHead>
 
             {/* All: Action */}
-            <TableHead className="w-[60px]">Action</TableHead>
+            <TableHead className="min-w-[70px]">Action</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -138,7 +139,7 @@ export default function TransactionTable({
                         <span className="text-xs">🎁</span>
                       </div>
                     )}
-                    <p className="text-xs font-medium capitalize truncate">
+                    <p className="text-xs font-medium capitalize">
                       {transaction.provider}
                     </p>
                   </div>
@@ -167,7 +168,7 @@ export default function TransactionTable({
                         </span>
                       </div>
                     )}
-                    <p className="text-xs font-medium text-foreground capitalize truncate">
+                    <p className="text-xs font-medium text-foreground capitalize">
                       {transaction.provider}
                     </p>
                   </div>
@@ -185,7 +186,7 @@ export default function TransactionTable({
               {isGiftcard && (
                 <TableCell className="py-2">
                   <p className="text-xs capitalize">
-                   {transaction.purpose || transaction.type}
+                    {transaction.purpose || transaction.type}
                   </p>
                 </TableCell>
               )}
@@ -194,43 +195,46 @@ export default function TransactionTable({
               {!isGiftcard && (
                 <TableCell className="py-2">
                   <p className="text-xs capitalize">
-                    {transaction.type
-                      .replace(/_/g, " ")
-                      .toLowerCase()
-                      .replace(/\b\w/g, (c) => c.toUpperCase())}
+                    {transaction.purpose
+                      ? transaction.purpose
+                      : transaction.type
+                          .replace(/_/g, " ")
+                          .toLowerCase()
+                          .replace(/\b\w/g, (c) => c.toUpperCase())}
                   </p>
                 </TableCell>
               )}
 
+              {/* Default: Transaction ID — full, no truncation */}
               {!isGiftcard && !isCrypto && (
                 <TableCell className="py-2">
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs text-foreground truncate max-w-[100px]">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs text-foreground font-mono">
                       {transaction.reference}
                     </p>
                     <button onClick={(e) => handleCopy(e, transaction.reference)}>
-                       {copiedId === transaction.reference ? (
-                        <IoCheckmarkOutline className="text-green-500 text-xs" />
-                       ): (
-                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-xs" />
-                       )}
+                      {copiedId === transaction.reference ? (
+                        <IoCheckmarkOutline className="text-green-500 text-sm flex-shrink-0" />
+                      ) : (
+                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-sm flex-shrink-0" />
+                      )}
                     </button>
                   </div>
                 </TableCell>
               )}
 
-              {/* Crypto: Transaction ID with copy */}
+              {/* Crypto: Transaction ID — full, no truncation */}
               {isCrypto && (
                 <TableCell className="py-2">
-                  <div className="flex items-center gap-1">
-                    <p className="text-xs text-foreground truncate max-w-[80px]">
+                  <div className="flex items-center gap-1.5">
+                    <p className="text-xs text-foreground font-mono">
                       {transaction.reference}
                     </p>
                     <button onClick={(e) => handleCopy(e, transaction.reference)}>
                       {copiedId === transaction.reference ? (
-                        <IoCheckmarkOutline className="text-green-500 text-xs" />
+                        <IoCheckmarkOutline className="text-green-500 text-sm flex-shrink-0" />
                       ) : (
-                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-xs" />
+                        <IoCopyOutline className="text-content dark:text-white/60 hover:text-primary text-sm flex-shrink-0" />
                       )}
                     </button>
                   </div>
@@ -253,7 +257,6 @@ export default function TransactionTable({
                     : "N/A"}
                 </TableCell>
               )}
-
 
               {/* All: Date & Time */}
               <TableCell className="py-2 text-xs">

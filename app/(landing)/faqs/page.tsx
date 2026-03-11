@@ -20,18 +20,18 @@ export default function FAQPage() {
                         <div className="max-w-4xl mx-auto">
                             {/* FAQ Label */}
                             <div className="flex justify-center mb-6">
-                                <span className="text-[#EE0B7F] font-normal text-[12px] bg-white rounded-[20px] h-[28px] w-[87px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_4px_10px_#C4056140]">
+                                <span className="text-[#EE0B7F] font-normal text-[12px] bg-white dark:bg-white/10 rounded-[20px] h-[28px] w-[87px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_4px_10px_#C4056140]">
                                     FAQ
                                 </span>
                             </div>
 
                             {/* Heading */}
-                            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#142035] text-center mb-12 md:mb-16 leading-tight">
+                            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#142035] dark:text-white text-center mb-12 md:mb-16 leading-tight">
                                 Frequently Asked Questions
                             </h1>
 
                             <div className="flex items-center justify-center py-12">
-                                <div className="text-[#42484D]">Loading FAQs...</div>
+                                <div className="text-[#42484D] dark:text-white/60">Loading FAQs...</div>
                             </div>
                         </div>
                     </div>
@@ -48,13 +48,13 @@ export default function FAQPage() {
                         <div className="max-w-4xl mx-auto">
                             {/* FAQ Label */}
                             <div className="flex justify-center mb-6">
-                                <span className="text-[#EE0B7F] font-normal text-[12px] bg-white rounded-[20px] h-[28px] w-[87px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_4px_10px_#C4056140]">
+                                <span className="text-[#EE0B7F] font-normal text-[12px] bg-white dark:bg-white/10 rounded-[20px] h-[28px] w-[87px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_4px_10px_#C4056140]">
                                     FAQ
                                 </span>
                             </div>
 
                             {/* Heading */}
-                            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#142035] text-center mb-12 md:mb-16 leading-tight">
+                            <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#142035] dark:text-white text-center mb-12 md:mb-16 leading-tight">
                                 Frequently Asked Questions
                             </h1>
 
@@ -75,13 +75,13 @@ export default function FAQPage() {
                     <div className="max-w-4xl mx-auto">
                         {/* FAQ Label */}
                         <div className="flex justify-center mb-6">
-                            <span className="text-[#FFB114] font-normal text-[12px] bg-white rounded-[20px] h-[28px] w-[87px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_2px_2px_0_#C4056140]">
+                            <span className="text-[#FFB114] font-normal text-[12px] bg-white dark:bg-white/10 rounded-[20px] h-[28px] w-[87px] pt-[7px] pr-[10px] pb-[7px] pl-[10px] inline-flex items-center justify-center shadow-[0_2px_2px_0_#C4056140]">
                                 FAQs
                             </span>
                         </div>
 
                         {/* Heading */}
-                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#142035] text-center mb-12 md:mb-16 leading-tight">
+                        <h1 className="text-3xl md:text-4xl lg:text-5xl font-black text-[#142035] dark:text-white text-center mb-12 md:mb-16 leading-tight">
                             Frequently Asked 
                             <br />
                             Questions
@@ -97,17 +97,17 @@ export default function FAQPage() {
                                 <AccordionItem
                                     key={item._id}
                                     value={item._id}
-                                    className='bg-white border border-[#E5E5E5] rounded-[20px] px-6 overflow-hidden shadow-[0_4px_10px_#00000012]'
+                                    className='bg-white dark:bg-white/5 border border-[#E5E5E5] dark:border-white/10 rounded-[20px] px-6 overflow-hidden shadow-[0_4px_10px_#00000012]'
                                 >
                                     <AccordionTrigger className='group hover:no-underline py-6'>
                                         <div className='flex items-start gap-4 pr-4'>
-                                            <span className='text-left text-base md:text-lg font-bold text-[#282722] leading-relaxed'>
+                                            <span className='text-left text-base md:text-lg font-bold text-[#282722] dark:text-white leading-relaxed'>
                                                 {item.question}
                                             </span>
                                         </div>
                                     </AccordionTrigger>
-                                    <AccordionContent className='text-[#42484D] text-sm md:text-[14px] leading-relaxed font-normal'>
-                                        <div className='bg-[#FFFBED] rounded-[12px] px-6 py-5'>
+                                    <AccordionContent className='text-[#42484D] dark:text-white/70 text-sm md:text-[14px] leading-relaxed font-normal'>
+                                        <div className='bg-[#FFFBED] dark:bg-white/10 rounded-[12px] px-6 py-5'>
                                             {item?.answer}
                                         </div>
                                     </AccordionContent>

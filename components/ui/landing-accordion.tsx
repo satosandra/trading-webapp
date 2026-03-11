@@ -28,14 +28,14 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        'flex flex-1 items-center justify-between py-6 font-medium transition-all  hover:underline [&[data-state=open]_.show]:opacity-0 [&[data-state=open]_.hide]:opacity-100',
+        'flex flex-1 items-center justify-between py-6 font-medium transition-all hover:underline text-[#282722] dark:text-white [&[data-state=open]_.show]:opacity-0 [&[data-state=open]_.hide]:opacity-100',
         className
       )}
       {...props}
     >
       {children}
 
-      <div className='relative mb-3 lg:mb-0 mx-4 [&_svg]:text-[#FFB114]'>
+      <div className='relative mb-3 lg:mb-0 mx-4 [&_svg]:text-[#FFB114] dark:[&_.show_rect]:fill-white/10 dark:[&_.hide_rect]:fill-white/10'>
         <Icons.addCiricle className='show shrink-0 absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 ' />
         <Icons.minusCircle className='hide opacity-0 shrink-0 absolute top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2' />
       </div>

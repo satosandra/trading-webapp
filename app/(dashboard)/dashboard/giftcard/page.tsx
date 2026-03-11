@@ -8,7 +8,7 @@ import LoadingComponent from "@/components/loader";
 import { Button } from "@/components/ui/button";
 import { useGiftcardTransactions } from "@/hooks/api/transactions";
 import { useRouter } from "next/navigation";
-import React, { useState } from "react";
+import { useState } from "react";
 import { IoFilterSharp } from "react-icons/io5";
 
 export default function Page() {
@@ -29,10 +29,10 @@ export default function Page() {
           <h2 className="text-lg md:text-xl font-medium text-primary tracking-tight">
             Trade giftcard
           </h2>
-          {/* <SearchTable 
+          <SearchTable 
             placeholder="Search transaction history"
             onSearch={(value) => setSearchQuery(value)}
-           /> */}
+           />
         </div>
 
         <div className="grid grid-cols-2 md:flex gap-2">
@@ -72,24 +72,30 @@ export default function Page() {
       ) : (
         <div className="w-full max-w-[92vw] overflow-x-auto">
         <TransactionTable 
-          transactions={giftcardTransactions?.data?.map(tx => ({
-          id: tx._id,
+          transactions={(giftcardTransactions?.data?.map(tx => ({
+            id: tx._id,
           reference: tx.reference,
           amount: tx.payableAmount,
-          direction: tx.tradeType === "sell" ? "CREDIT" : "DEBIT",
+         direction: (tx.tradeType === "sell" ? "CREDIT" : "DEBIT") as "CREDIT" | "DEBIT",
           type: `giftcard_${tx.tradeType}`,
-          status: tx.status === "approved" ? "success" : tx.status === "rejected" ? "failed" : tx.status,
+         status: (tx.status === "approved" ? "success" : tx.status === "rejected" ? "failed" : tx.status) as "success" | "failed" | "processing" | "pending",
           purpose: tx.tradeType,
           iconUrl: tx.giftCardId?.categoryId?.icon || tx.giftCardId?.logo || null,
           provider: tx.giftCardId?.name || tx.meta?.giftCardName || "Unknown",
-          description: `Qty: ${tx.quantity}`, 
+         description: `${tx.quantity} ${tx.quantity === 1 ? "unit" : "units"}`, 
           balanceBefore: 0,
           balanceAfter: 0,
           createdAt: tx.createdAt,
           updatedAt: tx.updatedAt,
           metadata: tx.meta
-         })) || []} 
-         onRowClick={handleRowClick}
+          })) || []).filter(tx => 
+            !searchQuery || 
+            tx.provider?.toLowerCase().includes(searchQuery.toLowerCase()) || 
+            tx.reference?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            tx.type?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            tx.amount?.toString().includes(searchQuery)
+          )}
+        onRowClick={handleRowClick}
          showCardType={true}
         />
         </div>

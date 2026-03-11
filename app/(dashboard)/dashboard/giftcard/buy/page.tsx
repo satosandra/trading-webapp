@@ -104,16 +104,19 @@ export default function Page() {
     useGetGiftcardsByType("buy", selectedCountryId, selectedProviderId);
 
   // Derived state
-  const selectedCard = giftcardsData?.data?.find(
-    (c: any) => c._id === form.watch("category")?.id
-  );
+  const selectedCard = giftcardsData?.data?.[0];
+  // const selectedCard = giftcardsData?.data?.find(
+  //   (c: any) => c._id === form.watch("category")?.id
+  // );
   const currencyCode =
     countryOptions.find((c) => c.id === form.watch("country")?.id)?.currency ||
     "USD";
   const priceList: number[] = selectedCard?.priceList || [];
   const hasFixedPrices = priceList.length > 0;
-  const minPrice = hasFixedPrices ? Math.min(...priceList) : null;
-  const maxPrice = hasFixedPrices ? Math.max(...priceList) : null;
+  const minPrice = selectedCard?.sellMinAmount ?? selectedCard?.buyMinAmount ?? null;
+  const maxPrice = selectedCard?.sellMaxAmount ?? selectedCard?.buyMaxAmount ?? null;
+  //const minPrice = hasFixedPrices ? Math.min(...priceList) : null;
+  //const maxPrice = hasFixedPrices ? Math.max(...priceList) : null;
 
   const initiateTransaction = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -152,8 +155,9 @@ const fetchBreakdown = async () => {
     setBreakdown(result.data);
     form.setValue("breakdown", result.data);
     form.setValue("category", { id: giftcard._id, name: giftcard.name });
-  } catch (error) {
-    console.error("Breakdown Error:", error);
+  } catch (error: any) {
+     const message = error?.response?.data?.message || "Failed to get rate. Please try again.";
+     popup.error(message);
   } finally {
     setLoadingBreakdown(false);
   }
@@ -217,6 +221,7 @@ const fetchBreakdown = async () => {
                     </FormLabel>
                     <FormControl>
                       <Select
+                      value={form.watch('provider')?.id || ""}
                         onValueChange={(value) => {
                           const selected = providerOptions.find(
                             (p) => p.id === value
@@ -274,6 +279,7 @@ const fetchBreakdown = async () => {
                     </FormLabel>
                     <FormControl>
                       <Select
+                      value={form.watch("country")?.id || ""}
                         disabled={!selectedProviderId}
                         onValueChange={(value) => {
                           const selected = countryOptions.find(
@@ -374,11 +380,19 @@ const fetchBreakdown = async () => {
                       </div>
                     </FormControl>
                     {/* Range hint for free input */}
-                    {!hasFixedPrices && minPrice && maxPrice && (
-                      <p className="text-xs text-content dark:text-foreground/70 mt-1">
-                        Range: {currencyCode} {minPrice} – {currencyCode} {maxPrice}
+                     {minPrice && maxPrice && !hasFixedPrices && (
+                      <p className={cn(
+                        "text-xs mt-1",
+                        form.watch("amount") && (
+                          parseFloat(form.watch("amount")) < minPrice || 
+                          parseFloat(form.watch("amount")) > maxPrice 
+                        )
+                         ? "text-red-500"
+                         : "text-content dark:text-foreground/70"
+                      )}>
+                        Range: {currencyCode} {minPrice} - {currencyCode} {maxPrice}
                       </p>
-                    )}
+                     )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -409,7 +423,11 @@ const fetchBreakdown = async () => {
                             !form.watch("amount") ||
                             !form.watch("provider")?.id || 
                             !form.watch("country")?.id || 
-                            !giftcardsData?.data?.length
+                            !giftcardsData?.data?.length ||
+                            (!hasFixedPrices && !!minPrice && !!maxPrice && (
+                              parseFloat(form.watch("amount") || "0") < minPrice ||
+                              parseFloat(form.watch("amount") || "0") > maxPrice 
+                            ))
                           }
                           className="h-[45px] px-4"
                         >
@@ -437,6 +455,16 @@ const fetchBreakdown = async () => {
 
           {step === "transactionPIN" && (
             <div className="space-y-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep("details");
+                  setShowSummary(true);
+                }}
+                className="flex items-center gap-1 text-content dark:text-foreground/70 text-sm"
+              >
+               <ChevronLeft className="h-4 w-4" /> Go Back 
+              </button>
               <div>
                 <h1 className="text-primary font-bold text-xl md:text-2xl lg:text-3xl tracking-tight md:text-center">
                   Transaction PIN

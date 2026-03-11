@@ -133,6 +133,21 @@ body {
   }
 }
 
+.hero-gradient {
+  background: linear-gradient(to bottom, #FFFFFF 0%, #FFFBED 100%);
+}
+
+.dark .hero-gradient {
+  background: linear-gradient(to bottom, #122536 0%, #0d1e2e 100%);
+}
+
+.nav-gradient {
+  background: linear-gradient(to bottom, #FFFBED, #FFFFFF);
+}
+
+.dark .nav-gradient {
+  background: linear-gradient(to bottom, #122536, #0d1e2e);
+}
 
 .container {
   width: 100%;

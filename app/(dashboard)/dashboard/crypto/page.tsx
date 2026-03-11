@@ -1,4 +1,5 @@
 "use client";
+import UserTransactionStats from "@/components/dashboard/crypto/user-transaction-stats";
 import FilterTable from "@/components/dashboard/tables/filter-table";
 import SearchTable from "@/components/dashboard/tables/search-table";
 import TransactionTable from "@/components/dashboard/tables/transactions";
@@ -43,7 +44,9 @@ export default function Page() {
     .filter((tx: any) => 
       !search || 
       tx.provider?.toLowerCase().includes(search.toLowerCase()) || 
-      tx.reference?.toLowerCase().includes(search.toLowerCase())
+      tx.reference?.toLowerCase().includes(search.toLowerCase()) || 
+      tx.purpose?.toLowerCase().includes(search.toLowerCase()) ||
+      tx.amount?.toString().includes(search)
       )
       .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
@@ -85,18 +88,21 @@ export default function Page() {
         </div>
       </div>
 
+      <div className="space-y-2">
+        <p className="text-content uppercase text-sm dark:text-white/70">Crypto Stats</p>
+        <UserTransactionStats />
+      </div>
+
       {/* Table */}
       {loading ? (
         <LoadingComponent />
       ) : (
-        <div className="w-full overflow-x-auto overflow-y-hidden">
-          <TransactionTable 
-             transactions={mappedTransactions} 
-             onRowClick={handleRowClick}
-             showCardType={false}
-             tableType="crypto"
-             />
-        </div>
+         <TransactionTable 
+           transactions={mappedTransactions} 
+           onRowClick={handleRowClick}
+           showCardType={false}
+           tableType="crypto"
+          />
       )}
 
       <FilterTable
