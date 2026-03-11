@@ -15,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import EmptyTable from "./empty-table";
 import { TransactionItem } from "@/types/transactions";
 import { cn, currencyFormatter } from "@/lib/utils";
+import TransactionDetailModal from "@/components/modals/transaction-details-modal";
+import GiftcardTransactionDetailModal from "@/components/modals/giftcard-details-modal";
+import CryptoTransactionDetailModal from "@/components/modals/crypto-details-modal";
 import { IoCopyOutline, IoCheckmarkOutline } from "react-icons/io5";
 
 export default function TransactionTable({
@@ -29,6 +32,7 @@ export default function TransactionTable({
   tableType?: "crypto" | "giftcard" | "default";
 }) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [selectedRef, setSelectedRef] = useState<string | null>(null);
 
   const handleCopy = (e: React.MouseEvent, reference: string) => {
     e.stopPropagation();
@@ -116,13 +120,17 @@ export default function TransactionTable({
             <TableHead className="min-w-[90px]">Status</TableHead>
 
             {/* All: Action */}
-            <TableHead className="min-w-[70px]">Action</TableHead>
+            {/* <TableHead className="min-w-[70px]">Action</TableHead> */}
           </TableRow>
         </TableHeader>
 
         <TableBody>
           {transactions.map((transaction) => (
-            <TableRow key={transaction.id} className="hover:bg-muted/50">
+            <TableRow 
+              key={transaction.id} 
+              className="hover:bg-muted/50"
+              onClick={() => setSelectedRef(transaction.reference)}
+              >
 
               {/* Giftcard: Logo + Name cell */}
               {isGiftcard && (
@@ -272,22 +280,19 @@ export default function TransactionTable({
                   {transaction.status}
                 </Badge>
               </TableCell>
-
-              {/* All: View Button */}
-              <TableCell className="py-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onRowClick?.(transaction.reference)}
-                  className="rounded-full text-xs h-[26px] px-2"
-                >
-                  View
-                </Button>
-              </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
+      
+        {/* Modal Implementation */}
+        {selectedRef && (
+         isGiftcard  
+          ? <GiftcardTransactionDetailModal reference={selectedRef} onClose={() => setSelectedRef(null)} />
+          : isCrypto 
+            ? <CryptoTransactionDetailModal reference={selectedRef} onClose={() => setSelectedRef(null)} />
+            : <TransactionDetailModal reference={selectedRef} onClose={() => setSelectedRef(null)} />
+        )}
     </div>
   );
 }

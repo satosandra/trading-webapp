@@ -68,7 +68,7 @@ export default function Page() {
                tx.amount?.toString().includes(searchQuery) ||
                tx.purpose?.toLowerCase().includes(searchQuery.toLowerCase())
             )} 
-            onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
+           // onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
             />
         </div>
       )}

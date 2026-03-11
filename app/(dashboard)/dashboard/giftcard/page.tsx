@@ -18,10 +18,6 @@ export default function Page() {
   const { isPending: loading, data: giftcardTransactions } = useGiftcardTransactions(filters);
   const router = useRouter();
 
-  const handleRowClick = (reference: string) => {
-     router.push(`/dashboard/giftcard/transactions/${reference}`);
-  };
-
   return (
     <div className="p-4 md:p-6 lg:p-8 space-y-4 md:space-y-6">
       <div className="flex flex-col md:flex-row gap-4 md:items-center justify-between">
@@ -95,7 +91,6 @@ export default function Page() {
             tx.type?.toLowerCase().includes(searchQuery.toLowerCase()) ||
             tx.amount?.toString().includes(searchQuery)
           )}
-        onRowClick={handleRowClick}
          showCardType={true}
         />
         </div>
