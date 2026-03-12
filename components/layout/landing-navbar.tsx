@@ -8,6 +8,7 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Logo from './logo';
 import { useState } from 'react';
+import LandingLogo from './landingLogo';
 import { buttonVariants } from '../ui/button';
 
 const LandingNavbar = ({ isLoggedIn }: { isLoggedIn?: boolean }) => {
@@ -33,7 +34,7 @@ const LandingNavbar = ({ isLoggedIn }: { isLoggedIn?: boolean }) => {
 				>
 					{/* Logo */}
 					<div className='flex-shrink-0'>
-					  <Logo />
+					 <LandingLogo />
 					</div>
 
 					{/* Desktop Navigation */}
