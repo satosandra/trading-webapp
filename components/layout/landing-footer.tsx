@@ -50,74 +50,68 @@ export default function LandingFooter() {
 
         {/* Divider */}
         <div className='border-b border-[#9A9A9A26] dark:border-white/10 hidden lg:block'></div>
+        
+       {/* Bottom row — Copyright left | Theme center | Social right */}
+<div className='flex flex-col lg:flex-row lg:justify-between lg:items-center gap-6 lg:mt-8'>
 
-        {/* Bottom row — Copyright + Social icons + Theme switcher */}
-        <div className='flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 lg:mt-8'>
+  {/* Copyright — left */}
+  <p className='text-[14px] text-[#42484D] dark:text-white/60 font-normal'>
+    &copy; All rights reserved. KSBTech 2026
+  </p>
 
-          {/* Copyright */}
-          <p className='text-[14px] text-[#42484D] dark:text-white/60 font-normal order-3 lg:order-1'>
-            &copy; All rights reserved. KSBTech 2026
-          </p>
+  {/* Theme switcher — center */}
+  <div className='flex items-center gap-1 bg-muted dark:bg-foreground/10 rounded-full p-1 w-fit'>
+    <button
+      onClick={() => setTheme("light")}
+      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors ${
+        theme === "light"
+          ? "bg-background text-foreground shadow-sm"
+          : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <Sun className="h-3.5 w-3.5" />
+      Light
+    </button>
+    <button
+      onClick={() => setTheme("system")}
+      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors ${
+        theme === "system"
+          ? "bg-background text-foreground shadow-sm"
+          : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <Monitor className="h-3.5 w-3.5" />
+      System
+    </button>
+    <button
+      onClick={() => setTheme("dark")}
+      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors ${
+        theme === "dark"
+          ? "bg-background text-foreground shadow-sm"
+          : "text-muted-foreground hover:text-foreground"
+      }`}
+    >
+      <Moon className="h-3.5 w-3.5" />
+      Dark
+    </button>
+  </div>
 
-          {/* Social icons + Theme switcher stacked together */}
-          <div className='flex flex-col gap-3 order-1 lg:order-2'>
-            {/* Social icons */}
-            <div className='flex items-center gap-x-4'>
-              {socialMediaIcons?.map((icon, index) => (
-                <Link key={index} href={icon.path} className='hover:opacity-80 transition-opacity'>
-                  <Image
-                    src={icon.src}
-                    alt={icon.alt}
-                    width={24}
-                    height={24}
-                    className='dark:invert dark:opacity-80'
-                  />
-                </Link>
-              ))}
-            </div>
+  {/* Social icons — right */}
+  <div className='flex items-center gap-x-4'>
+    {socialMediaIcons?.map((icon, index) => (
+      <Link key={index} href={icon.path} className='hover:opacity-80 transition-opacity'>
+        <Image
+          src={icon.src}
+          alt={icon.alt}
+          width={24}
+          height={24}
+          className='dark:invert dark:opacity-80'
+        />
+      </Link>
+    ))}
+  </div>
 
-            {/* Theme switcher — sits directly below social icons */}
-            <div className='flex items-center gap-1 bg-muted dark:bg-foreground/10 rounded-full p-1 w-fit mt-5'>
-              <button
-                onClick={() => setTheme("light")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors ${
-                  theme === "light"
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Sun className="h-3.5 w-3.5" />
-                Light
-              </button>
-              <button
-                onClick={() => setTheme("system")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors ${
-                  theme === "system"
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Monitor className="h-3.5 w-3.5" />
-                System
-              </button>
-              <button
-                onClick={() => setTheme("dark")}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs transition-colors ${
-                  theme === "dark"
-                    ? "bg-background text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <Moon className="h-3.5 w-3.5" />
-                Dark
-              </button>
-            </div>
-          </div>
-
-          {/* Mobile divider */}
-          <div className='border-b border-border/30 w-full lg:hidden order-2'></div>
-
-        </div>
+</div>
       </div>
     </footer>
   );
