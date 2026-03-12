@@ -320,6 +320,10 @@ export interface GiftcardBreakdownResponse {
    message: string;
    data: {
     rate: number;
+    exchangeRate: number;
+    totalNGN: number;
+    giftCardAmount: number;
+    serviceFee: number;
     totalAmount: number;
     amountInNaira: number;
    };

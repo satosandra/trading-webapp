@@ -87,11 +87,11 @@ export default function GiftcardTransactionSummary({
               </p>
               <p className="text-primary font-bold text-2xl">
                 {transaction_type === "sell"
-                  ? `₦${Number(breakdown?.totalNGN || 0).toLocaleString("en-NG", {
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                    })}`
-                  : `${currency} ${breakdown?.giftCardAmount || form.watch("amount")}`}
+                 ? `₦${Number(breakdown?.totalAmount || 0).toLocaleString("en-NG", {
+                   minimumFractionDigits: 2,
+                   maximumFractionDigits: 2,
+                 })}`
+                : `${currency} ${breakdown?.giftCardAmount || form.watch("amount")}`}
               </p>
             </div>
 

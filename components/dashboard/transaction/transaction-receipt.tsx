@@ -14,6 +14,7 @@ export default function TransactionReceipt({
   withdrawData,
   giftcardData,
   cryptoData,
+  formValues,
 }: {
   receipt_header: string;
   receipt_type: "deposit" | "withdrawal" | "giftcard" | "crypto" | "funding";
@@ -21,6 +22,7 @@ export default function TransactionReceipt({
   withdrawData?: any;
   giftcardData?: any;
   cryptoData?: any;
+  formValues?: any;
 }) {
   const [copiedTxId, setCopiedTxId] = useState(false);
 
@@ -33,6 +35,25 @@ export default function TransactionReceipt({
     setCopiedTxId(true);
     setTimeout(() => setCopiedTxId(false), 2000);
   };
+
+  const handleShare = async () => {
+  const shareText = `Transaction Receipt\n${receipt_header}\nTransaction ID: ${txId}\nStatus: Successful`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Transaction Receipt",
+        text: shareText,
+      });
+    } catch (err) {
+      // User cancelled — do nothing
+    }
+  } else {
+    // Fallback for desktop — open WhatsApp web
+    const encoded = encodeURIComponent(shareText);
+    window.open(`https://wa.me/?text=${encoded}`, "_blank");
+  }
+};
 
 
   const formateDate = (dateStr?: string) => {
@@ -57,13 +78,15 @@ export default function TransactionReceipt({
           {receipt_header}
         </h1>
         <p className="text-content dark:text-foreground/70 text-base md:text-lg text-center">
-           {currencyFormatter(
-            parseFloat(
-              fundingData?.data?.amount || 
-              withdrawData?.data?.amount || 
-              giftcardData?.data?.breakdown?.totalAmount || 
-              "0")
-          )}
+           {receipt_type === "giftcard"
+             ? `${formValues?.country?.currency || "USD"} ${giftcardData?.data?.transaction?.amount || formValues?.amount || "0"}`
+             : currencyFormatter(
+                parseFloat(
+                  fundingData?.data?.amount || 
+                  withdrawData?.data?.amount || 
+                  "0"
+                )
+             )}
         </p>
       </div>
 
@@ -124,40 +147,112 @@ export default function TransactionReceipt({
   </div>
 )}
 
-     {receipt_type === "giftcard" && giftcardData && (
-      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Rate</p>
-          <p className="text-sm text-foreground text-right">
-            1 $ ₦ {giftcardData?.data?.transaction?.rate?.toLocaleString() || "0"}
-          </p>
+    {receipt_type === "giftcard" && giftcardData && (
+      <>
+        <div className="bg-form-input dark:bg-foreground/10 p-3 md:p-4 rounded-md w-full space-y-2">
+           <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1">Card Details</p>
+           <div className="grid grid-cols-2">
+             <p className="text-sm text-content dark:text-foreground/70">Category</p>
+             <p className="text-sm text-foreground text-right">
+               {giftcardData?.data?.transaction?.meta?.giftCardName || formValues?.provider?.name || "N/A"}
+             </p>
+           </div>
+           <div className="grid grid-cols-2">
+             <p className="text-sm text-content dark:text-foreground/70">Product</p>
+             <p className="text-sm text-foreground text-right">
+                {giftcardData?.data?.transaction?.meta?.giftCardName || formValues?.provider?.name || "N/A"}
+             </p>
+           </div>
+           <div className="grid grid-cols-2">
+            <p className="text-sm text-content dark:text-foreground/70">Country</p>
+            <p className="text-sm text-foreground text-right">
+              {formValues?.country?.name || "N/A"}
+            </p>
+           </div>
+           <div className="grid grid-cols-2">
+            <p className="text-sm text-content dark:text-foreground/70">Trade Type</p>
+            <p className="text-sm text-foreground text-right capitalize">
+             {giftcardData?.data?.transaction?.tradeType || "Sell"}
+            </p>
+           </div>
+           <div className="grid grid-cols-2">
+              <p className="text-sm text-content dark:text-foreground/70">Card Type</p>
+              <p className="text-sm text-foreground text-right capitalize">
+              {giftcardData?.data?.transaction?.cardType || formValues?.type || "N/A"}
+              </p>
+           </div>
         </div>
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Service Charge</p>
-          <p className="text-sm text-foreground text-right">
-           ₦{giftcardData?.data?.breakdown?.serviceCharge?.toLocaleString() || "0"}  
-          </p>
+
+        {/* Section 2 ---- Transaction Breakdown */}
+        <div className="bg-form-input dark:bg-foreground/10 p-3 md:p-4 rounded-md w-full space-y-2">
+          <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1">Breakdown</p>
+          <div className="grid grid-cols-2">
+            <p className="text-sm text-content dark:text-foreground/70">Rate</p>
+            <p className="text-sm text-foreground text-right">
+               1 {formValues?.country?.currency || "USD"} = ₦{giftcardData?.data?.transaction?.rate?.toLocaleString() || "0"}
+            </p>
+          </div>
+          <div className="grid grid-cols-2">
+            <p className="tex-sm text-content dark:text-foreground/70">Quantity</p>
+            <p className="text-sm text-foreground text-right">
+             {giftcardData?.data?.transaction?.quantity || formValues?.quantity || "0"}
+            </p>
+          </div>
+          <div className="grid grid-cols-2">
+           <p className="text-sm text-content dark:text-foreground/70">Amount (USD)</p>
+           <p className="text-sm text-foreground text-right">
+            {formValues?.country?.currency || "USD"} {giftcardData?.data?.transaction?.amount || formValues?.amount || "0"}
+           </p>
+          </div>
+          <div className="grid grid-cols-2">
+           <p className="text-sm text-content dark:text-foreground/70">Amount (NGN)</p>
+           <p className="text-sm text-foreground text-right">
+            ₦{giftcardData?.data?.breakdown?.amountInNaira?.toLocaleString() || 
+             Number((giftcardData?.data?.transaction?.amount || 0) * (giftcardData?.data?.transaction?.rate || 0)).toLocaleString() || "0"}
+           </p>
+          </div>
+          <div className="grid grid-cols-2">
+           <p className="text-sm text-content dark:text-foreground/70">Service Fee</p>
+           <p className="text-sm text-foreground text-right">
+            ₦{giftcardData?.data?.breakdown?.serviceCharge?.toLocaleString() || 
+             giftcardData?.data?.breakdown?.serviceFee?.toLocaleString() || "0"}
+           </p>
+          </div>
+          <div className="grid grid-cols-2 border-t border-foreground/10 pt-2 mt-1">
+            <p className="text-sm font-semibold text-primary">Total Amount</p>
+            <p className="text-sm font-semibold text-primary text-right">
+            ₦{giftcardData?.data?.breakdown?.totalAmount?.toLocaleString() || "0"}
+            </p>
+          </div>
         </div>
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Quantity</p>
-          <p className="text-sm text-foreground text-right">
-            {giftcardData?.data?.transaction?.quantity || "0"}
-          </p>
+
+        {/* Section 3 ----- Transaction Info */}
+        <div className="bg-form-input dark:bg-foreground/10 p-3 md:p-4 rounded-md w-full space-y-2">
+           <p className="text-xs font-semibold text-primary uppercase tracking-wide mb-1">Transaction Info</p>
+           <div className="grid grid-cols-2">
+             <p className="text-sm text-content dark:text-foreground/70">Status</p>
+             <p className="text-sm text-green-600 text-right capitalize">
+              {giftcardData?.data?.transaction?.status || "Successful"}
+             </p>
+           </div>
+           <div className="grid grid-cols-2">
+             <p className="text-sm text-content dark:text-foreground/70">Transaction ID</p>
+             <div className="flex items-center justify-end gap-1">
+              <p className="text-sm text-foreground text-right break-all">{txId}</p>
+              <button onClick={handleCopyTxId}>  
+                {copiedTxId ? <IoCheckmarkOutline /> : <IoCopyOutline />}
+              </button>
+             </div>
+           </div>
+           <div className="grid grid-cols-2">
+            <p className="text-sm text-content dark:text-foreground/70">Date & Time</p>
+            <p className="text-sm text-foreground text-right">
+              {formateDate(giftcardData?.data?.transaction?.createdAt)}
+            </p>
+           </div>
         </div>
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Card Type</p>
-          <p className="text-sm text-foreground text-right capitalize">
-            {giftcardData?.data?.transaction?.cardType || "N/A"}
-          </p>
-        </div>
-        <div className="grid grid-cols-2">
-          <p className="text-sm text-content dark:text-foreground/70">Total Amount</p>
-          <p className="text-sm text-foreground text-right">
-           ₦{giftcardData?.data?.breakdown?.totalAmount?.toLocaleString() || "0"}
-          </p>
-        </div>
-      </div>
-     )}
+      </>
+    )}
    
 
       {receipt_type === "funding" && (
@@ -202,7 +297,8 @@ export default function TransactionReceipt({
   </div>
 )}
 
-      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+     {receipt_type !== "giftcard" && (
+       <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">
             Transaction Type
@@ -236,8 +332,10 @@ export default function TransactionReceipt({
           </p>
         </div>
       </div>
+     )}
 
-      <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
+     {receipt_type !== "giftcard" && (
+       <div className="bg-form-input dark:bg-foreground/10 p-2 space-y-2 md:p-4 rounded-md min-h-[70px] w-full">
         <div className="grid grid-cols-2">
           <p className="text-sm text-content dark:text-foreground/70">Status</p>
           <p className="text-sm text-green-600 text-right">Successful</p>
@@ -271,8 +369,10 @@ export default function TransactionReceipt({
           </p>
         </div>
       </div>
+     )}
       <Button
         type="submit"
+        onClick={handleShare}
         className="h-[45px] w-full bg-foreground text-background font-semibold rounded-full mt-4 disabled:bg-primary/70"
       >
         Share Transaction

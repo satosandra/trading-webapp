@@ -513,8 +513,10 @@ const fetchBreakdown = async () => {
 
           {step === "receipt" && (
             <TransactionReceipt
-              receipt_header="$250 AMAZON CARD"
-              receipt_type="giftcard"
+               receipt_header={`${form.watch("provider")?.name || "Giftcard"} - ${form.watch("country")?.name || ""}`}
+               receipt_type="giftcard"
+              giftcardData={giftcardData}
+              formValues={form.getValues()}
             />
           )}
         </Form>

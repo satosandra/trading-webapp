@@ -33,7 +33,6 @@ import {
 } from "@/hooks/api/trades";
 import { useUploadToImageKit } from "@/hooks/api/general";
 import MultiImageUpload from "@/components/forms/multiimage-uploader";
-import { Button } from "@/components/ui/button";
 import OTPInput from "@/components/forms/otp-input";
 import TransactionStatus from "@/components/dashboard/transaction/transaction-status";
 import TransactionReceipt from "@/components/dashboard/transaction/transaction-receipt";
@@ -119,23 +118,25 @@ export default function Page() {
       ?.currency || "USD";
 
   const fetchBreakdown = async (categoryId: string) => {
-    const quantity = form.watch("quantity");
+    const quantity = form.watch("quantity") || 1;
     const amount = form.watch("amount");
-    if (!quantity || !amount || !categoryId) return;
+    const amountToUse = amount ? parseFloat(amount) : 1;
+    if (!categoryId) return;
 
     setLoadingBreakdown(true);
     try {
       const result = await breakdownMutation.mutateAsync({
         giftCardId: categoryId,
         quantity: quantity.toString(),
-        amount: parseFloat(amount),
+        amount: amountToUse,
         tradeType: "sell",
       });
       const data = result.data ?? result.data;
       setBreakdown(data);
       form.setValue("breakdown", data);
-    } catch (error) {
-      console.error("Breakdown Error:", error);
+    } catch (error: any) {
+      const message = error?.response?.data?.message || "Failed to get rate. Please try again.";
+      popup.error(message);
     } finally {
       setLoadingBreakdown(false);
     }
@@ -174,7 +175,7 @@ export default function Page() {
     try {
       const allUrls = [
         ...uploadedUrls,
-        ...((formData.proof || []).filter(
+        ...((formData.proof || []).filter(  
           (item: any): item is string => typeof item === "string"
         )),
       ];
@@ -388,9 +389,9 @@ export default function Page() {
                             Getting rate...
                           </p>
                         )}
-                        {breakdown && !loadingBreakdown && !form.watch("amount") && (
+                        {breakdown && !loadingBreakdown && (
                           <p className="text-xs text-content dark:text-foreground/70">
-                            Rate 1: {currencyCode} =  ₦{Number(breakdown.exchangeRate || breakdown.rate || 0).toLocaleString()}
+                            Rate: 1 {currencyCode} = ₦{Number(breakdown.exchangeRate || breakdown.rate || 0).toLocaleString()}
                           </p>
                         )}
                       </div>
@@ -652,9 +653,10 @@ export default function Page() {
           {/* ─── RECEIPT STEP ─── */}
           {step === "receipt" && (
             <TransactionReceipt
-              receipt_header="$250 AMAZON CARD"
+              receipt_header={`${form.watch("provider")?.name || "Giftcard"} - ${form.watch("country")?.name || ""}`}
               receipt_type="giftcard"
               giftcardData={giftcardData}
+              formValues={form.getValues()}
             />
           )}
         </Form>
