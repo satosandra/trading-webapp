@@ -137,9 +137,9 @@ export default function CryptoTransactionDetailModal({ reference, onClose }: Cry
                   <DetailRow label="Total Amount"     value={currencyFormatter(transaction.totalAmount)} />
                   <DetailRow label="Balance Before"   value={currencyFormatter(transaction.balanceBefore)} />
                   <DetailRow label="Balance After"    value={currencyFormatter(transaction.balanceAfter)} />
-                  <DetailRow label="Date"             value={transaction.createdAt ? new Date(transaction.createdAt).toLocaleString() : "N/A"} />
+                  <DetailRow label="Date" value={transaction.createdAt ? new Date(transaction.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(transaction.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "N/A"} />
                   {transaction.reviewedAt && (
-                    <DetailRow label="Reviewed At"    value={new Date(transaction.reviewedAt).toLocaleString()} />
+                    <DetailRow label="Reviewed At" value={new Date(transaction.reviewedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(transaction.reviewedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })} />
                   )}
                   {/* Wallet address spans full width due to length */}
                   <div className="col-span-2">
