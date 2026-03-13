@@ -95,7 +95,9 @@ const MultiImageUpload = forwardRef<HTMLDivElement, MultiImageUploadProps>(
               />
             </div>
             <div className="flex-1">
-              <p className="text-sm w-full">{(item as File).name}</p>
+              <p className="text-sm w-full truncate">
+                {isFile ? (item as File).name : `Image ${index + 1}`}
+              </p>
             </div>
 
             <div className="flex flex-col justify-center gap-2">
@@ -116,10 +118,10 @@ const MultiImageUpload = forwardRef<HTMLDivElement, MultiImageUploadProps>(
       return (
         <div
           key={index}
-          className="p-4 w-full min-h-[130px] rounded-xl text-primary border border-dashed border-primary flex flex-col gap-2 items-center justify-center cursor-pointer hover:border-primary/80 hover:bg-primary/5 transition-colors"
+          className="p-3 w-full min-h-[80px] rounded-xl text-primary border border-dashed border-primary flex flex-col gap-2 items-center justify-center cursor-pointer hover:border-primary/80 hover:bg-primary/5 transition-colors"
           onClick={() => handleFileSelect(index, false)}
         >
-          <RiFolderUploadFill className="text-6xl" />
+          <RiFolderUploadFill className="text-4xl" />
           <Button
             variant={"outline"}
             type="button"

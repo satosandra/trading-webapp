@@ -13,11 +13,13 @@ export default function TransactionStatus({
   subText,
   status,
   displayReceipt,
+  showCopy = true,
 }: {
   text: string;
   subText: string;
   status: "successful" | "failed" | "pending";
   displayReceipt?: () => void;
+  showCopy?: boolean;
 }) {
   const router = useRouter();
   const [copied, setCopied] = useState(false);
@@ -43,9 +45,11 @@ export default function TransactionStatus({
              <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
               {subText}
              </p>
-             <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
+             {showCopy && (
+               <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
                  {copied ? <IoCheckmarkOutline className="text-green-500" /> : <IoCopyOutline />}
              </button>
+             )}
             </div>
           </div>
         </div>
@@ -64,9 +68,11 @@ export default function TransactionStatus({
              <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
               {subText}
              </p>
-             <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
+             {showCopy && (
+               <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
                  {copied ? <IoCheckmarkOutline className="text-green-500" /> : <IoCopyOutline />}
              </button>
+             )}
             </div>
           </div>
           <div className="grid grid-cols-2 md:flex gap-2 items-center mt-4">
@@ -100,9 +106,11 @@ export default function TransactionStatus({
              <p className="text-content dark:text-foreground/70 text-sm md:text-base text-center">
               {subText}
              </p>
-             <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
+            {showCopy && (
+               <button onClick={handleCopy} className="text-content dark:text-white/60 hover:text-primary transition-colors">
                  {copied ? <IoCheckmarkOutline className="text-green-500" /> : <IoCopyOutline />}
              </button>
+             )}
             </div>
           </div>
           <div className="grid grid-cols-2 md:flex gap-2 items-center mt-4">

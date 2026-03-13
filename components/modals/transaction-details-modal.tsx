@@ -125,11 +125,9 @@ export default function TransactionDetailModal({ reference, onClose }: Transacti
                 <DetailRow label="Purpose"        value={tx.purpose} />
                 <DetailRow label="Provider"       value={tx.provider} />
                 <DetailRow label="Description"    value={tx.description} />
-                <DetailRow label="Balance Before" value={currencyFormatter(tx.balanceBefore)} />
-                <DetailRow label="Balance After"  value={currencyFormatter(tx.balanceAfter)} />
                 <DetailRow
                   label="Date"
-                  value={tx.createdAt ? new Date(tx.createdAt).toLocaleString() : "N/A"}
+                  value={tx.createdAt ? new Date(tx.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(tx.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "N/A"}
                 />
               </div>
 

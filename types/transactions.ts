@@ -89,6 +89,13 @@ export interface GiftcardTransactionItem {
     cardImages: string[];
     giftCardName?: string;
     giftCardCurrency?: string;
+    chargeInfo?: {
+      baseAmount: number;
+      totalAmount: number;
+      serviceCharge: number;
+      chargeType: string;
+      chargeValue: number;
+    }
   };
   createdAt: string;
   updatedAt: string;
@@ -158,6 +165,13 @@ export interface GiftcardTransactionDetailRespsonse {
       cardImages: string[];
       giftCardName: string;
       giftCardCurrency: string;
+      chargeInfo?: {
+        baseAmount: number;
+        totalAmount: number;
+        serviceCharge: number;
+        chargeType: string;
+        chargeValue: number;
+      }
     };
     createdAt: string;
     updatedAt: string;

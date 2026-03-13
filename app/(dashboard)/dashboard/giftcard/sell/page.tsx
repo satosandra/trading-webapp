@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef  } from "react";
 import {
   Form,
   FormControl,
@@ -74,7 +74,8 @@ export default function Page() {
   const [giftcardData, setGiftcardData] = useState<any>(null);
   const [breakdown, setBreakdown] = useState<any>(null);
   const [loadingBreakdown, setLoadingBreakdown] = useState(false);
-  const [uploadedUrls, setUploadedUrls] = useState<string[]>([]);
+  const uploadedUrlsRef = useRef<string[]>([]);
+ // const [uploadedUrls, setUploadedUrls] = useState<string[]>([]);
 
   const { data: categoriesData, isPending: loadingCategories } =
     useGetGiftcardCategories("sell");
@@ -173,12 +174,7 @@ export default function Page() {
     const formData = form.getValues();
 
     try {
-      const allUrls = [
-        ...uploadedUrls,
-        ...((formData.proof || []).filter(  
-          (item: any): item is string => typeof item === "string"
-        )),
-      ];
+      const allUrls = [...new Set(uploadedUrlsRef.current)];
 
       const result = await tradeMutation.mutateAsync({
         giftCardId: formData.category.id,
@@ -331,7 +327,7 @@ export default function Page() {
                                 <img
                                   src={country.flag}
                                   alt={country.name}
-                                  className="w-5 h-4 object-cover flex-shrink-0"
+                                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
                                 />
                                 <span>{country.name}</span>
                               </div>
@@ -442,14 +438,9 @@ export default function Page() {
                         id="amount"
                         placeholder="Enter amount"
                         {...field}
-                        onChange={(e) => {
-                          field.onChange(e);
-                          const val = parseFloat(e.target.value);
-                          if (selectedCard && val >= selectedCard.sellMinAmount && val <= selectedCard.sellMaxAmount) {
-                            const catId = form.watch("category")?.id;
-                            if (catId) fetchBreakdown(catId);
-                          }
-                        }}
+                       onChange={(e) => {
+                        field.onChange(e);
+                       }}
                       />
                     </FormControl>
                      {selectedCard && (
@@ -536,24 +527,22 @@ export default function Page() {
                       <MultiImageUpload
                         value={field.value || []}
                         onChange={async (files) => {
-                          field.onChange(files);
-                          // Upload new File objects immediately
-                          const newFiles = files.filter(
-                            (f): f is File => f instanceof File
-                          );
-                          if (newFiles.length > 0) {
+                           field.onChange(files);
+
+                           // Sync ref on removals - keep only URLs still present in files 
+                           const currentUrls = files.filter((f): f is string => typeof f === "string");
+                           uploadedUrlsRef.current = currentUrls; 
+
+                           const newFiles = files.filter((f): f is File => f instanceof File);
+                           if (newFiles.length > 0) {
                             try {
-                              const urls = await uploadMutation.mutateAsync(newFiles);
-                              setUploadedUrls((prev) => [...prev, ...urls]);
-                              // Replace File objects with uploaded URLs in form
-                              const existingUrls = files.filter(
-                                (f): f is string => typeof f === "string"
-                              );
-                              field.onChange([...existingUrls, ...urls]);
+                             const urls = await uploadMutation.mutateAsync(newFiles);
+                             uploadedUrlsRef.current = [...uploadedUrlsRef.current, ...urls];
+                             field.onChange([...uploadedUrlsRef.current]);
                             } catch {
-                              popup.error("Image upload failed. Please try again.");
+                             popup.error("Image upload failed. Please try again.");
                             }
-                          }
+                           }
                         }}
                         maxImages={10}
                       />
@@ -631,22 +620,11 @@ export default function Page() {
           {/* ─── STATUS STEP ─── */}
           {step === "status" && (
             <TransactionStatus
-              text={
-                giftcardData?.data?.transaction?.status === "pending"
-                  ? "Card Submitted!"
-                  : "Card received!"
-              }
-              subText={
-                giftcardData?.data?.transaction?.status === "pending"
-                  ? "Your card has been submitted for review. You'll be notified once it's approved."
-                  : "Your card has been received. Your payment will be sent to your bank immediately."
-              }
-              status={
-                giftcardData?.data?.transaction?.status === "pending"
-                  ? "pending"
-                  : "successful"
-              }
+              text="Card Submitted!"
+              subText="Your card has been submitted for review. You'll be notified once it's approved."
+              status="successful"
               displayReceipt={handleViewReceipt}
+              showCopy={false}
             />
           )}
 

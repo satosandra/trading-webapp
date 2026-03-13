@@ -142,7 +142,6 @@ export default function Page() {
           ) : (
            <TransactionTable 
              transactions={transactionsData?.data?.data || []} 
-             onRowClick={(reference) => router.push(`/dashboard/transactions/${reference}`)}
              />
           )}
         </div>

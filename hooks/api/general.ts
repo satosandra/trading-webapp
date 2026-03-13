@@ -78,11 +78,9 @@ export const useGetWalletProviders = () =>
 export const useUploadToImageKit = () => {
    return useMutation<string[], unknown, File[]>({
      mutationFn: async (files: File[]) => {
-       // Get signature first 
-       const signatureResponse = await apiUtils.get(API_ENDPOINTS.general.getImageKitSignature) as ImageKitSignatureResponse;
-       console.log('ImageKit Signature Response:', signatureResponse);
-       
-       const uploadPromises = files.map(async (file) => {
+      const uploadPromises = files.map(async (file) => {
+        const signatureResponse = await apiUtils.get(API_ENDPOINTS.general.getImageKitSignature) as ImageKitSignatureResponse;
+
          const formData = new FormData();
          formData.append('file', file);
          formData.append('publicKey', process.env.NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY || '');
@@ -94,18 +92,15 @@ export const useUploadToImageKit = () => {
 
          const response = await fetch('https://upload.imagekit.io/api/v1/files/upload', {
            method: 'POST',
-           body: formData
+           body: formData,
          });
 
-         if (!response.ok) {
-           throw new Error('ImageKit upload failed');
-         }
-
+         if (!response.ok) throw new Error('ImageKit upload failed');
          const data = await response.json();
          return data.url;
-       });
+      });
 
-       return Promise.all(uploadPromises);
+      return Promise.all(uploadPromises);
      }
    });
 };

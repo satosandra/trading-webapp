@@ -289,6 +289,7 @@ const fetchBreakdown = async () => {
                           form.setValue("country", selected);
                           form.setValue("category", { id: "", name: "" });
                           setBreakdown(null);
+                          setTimeout(fetchBreakdown, 300);
                         }}
                       >
                         <SelectTrigger className="h-[45px] w-full bg-form-input dark:bg-white/10 rounded">
@@ -309,7 +310,7 @@ const fetchBreakdown = async () => {
                                 <img
                                   src={country.flag}
                                   alt={country.name}
-                                  className="w-5 h-4 object-cover flex-shrink-0"
+                                  className="w-8 h-8 rounded-full object-cover flex-shrink-0"
                                 />
                                 <span>{country.name}</span>
                               </div>
@@ -341,9 +342,10 @@ const fetchBreakdown = async () => {
                               <button
                                 key={price}
                                 type="button"
-                                onClick={() =>
-                                  form.setValue("amount", price.toString())
-                                }
+                                onClick={() => {
+                                  form.setValue("amount", price.toString());
+                                  setTimeout(fetchBreakdown, 0);
+                                }}
                                 className={cn(
                                   "px-3 py-1 rounded-full text-xs border transition-colors",
                                   form.watch("amount") === price.toString()
@@ -366,7 +368,10 @@ const fetchBreakdown = async () => {
                             }))}
                             placeholder="Select amount"
                             value={form.watch("amount")}
-                            onChange={(val) => form.setValue("amount", val)}
+                            onChange={(val) => {
+                              form.setValue("amount", val);
+                              setTimeout(fetchBreakdown, 0)
+                            }}
                           />
                         ) : (
                           // Free input
@@ -375,6 +380,10 @@ const fetchBreakdown = async () => {
                             type="number"
                             placeholder="Enter amount"
                             {...field}
+                            onChange={(e) => {
+                              field.onChange(e);
+                              setTimeout(fetchBreakdown, 0);
+                            }}
                           />
                         )}
                       </div>
@@ -393,6 +402,14 @@ const fetchBreakdown = async () => {
                         Range: {currencyCode} {minPrice} - {currencyCode} {maxPrice}
                       </p>
                      )}
+                     {loadingBreakdown && (
+                      <p className="text-xs text-content dark:text-foreground/70 mt-1">Getting rate...</p>
+                     )}
+                     {breakdown && !loadingBreakdown && (
+                      <p className="text-xs text-content dark:text-foreground/70 mt-1">
+                         Rate: 1 {currencyCode} ₦{breakdown.exchangeRate?.toLocaleString() || "0"} • You pay ₦{Number(breakdown.amountInNaira ?? breakdown.totalAmount ?? 0).toLocaleString()}
+                      </p>
+                     )}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -408,7 +425,7 @@ const fetchBreakdown = async () => {
                       Quantity
                     </FormLabel>
                     <FormControl>
-                      <div className="flex gap-2">
+                      {/* <div className="flex gap-2">
                         <TextInput
                           type="number"
                           id="quantity"
@@ -433,13 +450,18 @@ const fetchBreakdown = async () => {
                         >
                           {loadingBreakdown ? "Loading..." : "Get Rate"}
                         </Button>
-                      </div>
+                      </div> */}
+                      <TextInput 
+                       type='number'
+                       id="quantity"
+                       {...field}
+                       className="w-full"
+                       onChange={(e) => {
+                        field.onChange(e);
+                        setTimeout(fetchBreakdown, 0);
+                       }}
+                      />
                     </FormControl>
-                    {breakdown && (
-                      <p className="text-xs text-content dark:text-foreground/70 mt-1">
-                        Rate: 1 {currencyCode} = ₦{breakdown.exchangeRate?.toLocaleString() || "0"}
-                      </p>
-                    )}
                     <FormMessage />
                   </FormItem>
                 )}

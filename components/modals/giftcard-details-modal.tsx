@@ -114,9 +114,10 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                   <p className="text-xs uppercase tracking-widest text-muted-foreground">
                     {gc.tradeType} • {gc.meta?.giftCardName}
                   </p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wide mt-1">Total Amount</p>
                   <p className={`text-3xl font-black ${gc.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
                     {gc.direction === "CREDIT" ? "+" : "−"}
-                    {currencyFormatter(gc.payableAmount)}
+                     {currencyFormatter(gc.meta?.chargeInfo?.totalAmount ?? gc.payableAmount)}
                   </p>
                 </div>
 
@@ -128,10 +129,9 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                   <DetailRow label="Amount (USD)"    value={`$${gc.amount}`} />
                   <DetailRow label="Rate"            value={currencyFormatter(gc.rate)} />
                   <DetailRow label="Service Charge"  value={currencyFormatter(gc.serviceCharge)} />
-                  <DetailRow label="Balance Before"  value={currencyFormatter(gc.balanceBefore)} />
-                  <DetailRow label="Balance After"   value={currencyFormatter(gc.balanceAfter)} />
-                  <DetailRow label="Currency"        value={gc.meta?.giftCardCurrency || "N/A"} />
-                  <DetailRow label="Date"            value={gc.createdAt ? new Date(gc.createdAt).toLocaleString() : "N/A"} />
+                  <DetailRow label="Payable Amount" value={currencyFormatter(gc.payableAmount)} />
+                  <DetailRow label="Currency" value={gc.meta?.giftCardCurrency || "N/A"} />
+                  <DetailRow label="Date"       value={gc.createdAt ? new Date(gc.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(gc.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "N/A"} />
                   {gc.reviewNote && (
                     <div className="col-span-2">
                       <DetailRow label="Review Note" value={gc.reviewNote} />
@@ -149,7 +149,7 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                           key={i}
                           src={url}
                           alt={`card-${i}`}
-                          className="rounded-lg w-[300px] h-[140px] object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                          className="rounded-lg w-[150px] h-[80px] object-cover cursor-pointer hover:opacity-90 transition-opacity"
                           onClick={() => setZoomedImage(url)}
                         />
                       ))}

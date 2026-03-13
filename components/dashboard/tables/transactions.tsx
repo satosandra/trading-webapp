@@ -120,7 +120,7 @@ export default function TransactionTable({
             <TableHead className="min-w-[90px]">Status</TableHead>
 
             {/* All: Action */}
-            {/* <TableHead className="min-w-[70px]">Action</TableHead> */}
+            <TableHead className="min-w-[70px]">Action</TableHead>
           </TableRow>
         </TableHeader>
 
@@ -279,6 +279,15 @@ export default function TransactionTable({
                 <Badge className={`${getStatusColor(transaction.status as any)} text-[10px] px-2 py-0.5`}>
                   {transaction.status}
                 </Badge>
+              </TableCell>
+
+              <TableCell className="py-2">
+                <button
+                  onClick={(e) => { e.stopPropagation(); setSelectedRef(transaction.reference); }}
+                  className="text-xs bg-[#122536] dark:bg-white text-white dark:text-[#122536] px-3 py-1.5 rounded-full font-medium hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                 View 
+                </button>
               </TableCell>
             </TableRow>
           ))}
