@@ -257,6 +257,19 @@ export interface CryptoTransactionDetailResponse {
   path: string;
 }
 
+export interface CryptoStatsResponse {
+  success: boolean;
+  message: string;
+  data: {
+    totalBuyAmount: number;
+    totalBuy: number;
+    totalSellAmount: number;
+    totalSell: number;
+  };
+  timestamp: string;
+  path: string;
+}
+
 // Monthly Volume 
 export interface MonthlyVolumeResponse {
   success: boolean;

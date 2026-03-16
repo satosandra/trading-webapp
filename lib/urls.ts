@@ -161,6 +161,7 @@ export const API_ENDPOINTS = {
     crypto: {
       get: "/crypto-transactions",
       getDetails: "/crypto-transactions/:reference",
+      getStats: "/crypto-transactions/stats",
     },
     giftcard: {
       get: "/giftcard-transactions",

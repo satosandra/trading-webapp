@@ -11,6 +11,7 @@ import {
   CryptoTransactionDetailResponse,
   MonthlyVolumeResponse,
   YearlyVolumeResponse,
+  CryptoStatsResponse,
 } from "@/types/transactions";
 
 // --- CRYPTO ---
@@ -42,6 +43,13 @@ export const useCryptoTransactionDetails = (reference: string) =>
       }),
       enabled: !!reference
    });
+
+   export const useCryptoStats = () => {
+     return useQuery<CryptoStatsResponse>({
+        queryKey: ["crypto-stats"],
+        queryFn: () => apiUtils.get(API_ENDPOINTS.transactions.crypto.getStats),
+     });
+   };
 
 // --- GIFTCARD ---
 export const useGiftcardTransactions = (params?: Record<string, any>) => {
