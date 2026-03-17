@@ -115,8 +115,13 @@ export default function TransactionDetailModal({ reference, onClose }: Transacti
                 </p>
                 <p className={`text-3xl font-black ${tx.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
                   {tx.direction === "CREDIT" ? "+" : "−"}
-                  {currencyFormatter(tx.amount)}
+                  {currencyFormatter(tx.metadata?.chargeInfo?.totalDeduction ?? tx.amount)}
                 </p>
+                {tx.metadata?.chargeInfo && (
+                  <p className="text-xs text-muted-foreground">
+                    {currencyFormatter(tx.metadata.chargeInfo.baseAmount ?? tx.amount)} + {currencyFormatter(tx.metadata.chargeInfo.chargeAmount ?? 0)} fee
+                  </p>
+                )}
               </div>
 
               {/* Detail grid */}
@@ -125,10 +130,28 @@ export default function TransactionDetailModal({ reference, onClose }: Transacti
                 <DetailRow label="Purpose"        value={tx.purpose} />
                 <DetailRow label="Provider"       value={tx.provider} />
                 <DetailRow label="Description"    value={tx.description} />
-                <DetailRow
-                  label="Date"
-                  value={tx.createdAt ? new Date(tx.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(tx.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "N/A"}
-                />
+                {tx.metadata?.accountName && (
+                  <DetailRow label="Account Name" value={tx.metadata.accountName} />
+                )}
+                {tx.metadata?.accountNumber && (
+                  <DetailRow label="Account Number" value={tx.metadata.accountNumber} />
+                )}
+                {tx.metadata?.bankName && (
+                  <DetailRow label="Bank Name" value={tx.metadata.bankName} />
+                )}
+                {tx.metadata?.provider && (
+                  <DetailRow label="Provider" value={tx.metadata.provider} />
+                )}
+                 {tx.metadata?.chargeInfo?.baseAmount !== undefined  && (
+                  <DetailRow label="Base Amount" value={currencyFormatter(tx.metadata.chargeInfo.baseAmount)} />
+                 )}
+                 {tx.metadata?.chargeInfo?.chargeAmount !== undefined  && (
+                  <DetailRow label="Service Charge"  value={currencyFormatter(tx.metadata.chargeInfo.chargeAmount)} />
+                 )}
+                 {tx.metadata?.chargeInfo?.totalDeduction !== undefined && (
+                  <DetailRow label="Amount withdrawn" value={currencyFormatter(tx.metadata.chargeInfo.baseAmount ?? tx.amount)} />
+                 )}
+                <DetailRow label="Date" value={tx.createdAt ? new Date(tx.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(tx.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "N/A"} />
               </div>
 
               {/* Close button */}

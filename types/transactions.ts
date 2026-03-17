@@ -10,6 +10,23 @@ export interface TransactionItem {
   purpose: string;
   provider: string;
   description: string;
+  displayType?: string;
+  metadata?: {
+    provider?: string;
+    accountNumber?: string;
+    accountName?: string;
+    bankName?: string;
+    bankCode?: string;
+    remark?: string;
+    chargeInfo?: {
+      baseAmount?: number;
+      chargeAmount?: number;
+      chargeType?: string;
+      chargeValue?: number;
+      totalDeduction?: number;
+    };
+    [key: string]: any;
+  }
   cardType?: string;
   balanceBefore: number;
   balanceAfter: number;
@@ -17,7 +34,6 @@ export interface TransactionItem {
   amountUSD?: number | null;
   createdAt: string;
   updatedAt: string;
-  metadata?: Record<string, any>;
 }
 
 export interface TransactionListResponse {

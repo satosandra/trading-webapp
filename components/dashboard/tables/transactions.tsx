@@ -203,12 +203,14 @@ export default function TransactionTable({
               {!isGiftcard && (
                 <TableCell className="py-2">
                   <p className="text-xs capitalize">
-                    {transaction.purpose
-                      ? transaction.purpose
-                      : transaction.type
-                          .replace(/_/g, " ")
-                          .toLowerCase()
-                          .replace(/\b\w/g, (c) => c.toUpperCase())}
+                    {(transaction.displayType && transaction.displayType.trim() !== "") 
+                       ? transaction.displayType
+                       : transaction.purpose
+                        ? transaction.purpose
+                        : transaction.type 
+                           .replace(/_/g, " ")
+                           .toLowerCase()
+                           .replace(/\b\w/g, (c) => c.toUpperCase())}
                   </p>
                 </TableCell>
               )}
