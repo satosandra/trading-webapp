@@ -29,9 +29,7 @@ export default function DashboardNav() {
       </div>
 
       <div className="flex gap-2 items-center">
-        <div className="h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center">
-          <ThemeToggle />
-        </div>
+         <ThemeToggle />
         <Link
           href="/dashboard/notification"
           className="relative h-8 w-8 md:h-12 md:w-12 lg:h-[64px] lg:w-[64px] hover:bg-primary hover:text-white/80 rounded-full bg-card dark:bg-foreground/10 text-primary transition-colors flex justify-center items-center"

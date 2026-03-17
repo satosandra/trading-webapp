@@ -181,12 +181,14 @@ export interface GiftcardTransactionDetailRespsonse {
       cardImages: string[];
       giftCardName: string;
       giftCardCurrency: string;
+      processedBy?: string;
       chargeInfo?: {
         baseAmount: number;
         totalAmount: number;
         serviceCharge: number;
         chargeType: string;
         chargeValue: number;
+        totalDeduction?: number;
       }
     };
     createdAt: string;

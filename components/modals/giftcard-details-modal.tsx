@@ -112,7 +112,7 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                 {/* Amount hero */}
                 <div className="text-center py-6 rounded-xl bg-muted/40 dark:bg-white/5 border border-border dark:border-white/10 space-y-1">
                   <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                    {gc.tradeType} • {gc.meta?.giftCardName}
+                    {gc.tradeType} • {gc.meta?.giftCardName} • {gc.meta?.giftCardCurrency}
                   </p>
                   <p className="text-xs text-muted-foreground uppercase tracking-wide mt-1">Total Amount</p>
                   <p className={`text-3xl font-black ${gc.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
@@ -131,6 +131,18 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                   <DetailRow label="Service Charge"  value={currencyFormatter(gc.serviceCharge)} />
                   <DetailRow label="Payable Amount" value={currencyFormatter(gc.payableAmount)} />
                   <DetailRow label="Currency" value={gc.meta?.giftCardCurrency || "N/A"} />
+                  {gc?.meta?.processedBy && (
+                    <DetailRow label="Processed By" value={gc.meta.processedBy} />
+                  )}
+                  {gc.meta?.chargeInfo?.baseAmount !== undefined && (
+                    <DetailRow label="Base Amount" value={currencyFormatter(gc.meta.chargeInfo.baseAmount)} />
+                  )}
+                  {gc.meta?.chargeInfo?.serviceCharge !== undefined && (
+                    <DetailRow label="Charge Value" value={`${gc.meta.chargeInfo.chargeValue}% (${gc.meta.chargeInfo.chargeType})`} />
+                  )}
+                  {gc.meta?.chargeInfo?.totalDeduction !== undefined && (
+                    <DetailRow label="Total Deduction" value={currencyFormatter(gc.meta.chargeInfo.totalDeduction)} />
+                  )}
                   <DetailRow label="Date"       value={gc.createdAt ? new Date(gc.createdAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) + " • " + new Date(gc.createdAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "N/A"} />
                   {gc.reviewNote && (
                     <div className="col-span-2">
