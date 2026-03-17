@@ -151,7 +151,6 @@ export interface GiftcardTransactionDetailRespsonse {
   message: string;
   data: {
     _id: string;
-    giftCardId: string;
     userId: string;
     reference: string;
     tradeType: "sell" | "buy";
@@ -177,6 +176,17 @@ export interface GiftcardTransactionDetailRespsonse {
     accountNumber: string;
     originalRate: number;
     originalAmount: number;
+    giftCardId: string | {
+      _id: string;
+      name: string;
+      logo?: string;
+      type?: string;
+      countryId?: {
+        _id: string;
+        name: string;
+        flag: string;
+      }
+    };
     meta: {
       cardImages: string[];
       giftCardName: string;

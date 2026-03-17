@@ -134,6 +134,9 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                   {gc?.meta?.processedBy && (
                     <DetailRow label="Processed By" value={gc.meta.processedBy} />
                   )}
+                  {typeof gc.giftCardId === "object" && gc.giftCardId?.countryId?.name && (
+                    <DetailRow label="Country" value={gc.giftCardId.countryId.name} />
+                  )}
                   {gc.meta?.chargeInfo?.baseAmount !== undefined && (
                     <DetailRow label="Base Amount" value={currencyFormatter(gc.meta.chargeInfo.baseAmount)} />
                   )}
@@ -155,17 +158,17 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                 {gc.cards && gc.cards.length > 0 && (
                   <div className="space-y-2">
                     <p className="text-xs text-muted-foreground uppercase tracking-wide">Uploaded Cards</p>
-                    <div className="flex flex-wrap gap-2">
+                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                       {gc.cards.map((url: string, i: number) => (
-                        <img
+                        <img 
                           key={i}
                           src={url}
                           alt={`card-${i}`}
-                          className="rounded-lg w-[150px] h-[80px] object-cover cursor-pointer hover:opacity-90 transition-opacity"
+                          className="rounded-lg w-full h-[90px] object-cover cursor-pointer hover:opacity-90 transition-opacity"
                           onClick={() => setZoomedImage(url)}
                         />
                       ))}
-                    </div>
+                     </div>
                   </div>
                 )}
 
