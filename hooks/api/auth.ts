@@ -40,6 +40,7 @@ import {
 import { useAuthStore } from "@/context/auth";
 import { useRouter } from "next/navigation";
 import { popup } from "../custom-toast";
+import { getFCMToken } from "@/lib/firebase";
 
 // Register
 
@@ -68,7 +69,13 @@ export function useLogin() {
   const { setAuthData } = useAuthStore();
 
   return useMutation<LoginResponse, unknown, LoginRequest>({
-    mutationFn: (payload) => apiUtils.post(API_ENDPOINTS.auth.login, payload),
+   mutationFn: async (payload) => {
+     const fcmToken = await getFCMToken();
+     return apiUtils.post(API_ENDPOINTS.auth.login, {
+      ...payload,
+      ...(fcmToken && { fcmToken } ),
+     });
+   },
     
     onSuccess: (data, variables) => {
   const email = variables.email;

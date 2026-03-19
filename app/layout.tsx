@@ -5,6 +5,7 @@ import Nav from "@/components/layout/nav";
 import { ThemeProvider } from "@/context/theme";
 import { Toaster } from "sonner";
 import { QueryProvider } from "@/providers/query-provider";
+import FirebaseInit from "@/components/firebase-init";
 
 const worksans = Work_Sans({
   variable: "--font-worksans",
@@ -32,6 +33,7 @@ export default function RootLayout({
           <ThemeProvider>
             <Toaster position="top-center" />
             <Nav />
+            <FirebaseInit /> 
             {children}
           </ThemeProvider>
         </QueryProvider>
