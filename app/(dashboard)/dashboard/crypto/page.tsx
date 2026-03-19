@@ -37,6 +37,8 @@ export default function Page() {
      description:   `${tx.tradeType?.toUpperCase()} ${tx.cryptoAmount} ${tx.meta?.cryptoCode}`,
      balanceBefore: tx.balanceBefore,
      balanceAfter: tx.balanceAfter,
+     reviewAmount: tx.reviewAmount || null,
+     reviewNote: tx.reviewNote || null,
      createdAt: tx.createdAt,
      updatedAt: tx.updatedAt,
      metadata: tx.meta

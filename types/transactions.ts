@@ -4,6 +4,8 @@ export interface TransactionItem {
   id: string | number;
   reference: string;
   amount: number;
+  reviewAmount?: number | null;
+  reviewNote?: string | null;
   direction: "DEBIT" | "CREDIT";
   type: string;
   status: "success" | "processing" | "failed" | "pending";

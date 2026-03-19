@@ -117,9 +117,20 @@ export default function CryptoTransactionDetailModal({ reference, onClose }: Cry
                   <p className="text-xs uppercase tracking-widest text-muted-foreground">
                     {transaction.tradeType === "sell" ? "Amount Received" : "Amount Paid"}
                   </p>
-                  <p className="text-3xl font-black text-foreground">
-                    {currencyFormatter(transaction.fiatAmount + (transaction.serviceFee || 0))}
-                  </p>
+                   {transaction.reviewAmount ? (
+                     <div className="space-y-1">
+                        <p className="text-2xl font-black text-red-500 line-through">
+                         {currencyFormatter(transaction.fiatAmount + (transaction.serviceFee || 0))}
+                        </p>
+                        <p className="text-2xl font-black text-green-600">
+                          {currencyFormatter(transaction.reviewAmount)}
+                        </p>
+                      </div>
+                   ): (
+                    <p className="text-3xl font-black text-foreground">
+                      {currencyFormatter(transaction.fiatAmount + (transaction.serviceFee || 0))}
+                    </p>
+                   )}
                   <p className="text-sm text-muted-foreground">
                     ${transaction.cryptoAmount?.toLocaleString()} {transaction.meta?.cryptoCode}
                   </p>
@@ -145,6 +156,11 @@ export default function CryptoTransactionDetailModal({ reference, onClose }: Cry
                   <div className="col-span-2">
                     <DetailRow label="Wallet Address" value={transaction.walletAddress} mono />
                   </div>
+                  {transaction.reviewNote && (
+                    <div className="col-span-2">
+                      <DetailRow label="Comment" value={transaction.reviewNote} />
+                    </div>
+                  )}
                 </div>
 
                 {/* Proof image */}

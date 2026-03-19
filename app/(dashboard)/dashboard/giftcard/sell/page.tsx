@@ -121,8 +121,9 @@ export default function Page() {
   const fetchBreakdown = async (categoryId: string) => {
     const quantity = form.watch("quantity") || 1;
     const amount = form.watch("amount");
-    const amountToUse = amount ? parseFloat(amount) : 1;
     if (!categoryId) return;
+    if (!amount || parseFloat(amount) <= 0) return;
+    const amountToUse = parseFloat(amount);
 
     setLoadingBreakdown(true);
     try {
@@ -369,15 +370,18 @@ export default function Page() {
                               : "Select product"
                           }
                           value={field.value?.id}
-                          onChange={(value) => {
-                            const selected = giftcardsData?.data?.find(
-                              (card: any) => card._id === value
-                            );
-                            if (selected) {
-                              field.onChange({ id: selected._id, name: selected.name });
+                         onChange={(value) => {
+                          const selected = giftcardsData?.data?.find(
+                            (card: any) => card._id === value
+                         );
+                         if (selected) {
+                           field.onChange({ id: selected._id, name: selected.name });
+                           const amount = form.getValues("amount");
+                            if (amount && parseFloat(amount) > 0) {
                               fetchBreakdown(selected._id);
                             }
-                          }}
+                           }
+                        }}
                         />
                         {/* Rate display after product selected */}
                         {loadingBreakdown && (
@@ -440,6 +444,8 @@ export default function Page() {
                         {...field}
                        onChange={(e) => {
                         field.onChange(e);
+                        const catId = form.watch("category")?.id;
+                        if (catId) fetchBreakdown(catId); 
                        }}
                       />
                     </FormControl>

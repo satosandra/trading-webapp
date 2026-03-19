@@ -252,12 +252,29 @@ export default function TransactionTable({
               )}
 
               {/* All: Amount NGN */}
-              <TableCell className="py-2 font-semibold">
+              {/* <TableCell className="py-2 font-semibold">
                 <span className={transaction.direction === "CREDIT" ? "text-green-600 text-xs" : "text-red-600 text-xs"}>
                   {transaction.direction === "CREDIT" ? "+" : "-"}
                   {currencyFormatter(transaction.amount)}
                 </span>
-              </TableCell>
+              </TableCell> */}
+              <TableCell className="py-2 font-semibold">
+               {transaction.reviewAmount ? (
+                <div className="flex flex-col gap-0.5">
+                <span className="text-red-500 text-xs line-through">
+                 {currencyFormatter(transaction.amount)}
+                </span>
+               <span className="text-green-600 text-xs">
+                +{currencyFormatter(transaction.reviewAmount)}
+              </span>
+              </div>
+             ) : (
+             <span className={transaction.direction === "CREDIT" ? "text-green-600 text-xs" : "text-red-600 text-xs"}>
+               {transaction.direction === "CREDIT" ? "+" : "-"}
+                {currencyFormatter(transaction.amount)}
+             </span>
+            )}
+          </TableCell>
 
               {/* Crypto: Amount USD */}
               {isCrypto && (
