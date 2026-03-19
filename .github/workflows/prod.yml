@@ -38,6 +38,7 @@ jobs:
           NEXT_PUBLIC_FIREBASE_APP_ID: ${{ secrets.PROD_NEXT_PUBLIC_FIREBASE_APP_ID }}
           NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${{ secrets.PROD_NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID }}
           NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY: ${{ secrets.PROD_NEXT_PUBLIC_IMAGEKIT_PUBLIC_KEY }}
+          NEXT_PUBLIC_FIREBASE_VAPID_KEY: ${{ secrets.PROD_NEXT_PUBLIC_FIREBASE_VAPID_KEY }}
         run: npm run build
 
       - name: Deploy to Production Server
