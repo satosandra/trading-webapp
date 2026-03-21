@@ -6,6 +6,7 @@ import { FcGoogle } from "react-icons/fc";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 import { useGoogleAuth } from "@/hooks/api/auth";
+import { getFCMToken } from "@/lib/firebase";
 import { popup } from "@/hooks/custom-toast";
 import { useRouter } from "next/navigation";
 
@@ -22,16 +23,15 @@ export default function GoogleSignInButton() {
 
      // Get firebase ID token 
      const idToken = await result.user.getIdToken();
-
-     //console.log("Firebase ID Token:", idToken);
+     const fcmToken = await getFCMToken();
 
      // Send to backend 
      await googleAuth({
         googleIdToken: idToken,
-        fcmToken: "dkeoe+pop",
+        fcmToken: fcmToken ?? undefined,
      });
 
-     router.push("/dashboard");
+    router.push("/dashboard");
     } catch (error: any) {
      console.error("Google sign-in error:", error);
 

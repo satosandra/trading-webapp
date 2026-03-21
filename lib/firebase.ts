@@ -3,14 +3,22 @@ import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
 
 const googleAuthConfig = {
-  apiKey: "AIzaSyDJMx6zDA2qxfauYZQpVyLNgxYN5KsVx-A",
-  authDomain:  "billpadi-migration.firebaseapp.com",
-  databaseURL: "https://billpadi-migration-default-rtdb.firebaseio.com",
-  projectId: "billpadi-migration",
-  storageBucket: "billpadi-migration.firebasestorage.app",
-  messagingSenderId: "946353028829",
-  appId: "1:946353028829:web:c393fe8505389ad70b2534",
-  measurementId: "G-27RKFGSHFZ"
+  apiKey: "AIzaSyD8BOVBBzSuRE6XBG_9_oAOwG84oAp5Qnc",
+  authDomain: "ksbdatatech-a01c9.firebaseapp.com",
+  databaseURL: "https://ksbdatatech-a01c9-default-rtdb.firebaseio.com",
+  projectId: "ksbdatatech-a01c9",
+  storageBucket: "ksbdatatech-a01c9.appspot.com",
+  messagingSenderId: "1060149520292",
+  appId: "1:1060149520292:web:8ab1420f025497debec331",
+  measurementId: "G-W12WVFM0N2"
+  // apiKey: "AIzaSyDJMx6zDA2qxfauYZQpVyLNgxYN5KsVx-A",
+  // authDomain:  "billpadi-migration.firebaseapp.com",
+  // databaseURL: "https://billpadi-migration-default-rtdb.firebaseio.com",
+  // projectId: "billpadi-migration",
+  // storageBucket: "billpadi-migration.firebasestorage.app",
+  // messagingSenderId: "946353028829",
+  // appId: "1:946353028829:web:c393fe8505389ad70b2534",
+  // measurementId: "G-27RKFGSHFZ"
 };
 
 // -- APP 2: ksbdatatech -> used for FCM Push Notifications -
