@@ -71,7 +71,9 @@ export default function Page() {
           transactions={(giftcardTransactions?.data?.map(tx => ({
             id: tx._id,
           reference: tx.reference,
-          amount: tx.payableAmount,
+         // amount: tx.payableAmount,
+         amount: tx.meta?.chargeInfo?.totalAmount ?? tx.payableAmount,
+         reviewAmount: tx.reviewedAmount ?? null,
          direction: (tx.tradeType === "sell" ? "CREDIT" : "DEBIT") as "CREDIT" | "DEBIT",
           type: `giftcard_${tx.tradeType}`,
          status: (tx.status === "approved" ? "success" : tx.status === "rejected" ? "failed" : tx.status) as "success" | "failed" | "processing" | "pending",

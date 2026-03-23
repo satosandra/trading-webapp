@@ -115,10 +115,25 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                     {gc.tradeType} • {gc.meta?.giftCardName} • {gc.meta?.giftCardCurrency}
                   </p>
                   <p className="text-xs text-muted-foreground uppercase tracking-wide mt-1">Total Amount</p>
-                  <p className={`text-3xl font-black ${gc.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
+                  {(gc as any).reviewedAmount ? (
+                    <div className="space-y-1">
+                     <p className="text-3xl font-black text-green-500">
+                        +{currencyFormatter((gc as any).reviewedAmount)}
+                     </p>
+                     <p className="text-sm text-red-400 line-through"> 
+                        {currencyFormatter(gc.meta?.chargeInfo?.totalAmount ?? gc.payableAmount)}
+                     </p>
+                    </div>
+                  ): (
+                    <p className={`text-3xl font-black ${gc.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
+                       {gc.direction === "CREDIT" ? "+" : "−"}
+                       {currencyFormatter(gc.meta?.chargeInfo?.totalAmount ?? gc.payableAmount)}
+                    </p>
+                  )}
+                  {/* <p className={`text-3xl font-black ${gc.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
                     {gc.direction === "CREDIT" ? "+" : "−"}
                      {currencyFormatter(gc.meta?.chargeInfo?.totalAmount ?? gc.payableAmount)}
-                  </p>
+                  </p> */}
                 </div>
 
                 {/* Detail grid */}

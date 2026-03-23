@@ -103,6 +103,12 @@ export interface GiftcardTransactionItem {
   accountNumber: string;
   originalRate: number;
   originalAmount: number;
+  reviewedAmount?: number;
+  reviewNote?: string;
+  reviewProof?: string;
+  reviewedAt?: string;
+  reviewedBy?: string;
+  transactionId?: string;
   meta: {
     cardImages: string[];
     giftCardName?: string;
@@ -169,6 +175,7 @@ export interface GiftcardTransactionDetailRespsonse {
     rate: number;
     payableAmount: number;
     balanceBefore: number;
+    reviewedAmount: number;
     balanceAfter: number;
     groupTag: string;
     status: "pending" | "approved" | "rejected";

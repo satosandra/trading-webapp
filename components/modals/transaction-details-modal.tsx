@@ -130,6 +130,9 @@ export default function TransactionDetailModal({ reference, onClose }: Transacti
                 <DetailRow label="Purpose"        value={tx.purpose} />
                 <DetailRow label="Provider"       value={tx.provider} />
                 <DetailRow label="Description"    value={tx.description} />
+                {/* {tx.metadata?.remark && (
+                  <DetailRow label="Comment" value={tx.metadata.remark} />
+                )} */}
                 {tx.metadata?.accountName && (
                   <DetailRow label="Account Name" value={tx.metadata.accountName} />
                 )}
@@ -138,9 +141,6 @@ export default function TransactionDetailModal({ reference, onClose }: Transacti
                 )}
                 {tx.metadata?.bankName && (
                   <DetailRow label="Bank Name" value={tx.metadata.bankName} />
-                )}
-                {tx.metadata?.provider && (
-                  <DetailRow label="Provider" value={tx.metadata.provider} />
                 )}
                  {tx.metadata?.chargeInfo?.baseAmount !== undefined  && (
                   <DetailRow label="Base Amount" value={currencyFormatter(tx.metadata.chargeInfo.baseAmount)} />
