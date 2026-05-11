@@ -1,4 +1,6 @@
-// Types for general endpoints (virtual account providers)
+/**
+ * General Types 
+ */
 
 export interface PaymentOption {
   name: string;
