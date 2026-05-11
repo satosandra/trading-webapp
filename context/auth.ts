@@ -1,14 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-// import { extractUserFromToken, isTokenExpired } from "@/lib/utils"; // No longer import extractUserFromToken
 import { isTokenExpired, decodeJWT } from "@/lib/utils";
-import { apiUtils } from "@/lib/api";
 import Cookies from "js-cookie";
 import { AuthUser } from "@/types/user";
-import { API_ENDPOINTS } from "@/lib/urls";
 import { User } from "@/types/user";
-import { refresh } from "next/cache";
-
 interface AuthState {
   user: User | AuthUser | null;
   accessToken: string | null;

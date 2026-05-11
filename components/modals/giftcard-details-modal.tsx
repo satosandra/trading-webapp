@@ -130,10 +130,6 @@ export default function GiftcardTransactionDetailModal({ reference, onClose }: G
                        {currencyFormatter(gc.meta?.chargeInfo?.totalAmount ?? gc.payableAmount)}
                     </p>
                   )}
-                  {/* <p className={`text-3xl font-black ${gc.direction === "CREDIT" ? "text-green-500" : "text-red-500"}`}>
-                    {gc.direction === "CREDIT" ? "+" : "−"}
-                     {currencyFormatter(gc.meta?.chargeInfo?.totalAmount ?? gc.payableAmount)}
-                  </p> */}
                 </div>
 
                 {/* Detail grid */}
